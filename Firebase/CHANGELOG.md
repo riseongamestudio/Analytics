@@ -6,6 +6,26 @@ Mọi thay đổi đáng kể của `com.riseon.analytics.firebase` được ghi
 
 ## [Unreleased]
 
+### Đồng bộ chung
+
+- Người dùng mở tài liệu package anh em qua liên kết GitHub đầy đủ khi đọc README trong tarball cài độc lập.
+
+- Người bảo trì dùng launcher, checklist và workflow lint/release cùng revision UPM có kiểm SHA/digest. Dev chạy `python tools/riseon.py check` theo CONTRIBUTING; repo nguồn giữ tooling ngoài archive package.
+
+- Người dùng tra repository nguồn từ metadata package và cài đúng version của manifest trong ví dụ README. Người bảo trì kiểm bytes C# trong worktree, Git blob và archive trước khi phát hành; version giữ nguyên tới bước phát hành.
+
+### Đổi
+
+- Dev nâng `com.riseon.analytics` và `com.riseon.firebase` lên tối thiểu 3.0.0, `await` API Analytics để xử lý lỗi; adapter dùng contract sink mới, không có shim.
+- Dev chỉ build Android/iOS. Adapter đăng ký Consent pre-request gate chờ Firebase khởi tạo thành công trước UMP, không thêm dependency ngược từ Consent tới Firebase.
+
+### Sửa
+
+- Người bảo trì đọc helper chỉ dùng bởi một hàm ngay cuối hàm đó dưới dạng `static local function`; helper dùng chung giữ ở cấp class.
+- Dev truyền default/null/trùng tham số được nhận lỗi dữ liệu qua `Check`, không gặp null dereference.
+- Dev đặt user property được kiểm thêm năm tên Firebase giữ chỗ; giá trị null vẫn xóa thuộc tính hợp lệ. Lỗi validation/native trả về caller thay vì chỉ log.
+- Bootstrap Firebase Analytics có `AlwaysLinkAssembly`; Alt+click Services truyền tới cây settings của adapter.
+
 ## [2.1.0] - 2026-11-28
 
 ### Thêm

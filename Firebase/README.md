@@ -1,7 +1,7 @@
 # RiseOn.Analytics.Firebase
 
 Firebase Analytics (Google gọi là Google Analytics) làm một dịch vụ của
-[`com.riseon.analytics`](../Core/README.md).
+[`com.riseon.analytics`](https://github.com/riseongamestudio/Analytics/blob/main/Core/README.md).
 
 Package `com.riseon.analytics.firebase`, namespace `RiseOn.Analytics.Firebase`.
 
@@ -12,6 +12,9 @@ Package `com.riseon.analytics.firebase`, namespace `RiseOn.Analytics.Firebase`.
 - [Gửi gì](#gửi-gì)
 - [Luật tên của Firebase](#luật-tên-của-firebase)
 - [Consent](#consent)
+- [Tổng quan](#tổng-quan)
+- [Hướng dẫn nhanh](#hướng-dẫn-nhanh)
+- [Thành phần](#thành-phần)
 - [Lịch sử thay đổi](#lịch-sử-thay-đổi)
 - [Giấy phép](#giấy-phép)
 
@@ -21,8 +24,8 @@ Package `com.riseon.analytics.firebase`, namespace `RiseOn.Analytics.Firebase`.
 |---|---|---|
 | Unity 6000.3 | | Bản đang dùng để phát triển |
 | [Odin Inspector](https://odininspector.com) | Cài tay từ Asset Store | Pack không dùng Odin, nhưng mọi pack RiseOn đều cần nó, để cài đặt như nhau |
-| `com.riseon.analytics` 2.1.0 | Tự cài theo `package.json` | API mà game gọi |
-| `com.riseon.firebase` 2.0.0 | Tự cài theo `package.json` | Khởi động Firebase; project phải có file cấu hình Firebase của game |
+| `com.riseon.analytics` 3.0.0 | Tự cài theo `package.json` | API mà game gọi |
+| `com.riseon.firebase` 3.0.0 | Tự cài theo `package.json` | Khởi động Firebase; project phải có file cấu hình Firebase của game |
 | `com.google.firebase.analytics` 13.17.0 | Tự cài theo `package.json`, từ registry RiseOn | Firebase Analytics SDK |
 | `com.cysharp.unitask` 2.5.11 | Tự cài theo `package.json`, từ OpenUPM | Các hàm `async` |
 
@@ -30,6 +33,8 @@ Package `com.riseon.analytics.firebase`, namespace `RiseOn.Analytics.Firebase`.
 trong manifest, cả khi cài pack bằng git URL. Odin không có trên UPM nên phải cài vào
 project trước. Thiếu Odin thì project báo một lỗi từ
 `RiseOn.Analytics.Firebase.Requirements`.
+
+Dev chỉ build Android/iOS; Editor chỉ kiểm dữ liệu và preview, không gửi analytics.
 
 Consent mode của Analytics theo UMP của `com.riseon.consent`: bật **consent mode**
 trong AdMob > Privacy & messaging (xem [Consent](#consent)).
@@ -43,6 +48,7 @@ trong AdMob > Privacy & messaging (xem [Consent](#consent)).
 `com.google`. Trang cài đặt của `com.riseon.analytics` cũng có nút **Install** cho
 pack này.
 
+<!-- riseon:self-install -->
 ```json
 {
   "scopedRegistries": [
@@ -58,10 +64,11 @@ pack này.
     }
   ],
   "dependencies": {
-    "com.riseon.analytics.firebase": "2.0.0"
+    "com.riseon.analytics.firebase": "2.1.0"
   }
 }
 ```
+<!-- /riseon:self-install -->
 
 **Git URL**: phụ thuộc vẫn lấy theo version từ registry, nên manifest cần đủ các
 registry như ví dụ trên, vì SDK Firebase chỉ có trên registry RiseOn. Rồi
@@ -73,6 +80,17 @@ https://github.com/riseongamestudio/Analytics.git?path=/Firebase
 
 **Thư mục local**:
 `"com.riseon.analytics.firebase": "file:D:/path/to/Analytics/Firebase"`.
+
+## Tổng quan
+
+Dev cài adapter này để `AnalyticsSdk` gửi dữ liệu tới Firebase Analytics. Adapter chờ Firebase khởi động và đăng ký gate trước luồng UMP; dev bật consent mode theo mục Consent.
+
+## Hướng dẫn nhanh
+
+1. Dev thêm file cấu hình Firebase cho app Android/iOS theo [Firebase Core](https://github.com/riseongamestudio/Firebase/blob/main/Core/README.md).
+2. Dev bật consent mode trong AdMob > Privacy & messaging theo mục [Consent](#consent).
+3. Dev mở RiseOn > Analytics, chọn Firebase cho event và gọi API theo [Core](https://github.com/riseongamestudio/Analytics/blob/main/Core/README.md#dùng-trong-game).
+4. Dev chỉ bật Google Play Linked khi project Firebase đã liên kết Google Play; xử lý lỗi khởi động qua Firebase Core và lỗi dispatch qua task Analytics.
 
 ## Gửi gì
 
@@ -90,12 +108,13 @@ Hai event chuẩn (doanh thu quảng cáo, giao dịch) chỉ gửi khi Firebase
 Analytics, lưu vào `Assets/RiseOn/Resources/RiseOnFirebaseAnalyticsSettings.asset`.
 
 Dịch vụ khởi động khi `FirebaseInit` xong; trước lúc đó các lời gọi chờ trong hàng
-đợi của `AnalyticsSdk`, tối đa 1000; quá thì bỏ lời gọi cũ nhất và log cảnh báo.
+đợi của `AnalyticsSdk`, tối đa 1000 lời gọi chưa hoàn tất; lời gọi vượt mức nhận lỗi.
+Dev `await` các lời gọi để nhận lỗi khởi động hoặc SDK.
 
 ## Luật tên của Firebase
 
 Tên sự kiện sai luật thì trang Analytics báo ngay ở mục **Events** và build dừng.
-Khi gọi `Log`, Editor và Development Build dừng khi gặp (theo tài liệu
+Khi dev `await Log`, task fault ở mọi loại build khi gặp (theo tài liệu
 `FirebaseAnalytics.Event`):
 
 - Tên sự kiện và tên tham số: 1–40 ký tự chữ, số hoặc `_`, bắt đầu bằng chữ,
@@ -103,15 +122,30 @@ Khi gọi `Log`, Editor và Development Build dừng khi gặp (theo tài liệu
 - Tên sự kiện Firebase giữ riêng (`first_open`, `session_start`, `error`…).
 - Quá 25 tham số, chuỗi dài hơn 100 ký tự, một tham số xuất hiện hai lần.
 
-Thuộc tính người chơi sai luật (tên 1–24 ký tự, giá trị tối đa 36 ký tự) thì log
-lỗi.
+Dev đặt thuộc tính bằng tên 1–24 ký tự bắt đầu bằng chữ, tránh các tiền tố trên và
+`first_open_time`, `first_visit_time`, `last_deep_link_referrer`, `user_id`,
+`first_open_after_install`. Giá trị tối đa 36 ký tự; `null` xóa thuộc tính.
+Tên hoặc giá trị sai làm lời gọi fault trước khi tới SDK; tham số default/null/trùng
+cũng được `Check` báo thành lỗi dữ liệu.
 
 ## Consent
+
+Adapter đăng ký gate ở `BeforeSceneLoad`, sau reset và trước Consent chạy. UMP chờ
+`FirebaseInit.WaitUntilCompleteAsync()` thành công, kể cả lúc Firebase đang chờ game
+retry. Dev xử lý lỗi Firebase qua `FirebaseInit.PopResultAsync()`; gate không tự
+timeout để đi tiếp. Project không cài adapter này không có gate Firebase.
 
 Pack không gọi `SetConsent`. Ở nơi luật EU áp dụng, UMP tự cập nhật consent mode
 của Analytics khi consent mode bật trong AdMob (Android cần UMP từ 3.2.0, iOS từ
 3.0.0; `com.riseon.consent` dùng Android 4.0.0, iOS 3.1). Nơi khác, Analytics dùng
 mặc định là được phép.
+
+## Thành phần
+
+| Thành phần | Dành cho |
+|---|---|
+| [FirebaseAnalyticsSink](Runtime/FirebaseAnalyticsSink.cs) | Adapter chuyển dữ liệu và nối gate khởi động |
+| [Trang Firebase Analytics](Editor/FirebaseAnalyticsEditor.cs) | Dev cấu hình liên kết Google Play |
 
 ## Lịch sử thay đổi
 

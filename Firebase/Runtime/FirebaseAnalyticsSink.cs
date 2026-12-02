@@ -34,6 +34,8 @@ namespace RiseOn.Analytics.Firebase {
           , "notification_open", "notification_receive", "os_update", "session_start", "session_start_with_rollout", "user_engagement"
         };
 
+        private static readonly HashSet<string> reservedUserProperties = new() { "first_open_time", "first_visit_time", "last_deep_link_referrer", "user_id", "first_open_after_install" };
+
         private const int MaxParameters = 25;
         private const int MaxTextLength = 100;
 
@@ -41,6 +43,7 @@ namespace RiseOn.Analytics.Firebase {
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Register() {
+            ConsentFlow.RegisterPreRequestGate(FirebaseInit.WaitUntilCompleteAsync);
             AnalyticsSdk.Register(new FirebaseAnalyticsSink());
         }
 
@@ -52,13 +55,22 @@ namespace RiseOn.Analytics.Firebase {
         }
 
         public IEnumerable<string> Check(string name, IReadOnlyList<AnalyticsParameter> parameters) {
+            if (parameters == null) {
+                yield return "The parameter list is null";
+                yield break;
+            }
             foreach (var problem in EventNameProblems(name)) yield return problem;
             if (parameters.Count > MaxParameters) yield return $"{parameters.Count} parameters, Firebase keeps {MaxParameters}";
 
             foreach (var parameter in parameters) {
                 if (!namePattern.IsMatch(parameter.Name ?? "")) yield return $"\"{parameter.Name}\" is not a parameter name: 1 to 40 letters, digits or _, starting with a letter";
                 if (reservedPrefixes.Any(prefix => parameter.Name?.StartsWith(prefix) == true)) yield return $"{parameter.Name} starts with a prefix Firebase reserves";
-                if (parameter.Kind is AnalyticsValueKind.Text && parameter.Text.Length > MaxTextLength) yield return $"{parameter.Name} is {parameter.Text.Length} characters, Firebase cuts it to {MaxTextLength}";
+                if (parameter.Kind is AnalyticsValueKind.Text && parameter.Text == null) yield return $"{parameter.Name} has a null text value";
+                if (parameter.Kind is AnalyticsValueKind.Text && parameter.Text != null && parameter.Text.Length > MaxTextLength) yield return $"{parameter.Name} is {parameter.Text.Length} characters, Firebase cuts it to {MaxTextLength}";
+            }
+
+            foreach (var parameter in parameters) {
+                if (!Enum.IsDefined(typeof(AnalyticsValueKind), parameter.Kind)) yield return $"{parameter.Name} has an unknown value kind";
             }
 
             foreach (var duplicate in parameters.GroupBy(parameter => parameter.Name).Where(group => group.Count() > 1).Select(group => group.Key)) {
@@ -67,18 +79,28 @@ namespace RiseOn.Analytics.Firebase {
         }
 
         // Analytics has no start of its own: it runs with the Firebase app com.riseon.firebase starts.
-        public async UniTask<bool> StartAsync() {
+        public async UniTask<AnalyticsStartResult> StartAsync() {
             await FirebaseInit.WaitUntilCompleteAsync();
-            return true;
+            return AnalyticsStartResult.Started;
         }
 
-        public void ApplyConsent(ConsentState consent) { }
+        public UniTask ApplyConsent(ConsentState consent) { return UniTask.CompletedTask; }
 
-        public void Log(string name, IReadOnlyList<AnalyticsParameter> parameters) {
+        public UniTask Log(string name, IReadOnlyList<AnalyticsParameter> parameters) {
             FirebaseAnalytics.LogEvent(name, parameters.Select(ToParameter).ToArray());
+            return UniTask.CompletedTask;
+
+            static Parameter ToParameter(AnalyticsParameter parameter) {
+                return parameter.Kind switch {
+                    AnalyticsValueKind.Integer => new Parameter(parameter.Name, parameter.Integer)
+                  , AnalyticsValueKind.Number  => new Parameter(parameter.Name, parameter.Number)
+                  , AnalyticsValueKind.Text    => new Parameter(parameter.Name, parameter.Text)
+                  , _                          => throw new ArgumentOutOfRangeException(nameof(parameter))
+                };
+            }
         }
 
-        public void LogAdRevenue(in AdRevenue revenue) {
+        public UniTask LogAdRevenue(AdRevenue revenue) {
             var parameters = new List<Parameter> {
                 new(FirebaseAnalytics.ParameterAdPlatform, revenue.Mediation ?? "")
               , new(FirebaseAnalytics.ParameterAdSource, revenue.Network ?? "")
@@ -89,56 +111,41 @@ namespace RiseOn.Analytics.Firebase {
             };
 
             FirebaseAnalytics.LogEvent(FirebaseAnalytics.EventAdImpression, parameters.ToArray());
+            return UniTask.CompletedTask;
         }
 
         // Google Play purchases reach Analytics on their own once the Firebase project is linked to Play, else as the in_app_purchase
         // event the app logs; App Store ones made with StoreKit 2, which Unity IAP 5 uses, only through LogAppleTransactionAsync:
         // firebase.google.com/docs/analytics/unity/measure-in-app-purchases
-        public void LogPurchase(in PurchaseRevenue purchase) {
+        public UniTask LogPurchase(PurchaseRevenue purchase) {
             if (Application.platform is RuntimePlatform.Android) {
-                if (FirebaseAnalyticsSettings.Load().GooglePlayLinked) return;
+                if (FirebaseAnalyticsSettings.Load().GooglePlayLinked) return UniTask.CompletedTask;
 
                 FirebaseAnalytics.LogEvent(FirebaseAnalytics.EventInAppPurchase, new Parameter(FirebaseAnalytics.ParameterProductName, purchase.ProductId ?? ""),
                                            new Parameter(FirebaseAnalytics.ParameterValue, (double) purchase.Value), new Parameter(FirebaseAnalytics.ParameterCurrency, purchase.Currency ?? ""),
                                            new Parameter(FirebaseAnalytics.ParameterQuantity, purchase.Quantity));
-                return;
+                return UniTask.CompletedTask;
             }
 
-            if (Application.platform is not RuntimePlatform.IPhonePlayer) return;
+            if (Application.platform is not RuntimePlatform.IPhonePlayer) throw new PlatformNotSupportedException();
 
-            if (string.IsNullOrEmpty(purchase.TransactionId)) {
-                Debug.LogError($"{nameof(FirebaseAnalyticsSink)}: {purchase.ProductId} has no transaction id, Analytics cannot log it");
-                return;
-            }
-
-            var productId = purchase.ProductId;
-            FirebaseAnalytics.LogAppleTransactionAsync(purchase.TransactionId).ContinueWith(task => {
-                if (task.IsFaulted || task.IsCanceled) Debug.LogError($"{nameof(FirebaseAnalyticsSink)}: {productId} was not logged: {task.Exception?.GetBaseException().Message ?? "canceled"}");
-            });
+            if (string.IsNullOrEmpty(purchase.TransactionId)) throw new ArgumentException("An Apple purchase needs a transaction id.", nameof(purchase));
+            return FirebaseAnalytics.LogAppleTransactionAsync(purchase.TransactionId).AsUniTask();
         }
 
-        public void SetUserId(string id) {
+        public UniTask SetUserId(string id) {
             FirebaseAnalytics.SetUserId(id);
+            return UniTask.CompletedTask;
         }
 
         // setUserProperty's rules: a name of 1 to 24 letters, digits or _, a value of up to 36 characters.
-        public void SetUserProperty(string name, string value) {
-            if (!userPropertyNamePattern.IsMatch(name ?? "") || reservedPrefixes.Any(prefix => name?.StartsWith(prefix) == true)) {
-                Debug.LogError($"{nameof(FirebaseAnalyticsSink)}: \"{name}\" is not a user property name Firebase takes");
-                return;
+        public UniTask SetUserProperty(string name, string value) {
+            if (reservedUserProperties.Contains(name ?? "") || !userPropertyNamePattern.IsMatch(name ?? "") || reservedPrefixes.Any(prefix => name?.StartsWith(prefix) == true)) {
+                throw new ArgumentException($"\"{name}\" is not a user property name Firebase takes.", nameof(name));
             }
-
-            if (value?.Length > 36) Debug.LogError($"{nameof(FirebaseAnalyticsSink)}: user property {name} is {value.Length} characters, Firebase drops more than 36");
+            if (value?.Length > 36) throw new ArgumentException("A Firebase user property value exceeds 36 characters.", nameof(value));
             FirebaseAnalytics.SetUserProperty(name, value);
-        }
-
-        private static Parameter ToParameter(AnalyticsParameter parameter) {
-            return parameter.Kind switch {
-                AnalyticsValueKind.Integer => new Parameter(parameter.Name, parameter.Integer)
-              , AnalyticsValueKind.Number  => new Parameter(parameter.Name, parameter.Number)
-              , AnalyticsValueKind.Text    => new Parameter(parameter.Name, parameter.Text)
-              , _                          => throw new ArgumentOutOfRangeException(nameof(parameter))
-            };
+            return UniTask.CompletedTask;
         }
     }
 }
