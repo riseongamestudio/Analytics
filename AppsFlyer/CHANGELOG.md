@@ -6,6 +6,8 @@ Mọi thay đổi đáng kể của `com.riseon.analytics.appsflyer` được gh
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-03
+
 ### Đồng bộ chung
 
 - Người dùng mở tài liệu package anh em qua liên kết GitHub đầy đủ khi đọc README trong tarball cài độc lập.
