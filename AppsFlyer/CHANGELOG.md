@@ -6,6 +6,29 @@ Mọi thay đổi đáng kể của `com.riseon.analytics.appsflyer` được gh
 
 ## [Unreleased]
 
+### Đồng bộ chung
+
+- Người dùng mở tài liệu package anh em qua liên kết GitHub đầy đủ khi đọc README trong tarball cài độc lập.
+
+- Người bảo trì dùng launcher, checklist và workflow lint/release cùng revision UPM có kiểm SHA/digest. Dev chạy `python tools/riseon.py check` theo CONTRIBUTING; repo nguồn giữ tooling ngoài archive package.
+
+- Người bảo trì dùng feature define riêng `ANALYTICS_APPSFLYER_SUPPORT_EDM_SPM` cho kiểm cấu hình Swift Package Manager; không dùng define chung giữa các pack.
+
+### Đồng bộ chung
+
+- Người dùng tra repository nguồn từ metadata package và cài đúng version của manifest trong ví dụ README. Người bảo trì kiểm bytes C# trong worktree, Git blob và archive trước khi phát hành; version giữ nguyên tới bước phát hành.
+
+### Đổi
+
+- Dev nâng `com.riseon.analytics` lên tối thiểu 3.0.0 và `await` API Analytics để nhận lỗi startup/native. Adapter dùng contract sink mới; `ChildDirected` là kết quả chính sách riêng, lỗi kỹ thuật làm task fault.
+- Dev chỉ build Android/iOS; Editor giữ kiểm dữ liệu và preview.
+
+### Sửa
+
+- Người bảo trì đọc helper chỉ dùng bởi một hàm ngay cuối hàm đó dưới dạng `static local function`; helper dùng chung giữ ở cấp class.
+- Dev gửi tham số null/default hoặc trùng tên nhận lỗi từ `Check` trước khi tạo dictionary; không tự chọn một giá trị để bỏ qua lỗi trùng.
+- Bootstrap có `AlwaysLinkAssembly`; Alt+click Services truyền tới cây settings của adapter; field Editor dùng `nameof` và giữ nguyên serialized key.
+
 ## [1.0.3] - 2026-11-26
 
 ### Thêm

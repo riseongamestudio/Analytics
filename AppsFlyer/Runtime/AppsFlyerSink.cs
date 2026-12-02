@@ -23,82 +23,84 @@ namespace RiseOn.Analytics.AppsFlyer {
         }
 
         public IEnumerable<string> Check(string name, IReadOnlyList<AnalyticsParameter> parameters) {
-            return Enumerable.Empty<string>();
+            if (parameters == null) {
+                yield return "The parameter list is null";
+                yield break;
+            }
+            if (string.IsNullOrWhiteSpace(name)) yield return "The event name is null or empty";
+            var names = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var parameter in parameters) {
+                if (string.IsNullOrEmpty(parameter.Name)) yield return "A parameter name is null or empty";
+                else if (!names.Add(parameter.Name)) yield return $"{parameter.Name} is given twice";
+                if (parameter.Kind is AnalyticsValueKind.Text && parameter.Text == null) yield return $"{parameter.Name} has a null text value";
+                if (!Enum.IsDefined(typeof(AnalyticsValueKind), parameter.Kind)) yield return $"{parameter.Name} has an unknown value kind";
+            }
         }
 
-        public async UniTask<bool> StartAsync() {
+        public async UniTask<AnalyticsStartResult> StartAsync() {
             var consent = await ConsentFlow.WaitUntilCompleteAsync();
 
             // Attribution identifies the device for ad networks, which a game for children must not do.
             if (consent.ChildDirected) {
                 Debug.LogWarning($"{nameof(AppsFlyerSink)}: the game is for children, AppsFlyer does not start");
-                return false;
+                return AnalyticsStartResult.ChildDirected;
             }
 
             var settings = AppsFlyerSettings.Load();
             var ios      = Application.platform is RuntimePlatform.IPhonePlayer;
             if (settings.DevKey.Length == 0 || (ios && settings.AppleAppId.Length == 0)) {
-                Debug.LogError($"{nameof(AppsFlyerSink)}: Project Settings > RiseOn > Analytics lacks AppsFlyer's dev key{(ios ? " or App Store id" : "")}");
-                return false;
+                throw new InvalidOperationException("AppsFlyer needs its Dev Key and, on iOS, App Store ID in Project Settings > RiseOn > Analytics.");
             }
 
             await SDK.init(settings.DevKey, ios ? settings.AppleAppId : null);
             if (!SDK.isRPCBridgeAvailable()) {
-                Debug.LogError($"{nameof(AppsFlyerSink)}: AppsFlyer's native bridge is missing from the build");
-                return false;
+                throw new InvalidOperationException("AppsFlyer's native bridge is missing from the build.");
             }
 
             if (settings.DebugLog && Debug.isDebugBuild) await SDK.enableDebug(true);
             await SDK.enableTCFDataCollection(true);
             await SDK.start();
-            return true;
+            return AnalyticsStartResult.Started;
         }
 
-        public void ApplyConsent(ConsentState consent) { }
+        public UniTask ApplyConsent(ConsentState consent) { return UniTask.CompletedTask; }
 
-        public void Log(string name, IReadOnlyList<AnalyticsParameter> parameters) {
-            Fire(SDK.logEvent(name, parameters.ToDictionary(parameter => parameter.Name, parameter => parameter.ValueText)));
+        public async UniTask Log(string name, IReadOnlyList<AnalyticsParameter> parameters) {
+            await SDK.logEvent(name, parameters.ToDictionary(parameter => parameter.Name, parameter => parameter.ValueText));
         }
 
-        public void LogAdRevenue(in AdRevenue revenue) {
+        public async UniTask LogAdRevenue(AdRevenue revenue) {
             var data       = new AFAdRevenueData(revenue.Network, Mediation(revenue.Mediation), revenue.Currency, revenue.Value);
             var additional = new Dictionary<string, string> { { AdRevenueScheme.AD_UNIT, revenue.UnitId }, { AdRevenueScheme.AD_TYPE, revenue.Format } };
             if (!string.IsNullOrEmpty(revenue.Placement)) additional[AdRevenueScheme.PLACEMENT] = revenue.Placement;
-            Fire(SDK.logAdRevenue(data, additional));
+            await SDK.logAdRevenue(data, additional);
+
+            static MediationNetwork Mediation(string id) {
+                return id switch {
+                    "admob"     => MediationNetwork.GoogleAdMob
+                  , "max"       => MediationNetwork.ApplovinMax
+                  , "levelplay" => MediationNetwork.IronSource
+                  , _           => MediationNetwork.Custom
+                };
+            }
         }
 
-        public void LogPurchase(in PurchaseRevenue purchase) {
-            Fire(SDK.logEvent(AFInAppEvents.PURCHASE, new Dictionary<string, string> {
+        public async UniTask LogPurchase(PurchaseRevenue purchase) {
+            await SDK.logEvent(AFInAppEvents.PURCHASE, new Dictionary<string, string> {
                 { AFInAppEvents.REVENUE, purchase.Value.ToString(CultureInfo.InvariantCulture) }
               , { AFInAppEvents.CURRENCY, purchase.Currency }
               , { AFInAppEvents.QUANTITY, purchase.Quantity.ToString(CultureInfo.InvariantCulture) }
               , { AFInAppEvents.CONTENT_ID, purchase.ProductId }
               , { AFInAppEvents.ORDER_ID, purchase.TransactionId }
-            }));
+            });
         }
 
-        public void SetUserId(string id) {
-            Fire(SDK.setCustomerUserId(id));
+        public async UniTask SetUserId(string id) {
+            await SDK.setCustomerUserId(id);
         }
 
         // AppsFlyer keeps no user properties.
-        public void SetUserProperty(string name, string value) { }
+        public UniTask SetUserProperty(string name, string value) { return UniTask.CompletedTask; }
 
-        // RiseOn's mediation ids to AppsFlyer's.
-        private static MediationNetwork Mediation(string id) => id switch {
-            "admob"     => MediationNetwork.GoogleAdMob
-          , "max"       => MediationNetwork.ApplovinMax
-          , "levelplay" => MediationNetwork.IronSource
-          , _           => MediationNetwork.Custom
-        };
-
-        // The calls only hand the request to the native SDK; a failure there is logged, not thrown into the game.
-        private static async void Fire(Awaitable call) {
-            try {
-                await call;
-            } catch (Exception exception) {
-                Debug.LogException(exception);
-            }
-        }
     }
 }

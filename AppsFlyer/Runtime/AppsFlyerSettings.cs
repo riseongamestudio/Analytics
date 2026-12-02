@@ -9,10 +9,10 @@ namespace RiseOn.Analytics.AppsFlyer {
         public const string ResourceName = "RiseOnAppsFlyerSettings";
 
         [SerializeField, Delayed, LabelText("Dev Key"), Tooltip("AppsFlyer > App settings > Dev key; one for both platforms.")]
-        private string devKey;
+        internal string devKey;
 
         [SerializeField, Delayed, LabelText("App Store ID"), Tooltip("The numbers of the App Store link, without \"id\"; iOS only.")]
-        private string appleAppId;
+        internal string appleAppId;
 
         [SerializeField, LabelText("SDK Log"), Tooltip("AppsFlyer's own log, in Development Builds only.")]
         private bool debugLog;

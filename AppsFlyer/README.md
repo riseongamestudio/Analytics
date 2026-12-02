@@ -1,6 +1,6 @@
 # RiseOn.Analytics.AppsFlyer
 
-AppsFlyer làm một dịch vụ của [`com.riseon.analytics`](../Core/README.md).
+AppsFlyer làm một dịch vụ của [`com.riseon.analytics`](https://github.com/riseongamestudio/Analytics/blob/main/Core/README.md).
 
 Package `com.riseon.analytics.appsflyer`, namespace `RiseOn.Analytics.AppsFlyer`.
 
@@ -11,6 +11,9 @@ Package `com.riseon.analytics.appsflyer`, namespace `RiseOn.Analytics.AppsFlyer`
 - [Cài đặt của project](#cài-đặt-của-project)
 - [Khởi động](#khởi-động)
 - [Gửi gì](#gửi-gì)
+- [Tổng quan](#tổng-quan)
+- [Hướng dẫn nhanh](#hướng-dẫn-nhanh)
+- [Thành phần](#thành-phần)
 - [Lịch sử thay đổi](#lịch-sử-thay-đổi)
 - [Giấy phép](#giấy-phép)
 
@@ -20,7 +23,7 @@ Package `com.riseon.analytics.appsflyer`, namespace `RiseOn.Analytics.AppsFlyer`
 |---|---|---|
 | Unity 6000.3 | | Bản đang dùng để phát triển |
 | [Odin Inspector](https://odininspector.com) | Cài tay từ Asset Store | Các mục của AppsFlyer trên trang Analytics |
-| `com.riseon.analytics` 2.0.0 | Tự cài theo `package.json` | API mà game gọi |
+| `com.riseon.analytics` 3.0.0 | Tự cài theo `package.json` | API mà game gọi |
 | `appsflyer-unity-plugin` 7.0.2 | Tự cài theo `package.json`, từ registry RiseOn | AppsFlyer SDK |
 | `com.cysharp.unitask` 2.5.11 | Tự cài theo `package.json`, từ OpenUPM | Các hàm `async` |
 
@@ -29,6 +32,8 @@ trong manifest, cả khi cài pack bằng git URL. Odin không có trên UPM nê
 project trước. Thiếu Odin thì project báo một lỗi từ
 `RiseOn.Analytics.AppsFlyer.Requirements`.
 
+Dev chỉ build Android/iOS; Editor kiểm dữ liệu và preview, không khởi động SDK native.
+
 ## Cài đặt
 
 **Registry RiseOn** (khuyên dùng): thêm registry RiseOn với scope `com.riseon`,
@@ -36,6 +41,7 @@ project trước. Thiếu Odin thì project báo một lỗi từ
 `Packages/manifest.json`, rồi thêm package. Trang cài đặt của `com.riseon.analytics`
 cũng có nút **Install** cho pack này.
 
+<!-- riseon:self-install -->
 ```json
 {
   "scopedRegistries": [
@@ -55,6 +61,7 @@ cũng có nút **Install** cho pack này.
   }
 }
 ```
+<!-- /riseon:self-install -->
 
 **Git URL**: phụ thuộc vẫn lấy theo version từ registry, nên manifest cần đủ các
 registry như ví dụ trên, vì SDK AppsFlyer chỉ có trên registry RiseOn. Rồi
@@ -66,6 +73,17 @@ https://github.com/riseongamestudio/Analytics.git?path=/AppsFlyer
 
 **Thư mục local**:
 `"com.riseon.analytics.appsflyer": "file:D:/path/to/Analytics/AppsFlyer"`.
+
+## Tổng quan
+
+Dev cài adapter này để `AnalyticsSdk` gửi sự kiện và doanh thu tới AppsFlyer. Adapter dùng consent chung trước khi khởi động; dev cấu hình Dev Key và App Store ID tại trang Analytics.
+
+## Hướng dẫn nhanh
+
+1. Dev cài Analytics Core và adapter này, rồi mở Project Settings > RiseOn > Analytics.
+2. Dev điền Dev Key và App Store ID trong Services > AppsFlyer; sửa các lỗi đầu trang trước khi build.
+3. Dev khai báo event, bấm Apply, rồi gọi và `await AnalyticsSdk.Log(...)` theo [hướng dẫn Core](https://github.com/riseongamestudio/Analytics/blob/main/Core/README.md#dùng-trong-game).
+4. Dev theo dõi `await AnalyticsSdk.WaitUntilStartedAsync("appsflyer")` và xử lý lỗi task; `ChildDirected` cho biết dịch vụ chủ động không chạy cho trẻ em.
 
 ## Cài đặt của project
 
@@ -93,7 +111,11 @@ Tự chạy, sau khi luồng consent xong: `init`, `enableTCFDataCollection(true
 Ở nơi luật EU áp dụng, SDK đọc dữ liệu TCF mà form consent đã ghi; trên iOS người
 chơi đã trả lời popup ATT, nên phiên đầu tiên có đủ cả hai.
 
-Game cho trẻ em (`Child Directed` trong Consent) thì AppsFlyer không khởi động.
+Game cho trẻ em (`Child Directed` trong Consent) thì AppsFlyer không khởi động;
+`await AnalyticsSdk.WaitUntilStartedAsync("appsflyer")` trả `ChildDirected`.
+Dev `await` API Analytics để nhận lỗi key, native bridge hoặc dispatch; SDK hoàn tất
+bridge không chứng minh server đã nhận event. Tham số null/default hoặc trùng tên
+được Core từ chối theo lỗi `Check` trước khi tạo dictionary.
 
 ## Gửi gì
 
@@ -109,6 +131,13 @@ Hai event chuẩn (doanh thu quảng cáo, giao dịch) chỉ gửi khi AppsFlye
 đó trong bảng **Standard Events** của trang Analytics. Sự kiện của game gửi tới AppsFlyer
 khi ô cột AppsFlyer của sự kiện đó trong bảng **Events** được tick (mặc định tick); bỏ tick
 những sự kiện chiến dịch không cần.
+
+## Thành phần
+
+| Thành phần | Dành cho |
+|---|---|
+| [AppsFlyerSink](Runtime/AppsFlyerSink.cs) | Adapter chuyển lời gọi Analytics sang SDK |
+| [Trang AppsFlyer](Editor/AppsFlyerAnalyticsEditor.cs) | Dev sửa khóa và cấu hình build iOS |
 
 ## Lịch sử thay đổi
 
