@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "repository": "riseongamestudio/Analytics",
+  "packages": [
+    {
+      "name": "com.riseon.analytics.appsflyer",
+      "path": "AppsFlyer",
+      "namespace": "RiseOn.Analytics.AppsFlyer"
+    },
+    {
+      "name": "com.riseon.analytics",
+      "path": "Core",
+      "namespace": "RiseOn.Analytics"
+    },
+    {
+      "name": "com.riseon.analytics.firebase",
+      "path": "Firebase",
+      "namespace": "RiseOn.Analytics.Firebase"
+    }
+  ]
+}

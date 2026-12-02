@@ -11,11 +11,13 @@ cài và đánh version độc lập.
 
 ## Phụ thuộc
 
+Dev cài Odin Inspector từ Asset Store trước khi cài **mọi package** trong repo; Odin không có trên UPM.
+
 | Package | Tự cài theo `package.json` | Tùy chọn |
 |---|---|---|
-| `com.riseon.analytics` | `com.riseon.consent`, `com.cysharp.unitask` | `com.riseon.ads`, `com.riseon.iap` |
-| `com.riseon.analytics.firebase` | `com.riseon.analytics`, `com.riseon.firebase`, `com.google.firebase.analytics`, `com.cysharp.unitask` | |
-| `com.riseon.analytics.appsflyer` | `com.riseon.analytics`, `appsflyer-unity-plugin`, `com.cysharp.unitask` | |
+| `com.riseon.analytics` | `com.riseon.consent` 3.0.0, `com.riseon.utils` 3.0.0, `com.cysharp.unitask` 2.5.11 | `com.riseon.ads`, `com.riseon.iap` |
+| `com.riseon.analytics.firebase` | `com.riseon.analytics` 3.0.0, `com.riseon.firebase` 3.0.0, `com.google.firebase.analytics` 13.17.0, `com.cysharp.unitask` 2.5.11 | |
+| `com.riseon.analytics.appsflyer` | `com.riseon.analytics` 3.0.0, `appsflyer-unity-plugin` 7.0.2, `com.cysharp.unitask` 2.5.11 | |
 
 Scoped registry cần có:
 
