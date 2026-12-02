@@ -8,14 +8,14 @@ namespace RiseOn.Analytics {
     internal sealed class AnalyticsEventEntry {
         [SerializeField]
         [Tooltip("The number of the event's enum member: random, so events two branches add do not meet on one number, and kept, so enum fields keep their value when events are renamed or removed.")]
-        private int id;
+        internal int id;
 
         [SerializeField]
         [Tooltip("The name the services get, and the event's member of AnalyticsEvent in code.")]
-        private string name = "";
+        internal string name = "";
 
         [SerializeField]
-        private string description = "";
+        internal string description = "";
 
         // The services the Events table unticked for it, by id; every other service takes it, one installed later included.
         [SerializeField]

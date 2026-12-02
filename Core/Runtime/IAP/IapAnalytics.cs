@@ -1,5 +1,6 @@
 ﻿using RiseOn.Iap;
 using UnityEngine;
+using Cysharp.Threading.Tasks;
 
 namespace RiseOn.Analytics {
     /// <summary>Every purchase the store confirms goes to the analytics services once, with no call from the game, unless the page turns it off.</summary>
@@ -8,7 +9,7 @@ namespace RiseOn.Analytics {
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Listen() {
             IapSdk.Purchased += purchase => {
-                if (AnalyticsSdk.Settings.PurchasesFromIap) AnalyticsSdk.LogPurchase(new PurchaseRevenue(purchase.ProductId, purchase.Value, purchase.Currency, purchase.OrderId, purchase.Quantity));
+                if (AnalyticsSdk.Settings.PurchasesFromIap) AnalyticsSdk.LogPurchase(new PurchaseRevenue(purchase.ProductId, purchase.Value, purchase.Currency, purchase.OrderId, purchase.Quantity)).Forget();
             };
         }
     }

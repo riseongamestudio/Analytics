@@ -1,5 +1,6 @@
 ﻿using RiseOn.Ads;
 using UnityEngine;
+using Cysharp.Threading.Tasks;
 
 namespace RiseOn.Analytics {
     /// <summary>Every ad impression's revenue goes to the analytics services, with no call from the game, unless the page turns it off.</summary>
@@ -8,12 +9,12 @@ namespace RiseOn.Analytics {
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Listen() {
             AdsSdk.Paid += impression => {
-                if (AnalyticsSdk.Settings.AdRevenueFromAds) AnalyticsSdk.LogAdRevenue(ToAdRevenue(impression));
+                if (AnalyticsSdk.Settings.AdRevenueFromAds) AnalyticsSdk.LogAdRevenue(ToAdRevenue(impression)).Forget();
             };
-        }
 
-        private static AdRevenue ToAdRevenue(AdImpression impression) {
-            return new(impression.Mediation, impression.Network, impression.Format.ToString(), impression.UnitId, impression.Value, impression.Currency, impression.Placement);
+            static AdRevenue ToAdRevenue(AdImpression impression) {
+                return new(impression.Mediation, impression.Network, impression.Format.ToString(), impression.UnitId, impression.Value, impression.Currency, impression.Placement);
+            }
         }
     }
 }

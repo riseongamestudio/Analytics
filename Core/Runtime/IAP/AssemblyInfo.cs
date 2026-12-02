@@ -1,0 +1,2 @@
+﻿
+[assembly: UnityEngine.Scripting.AlwaysLinkAssembly]

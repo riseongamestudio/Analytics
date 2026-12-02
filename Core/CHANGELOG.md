@@ -6,6 +6,34 @@ Mọi thay đổi đáng kể của `com.riseon.analytics` được ghi ở đâ
 
 ## [Unreleased]
 
+### Đồng bộ chung
+
+- Người dùng mở tài liệu package anh em qua liên kết GitHub đầy đủ khi đọc README trong tarball cài độc lập.
+
+- Người bảo trì tạo script trong assembly tích hợp Ads/IAP với root namespace khớp tên assembly; namespace tường minh của API hiện có giữ nguyên.
+
+- Người bảo trì dùng launcher, checklist và workflow lint/release cùng revision UPM có kiểm SHA/digest. Dev chạy `python tools/riseon.py check` theo CONTRIBUTING; repo nguồn giữ tooling ngoài archive package.
+
+- Người dùng tra repository nguồn từ metadata package và cài đúng version của manifest trong ví dụ README. Người bảo trì kiểm bytes C# trong worktree, Git blob và archive trước khi phát hành; version giữ nguyên tới bước phát hành.
+
+### Đổi
+
+- Dev gọi `await AnalyticsSdk.Log/LogAdRevenue/LogPurchase/SetUserId/SetUserProperty` để nhận lỗi ở mọi build. Lời gọi chờ startup giữ snapshot tham số; giới hạn 1000 lời gọi chưa hoàn tất từ chối lời gọi mới thay vì bỏ lời gọi cũ.
+- Dev viết sink đổi `StartAsync` sang `UniTask<AnalyticsStartResult>`; dùng `Started` hoặc chính sách `ChildDirected`, throw lỗi kỹ thuật. Mọi hàm dispatch và `ApplyConsent` trả `UniTask`; hai hàm revenue nhận struct theo giá trị, bỏ `in` ở implementation.
+- Dev theo dõi startup bằng `WaitUntilStartedAsync(id)`; lỗi đến task startup và các caller đang chờ. Cầu nối Ads/IAP và consent chuyển lỗi tới `UniTaskScheduler.UnobservedTaskException`; dev xử lý tại bộ giám sát lỗi của game.
+- Dev build player chỉ trên Android/iOS; target khác dừng build. Editor giữ kiểm dữ liệu và Console preview.
+- Dev nâng dependency `com.riseon.utils` và `com.riseon.consent` lên tối thiểu 3.0.0; xem migration của từng gói. Version package và documentationUrl giữ tới bước phát hành.
+- Dev đổi tên event bằng Preview renames → Refactor AnalyticsEvent → Apply; Apply/import chỉ ghi file event, không tự sửa caller. Refactor dùng symbol và kiểm source chưa đổi từ preview.
+
+### Sửa
+
+- Người bảo trì đọc `AnalyticsSettingsProvider.Find()` với thân khối thống nhất cùng các method bên cạnh.
+- Người bảo trì đọc helper chỉ dùng bởi một hàm ngay cuối hàm đó dưới dạng `static local function`; helper dùng chung giữ ở cấp class.
+- Dev chỉ gửi event tới một dịch vụ thì trang chỉ áp luật tên của dịch vụ đó; identifier C# vẫn luôn được kiểm.
+- Dev Alt+click Services hoặc dòng dịch vụ để đồng bộ cây con; adapter tùy biến truyền callback `expand` cho `AnalyticsEditor.RegisterService`.
+- Dev xóa event đang dùng được xem source/asset/scene usage và chọn xác nhận trước khi Undo của bảng xóa dòng.
+- Các assembly cầu nối Ads/IAP có `AlwaysLinkAssembly`; field dùng bởi Editor tham chiếu qua `nameof`, giữ nguyên serialized key.
+
 ## [2.1.0] - 2026-11-28
 
 ### Thêm

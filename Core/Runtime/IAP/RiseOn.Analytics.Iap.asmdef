@@ -1,9 +1,10 @@
 {
     "name": "RiseOn.Analytics.Iap",
-    "rootNamespace": "RiseOn.Analytics",
+    "rootNamespace": "RiseOn.Analytics.Iap",
     "references": [
         "RiseOn.Analytics",
-        "RiseOn.Iap"
+        "RiseOn.Iap",
+        "UniTask"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

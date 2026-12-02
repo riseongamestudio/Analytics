@@ -4,6 +4,9 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using RiseOn.Utils.Editor;
+using Sirenix.OdinInspector.Editor;
+using UnityEditor.SceneManagement;
+using UnityEngine.SceneManagement;
 using UnityEditor;
 using UnityEngine;
 
@@ -11,7 +14,7 @@ namespace RiseOn.Analytics.Editor {
     /// <summary>
     /// The events as the pack's source generator reads them, one "id, name, description" line each, split by tabs; it compiles them into RiseOn.Analytics as <see cref="AnalyticsEvent"/>.<br/>
     /// Written when Apply is pressed or chosen as the settings page closes, and when the asset is imported from elsewhere (a pull, a merge) while the page is closed; never by hand.<br/>
-    /// Apply renames the members the project's scripts name too, so they keep compiling.
+    /// Caller renames require a separate preview and explicit Refactor action.
     /// </summary>
     internal sealed class AnalyticsEventsFile : AssetPostprocessor {
         // Unity hands a project's *.{generator assembly}.additionalfile to that generator.
@@ -50,19 +53,90 @@ namespace RiseOn.Analytics.Editor {
         }
 
         /// <summary>
-        /// Writes the file when its text would change and the events have no problem, renaming the members the project's scripts name first; Unity recompiles after.
+        /// Writes the file when its text would change and the events have no problem, Unity recompiles after. Caller scripts stay unchanged.
         /// </summary>
         internal static void Sync(AnalyticsSettings settings) {
             Number(settings);
             if (!IsPending(settings)) return;
 
-            var renamed = CodeRename.Members(nameof(AnalyticsEvent), Renames(settings));
             Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
             File.WriteAllText(FilePath, Text(settings), new UTF8Encoding(false));
             Remember(settings);
-            // One refresh, so the renamed scripts and the new members compile together.
+            // Refresh the generated enum after the explicit write.
             AssetDatabase.Refresh();
-            if (renamed.Count > 0) Debug.Log($"Analytics: renamed events in {string.Join(", ", renamed)}");
+
+            /// <summary>Gives an id to the events a hand edit left without one; the page gives the ones its + button adds.</summary>
+            static void Number(AnalyticsSettings settings) {
+                var asset  = new SerializedObject(settings);
+                var events = asset.FindProperty(nameof(AnalyticsSettings.events));
+                for (var i = 0; i < events.arraySize; ++i) {
+                    var id = events.GetArrayElementAtIndex(i).FindPropertyRelative(nameof(AnalyticsEventEntry.id));
+                    if (id.intValue > 0) continue;
+
+                    id.intValue = NewId(settings);
+                    asset.ApplyModifiedPropertiesWithoutUndo();
+                }
+
+                AssetDatabase.SaveAssetIfDirty(settings);
+            }
+        }
+
+        /// <summary>Lists source and serialized enum usages before a destructive edit; cancel leaves the asset untouched.</summary>
+        internal static bool ConfirmRemoval(IEnumerable<AnalyticsEventEntry> parameters) {
+            var removing = parameters.Where(parameter => parameter != null).ToArray();
+            if (removing.Length == 0) return true;
+            var usages = FindUsages(removing);
+            if (usages.Count == 0) return true;
+            return EditorUtility.DisplayDialog("Remove analytics events", $"Remove {string.Join(", ", removing.Select(parameter => parameter.Name))}? References must be updated manually.\n\n{string.Join("\n", usages)}", "Remove", "Cancel");
+
+            static SortedSet<string> FindUsages(AnalyticsEventEntry[] removing) {
+                var usages = new SortedSet<string>(StringComparer.Ordinal);
+                var names = removing.Select(parameter => (From: Enum.GetName(typeof(AnalyticsEvent), parameter.Id), To: "__RiseOnRemoved_" + parameter.Id)).Where(rename => rename.From != null).ToArray();
+                foreach (var path in CodeRename.Preview(typeof(AnalyticsEvent), names).Paths) usages.Add(path);
+                var ids = new HashSet<int>(removing.Select(parameter => parameter.Id));
+                var loaded = new HashSet<int>();
+                for (var i = 0; i < SceneManager.sceneCount; ++i) {
+                    var scene = SceneManager.GetSceneAt(i);
+                    if (!scene.isLoaded) continue;
+                    loaded.Add(scene.handle);
+                    InspectScene(scene, scene.path, ids, usages);
+                }
+                var stage = PrefabStageUtility.GetCurrentPrefabStage();
+                if (stage != null && loaded.Add(stage.scene.handle)) InspectScene(stage.scene, stage.assetPath, ids, usages);
+                foreach (var guid in AssetDatabase.FindAssets("t:Prefab t:ScriptableObject t:Scene", new[] { "Assets" })) {
+                    var path = AssetDatabase.GUIDToAssetPath(guid);
+                    if (path.EndsWith(".unity", StringComparison.OrdinalIgnoreCase)) {
+                        var scene = EditorSceneManager.OpenPreviewScene(path);
+                        try {
+                            InspectScene(scene, path, ids, usages);
+                        } finally {
+                            EditorSceneManager.ClosePreviewScene(scene);
+                        }
+                    } else {
+                        foreach (var asset in AssetDatabase.LoadAllAssetsAtPath(path)) Inspect(asset, path, ids, usages);
+                    }
+                }
+                return usages;
+
+                static void InspectScene(Scene scene, string path, HashSet<int> ids, ISet<string> usages) {
+                    if (string.IsNullOrEmpty(path)) path = $"Unsaved scene {scene.name} ({scene.handle})";
+                    foreach (var root in scene.GetRootGameObjects()) Inspect(root, path, ids, usages);
+                }
+
+                static void Inspect(UnityEngine.Object asset, string path, HashSet<int> ids, ISet<string> usages) {
+                    if (!asset) return;
+                    if (asset is GameObject gameObject) {
+                        foreach (var component in gameObject.GetComponentsInChildren<Component>(true)) Inspect(component, path, ids, usages);
+                        return;
+                    }
+                    using var serialized = new SerializedObject(asset);
+                    using var tree = PropertyTree.Create(asset);
+                    var property = serialized.GetIterator();
+                    while (property.Next(true)) {
+                        if (property.propertyType is SerializedPropertyType.Enum && tree.GetPropertyAtUnityPath(property.propertyPath)?.ValueEntry?.TypeOfValue == typeof(AnalyticsEvent) && ids.Contains(property.intValue)) usages.Add($"{path}: {asset.name}.{property.propertyPath}");
+                    }
+                }
+            }
         }
 
         /// <summary>Keeps the events while the file matches them, so <see cref="Revert"/> can come back to them; the page calls it as it draws.</summary>
@@ -126,21 +200,6 @@ namespace RiseOn.Analytics.Editor {
                 var id = BitConverter.ToInt32(Guid.NewGuid().ToByteArray(), 0) & int.MaxValue;
                 if (id > 0 && settings.Events.All(entry => entry.Id != id)) return id;
             }
-        }
-
-        /// <summary>Gives an id to the events a hand edit left without one; the page gives the ones its + button adds.</summary>
-        private static void Number(AnalyticsSettings settings) {
-            var asset  = new SerializedObject(settings);
-            var events = asset.FindProperty("events");
-            for (var i = 0; i < events.arraySize; ++i) {
-                var id = events.GetArrayElementAtIndex(i).FindPropertyRelative("id");
-                if (id.intValue > 0) continue;
-
-                id.intValue = NewId(settings);
-                asset.ApplyModifiedPropertiesWithoutUndo();
-            }
-
-            AssetDatabase.SaveAssetIfDirty(settings);
         }
 
         private static string Text(AnalyticsSettings settings) {

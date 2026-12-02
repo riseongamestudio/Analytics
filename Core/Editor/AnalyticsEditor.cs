@@ -17,6 +17,7 @@ namespace RiseOn.Analytics.Editor {
             public readonly string                             Title;
             public readonly string                             Tooltip;
             public readonly Action                             Draw;
+            public readonly Action<bool>                       Expand;
             public readonly Func<IEnumerable<SettingsIssue>> Issues;
 
             /// <summary>The package of the assembly that registered it; null for one the game's own code registered.</summary>
@@ -30,11 +31,12 @@ namespace RiseOn.Analytics.Editor {
             private readonly IReadOnlyDictionary<AnalyticsStandardEvent, string> standardEvents;
 
             public Service(string id, string title, string tooltip, Action draw, Func<IEnumerable<SettingsIssue>> issues, string package, Func<string, IEnumerable<string>> eventProblems,
-                           IReadOnlyDictionary<AnalyticsStandardEvent, string> standardEvents, Func<Texture> icon) {
+                           IReadOnlyDictionary<AnalyticsStandardEvent, string> standardEvents, Func<Texture> icon, Action<bool> expand) {
                 Id      = id;
                 Title   = title;
                 Tooltip = tooltip;
                 Draw    = draw;
+                Expand  = expand;
                 Issues  = issues;
                 Package = package;
                 EventProblems = eventProblems;
@@ -55,13 +57,14 @@ namespace RiseOn.Analytics.Editor {
         /// <param name="eventProblems">Why it would refuse an event of the given name, as the page checks each event; null for no rule of its own.</param>
         /// <param name="standardEvents">The name of the event each of its standard calls sends, such as ad_impression for <see cref="AnalyticsStandardEvent.AdRevenue"/>; a call that sends no event of a name has no entry. An event of the game's by that name, to a service that takes the standard event too, would count twice.</param>
         /// <param name="icon">Its column's header in the events tables, called as the page draws, one line of text tall, in the Editor skin's colors; its title hovers over it. Null, or returning null, for its title instead.</param>
+        /// <param name="expand">Propagates Alt+fold to the service's settings tree; apply it before the next draw, including while folded.</param>
         // Not inlined, so the calling assembly is the service's own.
         [MethodImpl(MethodImplOptions.NoInlining)]
         public static void RegisterService(string id, string title, string tooltip = null, Action draw = null, Func<IEnumerable<SettingsIssue>> issues = null, Func<string, IEnumerable<string>> eventProblems = null,
-                                           IReadOnlyDictionary<AnalyticsStandardEvent, string> standardEvents = null, Func<Texture> icon = null) {
+                                           IReadOnlyDictionary<AnalyticsStandardEvent, string> standardEvents = null, Func<Texture> icon = null, Action<bool> expand = null) {
             var package = PackageInfo.FindForAssembly(Assembly.GetCallingAssembly())?.name;
             services.RemoveAll(service => service.Id == id);
-            services.Add(new Service(id, title, tooltip, draw, issues, package, eventProblems, standardEvents, icon));
+            services.Add(new Service(id, title, tooltip, draw, issues, package, eventProblems, standardEvents, icon, expand));
             services.Sort((a, b) => string.CompareOrdinal(a.Title, b.Title));
         }
     }

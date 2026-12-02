@@ -1,9 +1,10 @@
 {
     "name": "RiseOn.Analytics.Ads",
-    "rootNamespace": "RiseOn.Analytics",
+    "rootNamespace": "RiseOn.Analytics.Ads",
     "references": [
         "RiseOn.Analytics",
-        "RiseOn.Ads"
+        "RiseOn.Ads",
+        "UniTask"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

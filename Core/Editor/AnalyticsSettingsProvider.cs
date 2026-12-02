@@ -66,18 +66,290 @@ namespace RiseOn.Analytics.Editor {
                 }
               , keywords = new[] { "analytics", "event", "firebase", "appsflyer", "revenue" }
             };
+
+            // Discard needs what the file last matched; without it the choice is to apply now or leave the file waiting, with builds stopped.
+            static void AskOnLeave(AnalyticsSettings settings) {
+                const string message = "The events changed since AnalyticsEvent was last written.";
+                var revert = AnalyticsEventsFile.RevertProblem();
+                if (revert == null) {
+                    if (EditorUtility.DisplayDialog("Analytics", message, "Apply", "Discard")) AnalyticsEventsFile.Sync(settings);
+                    else AnalyticsEventsFile.Revert(settings);
+                } else if (EditorUtility.DisplayDialog("Analytics", $"{message} They cannot be discarded: {revert.Substring(revert.IndexOf('\n') + 1)}", "Apply", "Later")) {
+                    AnalyticsEventsFile.Sync(settings);
+                }
+            }
+
+            static AnalyticsSettings LoadOrCreate() {
+                return SettingsAssetUtils.LoadOrCreate<AnalyticsSettings>(AnalyticsSettings.ResourceName);
+            }
         }
 
         /// <summary>The whole page for one settings asset.</summary>
         internal static void Draw(AnalyticsSettings settings) {
             SettingsIssue.Draw(Issues());
+            DrawRenames(settings);
             DrawApply(settings);
 
             var root = tree.Begin(settings);
             DrawServices();
             DrawStandardEvents(settings, root);
-            DrawEventList(settings, root.Children["events"]);
+            DrawEventList(settings, root.Children[nameof(AnalyticsSettings.events)]);
             tree.End();
+
+            // As the Ads page's mediations: one section, a row each, the version and its buttons in the value column, Update All on the bar.
+            static void DrawServices() {
+                services.Load();
+                using var section = Section.Foldout(ServicesKey, "Services", "Where the events go: each analytics service, with its package; the Editor's Console needs none.", buttons: 1, padded: false, barValue: true, onFold: (open, alt) => {
+                    if (!alt) return;
+                    foreach (var service in AnalyticsEditor.services) {
+                        SessionState.SetBool($"{ServicesKey}.{service.Id}", open);
+                        service.Expand?.Invoke(open);
+                    }
+                });
+                using (new EditorGUI.DisabledScope(services.IsLoading)) {
+                    if (section.Button(0, SdfIconType.ArrowClockwise, "Read the services' versions again")) services.Reload();
+                }
+
+                var shown = ServiceRows();
+                services.DrawUpdateAll(section.BarValue, shown.Where(row => row.Adapter != null && row.Id != null).Select(row => (row.Adapter.Value, row.Package)));
+                if (!section.Open) return;
+
+                serviceRows.Draw(shown.Count, index => DrawService(shown[index]), "None");
+
+                // Every service the project has and every one of the pack's it lacks, by name.
+                static List<ServiceRow> ServiceRows() {
+                    var shown = new List<ServiceRow>();
+                    var held  = AnalyticsEditor.services.Select(service => {
+                        var adapter = services.All.Where(entry => entry.Package == service.Package).Select(entry => (PackAdapter?)entry).FirstOrDefault();
+                        return new ServiceRow(service.Title, service.Id, service, adapter, adapter is { } own ? services.Row(own) : null);
+                    });
+                    var missing = services.All.Where(adapter => AnalyticsEditor.services.All(service => service.Package != adapter.Package)).Select(adapter => new ServiceRow(adapter.Name, null, null, adapter, services.Missing(adapter)));
+                    shown.AddRange(held.Concat(missing).OrderBy(row => row.Title, System.StringComparer.Ordinal));
+                    return shown;
+                }
+
+                // The name in the label column; one with a package has its version and buttons in the value column. A service with fields of its
+                // own folds them under its name; one without, and one of the pack's not in the project, are the name alone.
+                static void DrawService(ServiceRow row) {
+                    var line  = EditorGUILayout.GetControlRect();
+                    var value = SectionRows.MarkFirstRow(line, out var prefix);
+                    if (row.Package != null) PackageRow.Draw(value, row.Package);
+
+                    // Stopping an inset short of the version, so a long name cut at the column does not run into it.
+                    var title = new GUIContent(row.Title, row.Service?.Tooltip ?? row.Package?.Tooltip);
+                    var name  = row.Package == null ? line : Rect.MinMaxRect(prefix.x, prefix.y, Mathf.Max(prefix.x, value.x - Section.Inset), prefix.yMax);
+                    if (row.Service?.Draw == null) {
+                        GUI.Label(name, title, Section.CutLabel);
+                        return;
+                    }
+
+                    // An issue's Edit opens the row that holds its field, as a section opens for one.
+                    var key  = $"{ServicesKey}.{row.Id}";
+                    var open = SessionState.GetBool(key, false) || SettingsFocus.Asset is { } target && row.Service.Issues?.Invoke().Any(issue => issue.FieldAsset == target) == true;
+                    // The arrow alone, folding on a click anywhere in the rect; the name as a label, which Unity cuts at its rect and a foldout's text it does not.
+                    var before = open;
+                    var alt = Event.current.alt;
+                    open = EditorGUI.Foldout(name, open, GUIContent.none, true);
+                    if (open != before && alt) row.Service.Expand?.Invoke(open);
+                    GUI.Label(Rect.MinMaxRect(Mathf.Min(name.xMax, name.x + EditorStyles.foldout.padding.left), name.y, name.xMax, name.yMax), title, Section.CutLabel);
+                    SessionState.SetBool(key, open);
+
+                    // Under the name, as Unity indents what a foldout opens, with the fade the page's sections use.
+                    if (Section.BeginFade(key, open)) {
+                        var width = EditorGUIUtility.labelWidth;
+                        EditorGUIUtility.labelWidth = width - Section.Indent;
+                        EditorGUILayout.BeginHorizontal();
+                        GUILayout.Space(Section.Indent);
+                        EditorGUILayout.BeginVertical();
+                        row.Service.Draw();
+                        EditorGUILayout.EndVertical();
+                        EditorGUILayout.EndHorizontal();
+                        EditorGUIUtility.labelWidth = width;
+                    }
+
+                    Section.EndFade();
+                }
+            }
+
+            // The page's edits until they are applied or reverted; otherwise Unity stopping before the write, or a file edited by hand.
+            static void DrawApply(AnalyticsSettings settings) {
+                if (AnalyticsEventsFile.IsCurrent(settings)) {
+                    AnalyticsEventsFile.Remember(settings);
+                    return;
+                }
+
+                if (!AnalyticsEventsFile.IsPending(settings)) return;
+
+                var renames = AnalyticsEventsFile.Renames(settings);
+                var renamed = renames.Count == 0 ? "" : " Preview and refactor caller renames explicitly before Apply; Apply writes only the events file.";
+                var revert  = AnalyticsEventsFile.RevertProblem();
+                var picked  = HelpBoxUtils.Draw($"{AnalyticsEventsFile.FilePath} does not list the events yet, so AnalyticsEvent is out of date and builds stop. Apply writes it; Revert takes the events back to the last time they matched it.{renamed}", MessageType.Warning,
+                    // Revert then Apply, as Unity's import settings order them.
+                    (new GUIContent("Revert", revert ?? "Takes the events back to the last time they matched the events file"), revert == null), (new GUIContent("Apply", "Writes the events file; Unity recompiles AnalyticsEvent"), true));
+                if (picked == 1) AnalyticsEventsFile.Sync(settings);
+                if (picked != 0) return;
+
+                AnalyticsEventsFile.Revert(settings);
+                GUIUtility.ExitGUI();
+            }
+
+            static void DrawRenames(AnalyticsSettings settings) {
+                if (renameRevision != JsonUtility.ToJson(settings)) renamePlan = null;
+                var renames = AnalyticsEventsFile.Renames(settings);
+                if (renames.Count == 0) return;
+                if (HelpBoxUtils.Draw("Preview caller renames before Apply. Refactor changes only the reviewed scripts; Apply writes only the events file.", MessageType.Info, new GUIContent("Preview renames"))) {
+                    try {
+                        renamePlan = CodeRename.Preview(typeof(AnalyticsEvent), renames);
+                        renameRevision = JsonUtility.ToJson(settings);
+                    } catch (System.Exception error) {
+                        renamePlan = null;
+                        Debug.LogException(error);
+                    }
+                }
+                if (renamePlan == null) return;
+                if (renamePlan.Paths.Count == 0) {
+                    HelpBoxUtils.Draw("The rename preview found no source references to change.", MessageType.Info);
+                    return;
+                }
+                if (!HelpBoxUtils.Draw($"AnalyticsEvent references:\n{string.Join("\n", renamePlan.Paths)}", MessageType.Warning, new GUIContent("Refactor AnalyticsEvent"))) return;
+                try {
+                    CodeRename.Apply(renamePlan);
+                } catch (System.Exception error) {
+                    Debug.LogException(error);
+                } finally {
+                    renamePlan = null;
+                }
+            }
+
+            // A row for each standard event: the services, a tick sending the row to the service through its standard call, then whether the
+            // studio's pack that reports it sends it.
+            static void DrawStandardEvents(AnalyticsSettings settings, InspectorProperty root) {
+                using var section = Section.Foldout(StandardEventsKey, "Standard Events", "The events each service has a standard call of its own for, which feed its built-in reports; unticked, the service gets none of it, and the game may log the service's own event by that name as one of its events.");
+                if (!section.Open) return;
+
+                var columns = Columns();
+                var table   = DrawHeader(columns, false);
+                foreach (AnalyticsStandardEvent standard in System.Enum.GetValues(typeof(AnalyticsStandardEvent))) {
+                    var row = SirenixEditorGUI.PrefixRect(EditorGUILayout.GetControlRect(), out var prefix);
+                    EditorGUI.LabelField(prefix, standardEventLabels.TryGetValue(standard, out var label) ? label : new GUIContent(ObjectNames.NicifyVariableName(standard.ToString())));
+                    for (var i = 0; i < columns.Count; i++) {
+                        var name = AnalyticsEditor.services.FirstOrDefault(service => service.Id == columns[i].Id)?.StandardEventName(standard);
+                        var tip  = columns[i].IsEditor ? "The Editor prints it to the Console." : name != null ? $"{columns[i].Title.text} gets it as {name}." : $"{columns[i].Title.text} gets it through its own call.";
+                        if (!Tick(settings, table.Box(i, row), settings.Takes(columns[i].Id, standard), tip, out var next)) continue;
+
+                        settings.SetTakes(columns[i].Id, standard, next);
+                        EditorUtility.SetDirty(settings);
+                    }
+
+                    DrawFromPack(Rect.MinMaxRect(table.End, row.y, row.xMax, row.yMax), standard, root);
+                }
+
+                // After the row's ticks, whether the studio's pack that reports the standard event sends it, its tick after its label, each row's
+                // as wide as its own label; where the ticks leave less room, the label is cut short with an ellipsis, as Unity's labels are. Without
+                // the package nothing reports it, so it shows off and cannot change; a standard event no pack reports has none.
+                static void DrawFromPack(Rect rect, AnalyticsStandardEvent standard, InspectorProperty root) {
+                    var (field, package, installed) = standard switch {
+                        AnalyticsStandardEvent.AdRevenue => (nameof(AnalyticsSettings.adRevenueFromAds), "com.riseon.ads", adsInstalled)
+                      , AnalyticsStandardEvent.Purchase  => (nameof(AnalyticsSettings.purchasesFromIap), "com.riseon.iap", iapInstalled)
+                      , _                                => (null, null, false)
+                    };
+                    if (field == null) return;
+
+                    var property = root.Children[field];
+                    var label    = new GUIContent(property.GetAttribute<LabelTextAttribute>().Text, installed ? property.GetAttribute<TooltipAttribute>()?.tooltip : $"Needs {package}, which this project does not have.");
+                    // Measured unclipped, as a style that cuts with an ellipsis measures only its padding.
+                    var width    = Mathf.Max(0, Mathf.Min(EditorStyles.label.CalcSize(label).x, rect.width - Section.Inset - TickWidth));
+                    var text     = new Rect(rect.x, rect.y, width, rect.height);
+                    var box      = new Rect(text.xMax + (width > 0 ? Section.Inset : 0), rect.y, TickWidth, rect.height);
+                    var shown    = width > 0;
+                    using (new EditorGUI.DisabledScope(!installed)) {
+                        EditorGUI.BeginChangeCheck();
+                        var on = EditorGUI.Toggle(box, installed && property.ValueEntry.WeakSmartValue is true);
+                        if (EditorGUI.EndChangeCheck()) property.ValueEntry.WeakSmartValue = on;
+                        if (shown) GUI.Label(text, label.text, Section.CutLabel);
+                    }
+
+                    GUI.Label(Rect.MinMaxRect(shown ? text.x : box.x, rect.y, box.xMax, rect.yMax), new GUIContent("", label.tooltip));
+                }
+            }
+
+            // The events the game logs, one row each, added with the bar's +, with the Standard Events table's columns: a tick sends the row to
+            // the service; an event added goes to every service until unticked.
+            static void DrawEventList(AnalyticsSettings settings, InspectorProperty events) {
+                if (!restored) {
+                    Section.Restore(events);
+                    restored = true;
+                }
+
+                var columns  = Columns();
+                var resolver = (IOrderedCollectionResolver) events.ChildResolver;
+                using var section = Section.Foldout(events, "Events", "What the game logs with AnalyticsSdk.Log, as AnalyticsEvent members once applied, and the services each goes to; user data goes to every service.", buttons: 1, padded: false);
+                if (section.Button(0, SdfIconType.Plus, "Add an event")) {
+                    resolver.QueueAdd(new object[] { new AnalyticsEventEntry { Id = AnalyticsEventsFile.NewId(settings), Name = UnusedName(settings) } });
+                    // The new row shows, on a folded section too.
+                    Section.SetExpandedRecursively(events, true);
+                }
+
+                if (!section.Open) return;
+
+                headerStyle ??= new GUIStyle { padding = new RectOffset(Section.Inset, Section.Inset, (int) Section.RowPadding, (int) Section.RowPadding) };
+                GUILayout.BeginVertical(headerStyle);
+                var table = DrawHeader(columns, true, nameHeader, descriptionHeader);
+                GUILayout.EndVertical();
+
+                rows.Draw(events.Children.Count, i => DrawEvent(settings, events.Children[i], columns, table), "None", (from, to) => {
+                    // Odin's resolver has no move, so the event leaves its place and comes back at the other.
+                    var moved = events.Children[from].ValueEntry.WeakSmartValue;
+                    resolver.QueueRemoveAt(from);
+                    resolver.QueueInsertAt(to, new[] { moved });
+                }, index => {
+                    if (AnalyticsEventsFile.ConfirmRemoval(new[] { settings.Events[index] })) resolver.QueueRemoveAt(index);
+                }, "Remove the event");
+
+                // An event on one line: its name in the label column, a tick under each column, its description after them, as narrow as they leave it.
+                // The name and the description are written through the value entries, with undo; its id is for enum fields only.
+                static void DrawEvent(AnalyticsSettings settings, InspectorProperty property, List<Column> columns, Table table) {
+                    var name        = property.Children[nameof(AnalyticsEventEntry.name)];
+                    var description = property.Children[nameof(AnalyticsEventEntry.description)];
+                    var entry       = (AnalyticsEventEntry) property.ValueEntry.WeakSmartValue;
+
+                    // Placed by the item rather than the layout, as the header's columns are.
+                    var value     = SectionRows.MarkFirstRow(EditorGUILayout.GetControlRect(), out var prefix);
+                    // As wide as its text, at least as wide as most names need so that the list's names line up, and never closer than the inset to the
+                    // value column, as the IAP page's product ids.
+                    const float least = 120;
+                    var text      = name.ValueEntry.WeakSmartValue as string ?? "";
+                    var nameWidth = Mathf.Max(0, Mathf.Min(Mathf.Max(EditorStyles.textField.CalcSize(new GUIContent(text)).x + Section.Inset, least), value.x - Section.Inset - prefix.x));
+                    var nameField = new Rect(prefix.x, value.y, nameWidth, value.height);
+                    EditorGUI.BeginChangeCheck();
+                    var newName = EditorGUI.DelayedTextField(nameField, text);
+                    if (EditorGUI.EndChangeCheck()) name.ValueEntry.WeakSmartValue = newName.Trim();
+                    GUI.Label(nameField, new GUIContent("", $"What the services get; AnalyticsEvent.{csharp.CreateEscapedIdentifier(text)} in code"));
+                    SettingsFocus.Drawn((UnityEngine.Object) property.Tree.WeakTargets[0], name.UnityPropertyPath, nameField);
+
+                    for (var i = 0; i < columns.Count; i++) {
+                        var on = entry.Sends(columns[i].Id);
+                        if (!Tick(settings, table.Box(i, value), on, $"{(on ? "Goes" : "Does not go")} to {columns[i].Title.text}.", out var next)) continue;
+
+                        entry.SetSends(columns[i].Id, next);
+                        EditorUtility.SetDirty(settings);
+                    }
+
+                    var descriptionField = Rect.MinMaxRect(table.End, value.y, value.xMax, value.yMax);
+                    if (descriptionField.width <= 0) return;
+
+                    EditorGUI.BeginChangeCheck();
+                    var newDescription = EditorGUI.DelayedTextField(descriptionField, description.ValueEntry.WeakSmartValue as string ?? "");
+                    if (EditorGUI.EndChangeCheck()) description.ValueEntry.WeakSmartValue = newDescription;
+                }
+
+                static string UnusedName(AnalyticsSettings settings) {
+                    for (var i = 1;; i++) {
+                        var name = $"new_event_{i}";
+                        if (settings.Events.All(entry => entry.Name != name)) return name;
+                    }
+                }
+            }
         }
 
         private const string ServicesKey = "RiseOn.Analytics.Services";
@@ -101,126 +373,12 @@ namespace RiseOn.Analytics.Editor {
             }
         }
 
-        // As the Ads page's mediations: one section, a row each, the version and its buttons in the value column, Update All on the bar.
-        private static void DrawServices() {
-            services.Load();
-            using var section = Section.Foldout(ServicesKey, "Services", "Where the events go: each analytics service, with its package; the Editor's Console needs none.", buttons: 1, padded: false, barValue: true);
-            using (new EditorGUI.DisabledScope(services.IsLoading)) {
-                if (section.Button(0, SdfIconType.ArrowClockwise, "Read the services' versions again")) services.Reload();
-            }
-
-            var shown = ServiceRows();
-            services.DrawUpdateAll(section.BarValue, shown.Where(row => row.Adapter != null && row.Id != null).Select(row => (row.Adapter.Value, row.Package)));
-            if (!section.Open) return;
-
-            serviceRows.Draw(shown.Count, index => DrawService(shown[index]), "None");
-        }
-
-        // Every service the project has and every one of the pack's it lacks, by name.
-        private static List<ServiceRow> ServiceRows() {
-            var shown = new List<ServiceRow>();
-            var held  = AnalyticsEditor.services.Select(service => {
-                var adapter = services.All.Where(entry => entry.Package == service.Package).Select(entry => (PackAdapter?)entry).FirstOrDefault();
-                return new ServiceRow(service.Title, service.Id, service, adapter, adapter is { } own ? services.Row(own) : null);
-            });
-            var missing = services.All.Where(adapter => AnalyticsEditor.services.All(service => service.Package != adapter.Package)).Select(adapter => new ServiceRow(adapter.Name, null, null, adapter, services.Missing(adapter)));
-            shown.AddRange(held.Concat(missing).OrderBy(row => row.Title, System.StringComparer.Ordinal));
-            return shown;
-        }
-
-        // The name in the label column; one with a package has its version and buttons in the value column. A service with fields of its
-        // own folds them under its name; one without, and one of the pack's not in the project, are the name alone.
-        private static void DrawService(ServiceRow row) {
-            var line  = EditorGUILayout.GetControlRect();
-            var value = SectionRows.MarkFirstRow(line, out var prefix);
-            if (row.Package != null) PackageRow.Draw(value, row.Package);
-
-            // Stopping an inset short of the version, so a long name cut at the column does not run into it.
-            var title = new GUIContent(row.Title, row.Service?.Tooltip ?? row.Package?.Tooltip);
-            var name  = row.Package == null ? line : Rect.MinMaxRect(prefix.x, prefix.y, Mathf.Max(prefix.x, value.x - Section.Inset), prefix.yMax);
-            if (row.Service?.Draw == null) {
-                GUI.Label(name, title, Section.CutLabel);
-                return;
-            }
-
-            // An issue's Edit opens the row that holds its field, as a section opens for one.
-            var key  = $"{ServicesKey}.{row.Id}";
-            var open = SessionState.GetBool(key, false) || SettingsFocus.Asset is { } target && row.Service.Issues?.Invoke().Any(issue => issue.FieldAsset == target) == true;
-            // The arrow alone, folding on a click anywhere in the rect; the name as a label, which Unity cuts at its rect and a foldout's text it does not.
-            open = EditorGUI.Foldout(name, open, GUIContent.none, true);
-            GUI.Label(Rect.MinMaxRect(Mathf.Min(name.xMax, name.x + EditorStyles.foldout.padding.left), name.y, name.xMax, name.yMax), title, Section.CutLabel);
-            SessionState.SetBool(key, open);
-
-            // Under the name, as Unity indents what a foldout opens, with the fade the page's sections use.
-            if (Section.BeginFade(key, open)) {
-                var width = EditorGUIUtility.labelWidth;
-                EditorGUIUtility.labelWidth = width - Section.Indent;
-                EditorGUILayout.BeginHorizontal();
-                GUILayout.Space(Section.Indent);
-                EditorGUILayout.BeginVertical();
-                row.Service.Draw();
-                EditorGUILayout.EndVertical();
-                EditorGUILayout.EndHorizontal();
-                EditorGUIUtility.labelWidth = width;
-            }
-
-            Section.EndFade();
-        }
-
         // A package change reloads the domain, which asks again.
         private static readonly bool adsInstalled = UnityEditor.PackageManager.PackageInfo.FindForPackageName("com.riseon.ads") != null;
         private static readonly bool iapInstalled = UnityEditor.PackageManager.PackageInfo.FindForPackageName("com.riseon.iap") != null;
 
-
-        // After the row's ticks, whether the studio's pack that reports the standard event sends it, its tick after its label, each row's
-        // as wide as its own label; where the ticks leave less room, the label is cut short with an ellipsis, as Unity's labels are. Without
-        // the package nothing reports it, so it shows off and cannot change; a standard event no pack reports has none.
-        private static void DrawFromPack(Rect rect, AnalyticsStandardEvent standard, InspectorProperty root) {
-            var (field, package, installed) = standard switch {
-                AnalyticsStandardEvent.AdRevenue => ("adRevenueFromAds", "com.riseon.ads", adsInstalled)
-              , AnalyticsStandardEvent.Purchase  => ("purchasesFromIap", "com.riseon.iap", iapInstalled)
-              , _                                => (null, null, false)
-            };
-            if (field == null) return;
-
-            var property = root.Children[field];
-            var label    = new GUIContent(property.GetAttribute<LabelTextAttribute>().Text, installed ? property.GetAttribute<TooltipAttribute>()?.tooltip : $"Needs {package}, which this project does not have.");
-            // Measured unclipped, as a style that cuts with an ellipsis measures only its padding.
-            var width    = Mathf.Max(0, Mathf.Min(EditorStyles.label.CalcSize(label).x, rect.width - Section.Inset - TickWidth));
-            var text     = new Rect(rect.x, rect.y, width, rect.height);
-            var box      = new Rect(text.xMax + (width > 0 ? Section.Inset : 0), rect.y, TickWidth, rect.height);
-            var shown    = width > 0;
-            using (new EditorGUI.DisabledScope(!installed)) {
-                EditorGUI.BeginChangeCheck();
-                var on = EditorGUI.Toggle(box, installed && property.ValueEntry.WeakSmartValue is true);
-                if (EditorGUI.EndChangeCheck()) property.ValueEntry.WeakSmartValue = on;
-                if (shown) GUI.Label(text, label.text, Section.CutLabel);
-            }
-
-            GUI.Label(Rect.MinMaxRect(shown ? text.x : box.x, rect.y, box.xMax, rect.yMax), new GUIContent("", label.tooltip));
-        }
-
-        // The page's edits until they are applied or reverted; otherwise Unity stopping before the write, or a file edited by hand.
-        private static void DrawApply(AnalyticsSettings settings) {
-            if (AnalyticsEventsFile.IsCurrent(settings)) {
-                AnalyticsEventsFile.Remember(settings);
-                return;
-            }
-
-            if (!AnalyticsEventsFile.IsPending(settings)) return;
-
-            var renames = AnalyticsEventsFile.Renames(settings);
-            var renamed = renames.Count == 0 ? "" : $" Apply also renames {string.Join(", ", renames.Select(rename => $"AnalyticsEvent.{rename.From} to {rename.To}"))} in the project's scripts.";
-            var revert  = AnalyticsEventsFile.RevertProblem();
-            var picked  = HelpBoxUtils.Draw($"{AnalyticsEventsFile.FilePath} does not list the events yet, so AnalyticsEvent is out of date and builds stop. Apply writes it; Revert takes the events back to the last time they matched it.{renamed}", MessageType.Warning,
-                // Revert then Apply, as Unity's import settings order them.
-                (new GUIContent("Revert", revert ?? "Takes the events back to the last time they matched the events file"), revert == null), (new GUIContent("Apply", "Writes the events file; Unity recompiles AnalyticsEvent"), true));
-            if (picked == 1) AnalyticsEventsFile.Sync(settings);
-            if (picked != 0) return;
-
-            AnalyticsEventsFile.Revert(settings);
-            GUIUtility.ExitGUI();
-        }
+        private static CodeRename.Plan renamePlan;
+        private static string renameRevision;
 
         private const string StandardEventsKey = "RiseOn.Analytics.StandardEvents";
 
@@ -253,7 +411,7 @@ namespace RiseOn.Analytics.Editor {
                 Icon  = icon;
             }
 
-            public bool IsEditor => Id == AnalyticsSdk.EditorSinkId;
+            public bool IsEditor => Id is AnalyticsSdk.EditorSinkId;
         }
 
         private static List<Column> Columns() {
@@ -342,126 +500,14 @@ namespace RiseOn.Analytics.Editor {
             return true;
         }
 
-        // A row for each standard event: the services, a tick sending the row to the service through its standard call, then whether the
-        // studio's pack that reports it sends it.
-        private static void DrawStandardEvents(AnalyticsSettings settings, InspectorProperty root) {
-            using var section = Section.Foldout(StandardEventsKey, "Standard Events", "The events each service has a standard call of its own for, which feed its built-in reports; unticked, the service gets none of it, and the game may log the service's own event by that name as one of its events.");
-            if (!section.Open) return;
-
-            var columns = Columns();
-            var table   = DrawHeader(columns, false);
-            foreach (AnalyticsStandardEvent standard in System.Enum.GetValues(typeof(AnalyticsStandardEvent))) {
-                var row = SirenixEditorGUI.PrefixRect(EditorGUILayout.GetControlRect(), out var prefix);
-                EditorGUI.LabelField(prefix, standardEventLabels.TryGetValue(standard, out var label) ? label : new GUIContent(ObjectNames.NicifyVariableName(standard.ToString())));
-                for (var i = 0; i < columns.Count; i++) {
-                    var name = AnalyticsEditor.services.FirstOrDefault(service => service.Id == columns[i].Id)?.StandardEventName(standard);
-                    var tip  = columns[i].IsEditor ? "The Editor prints it to the Console." : name != null ? $"{columns[i].Title.text} gets it as {name}." : $"{columns[i].Title.text} gets it through its own call.";
-                    if (!Tick(settings, table.Box(i, row), settings.Takes(columns[i].Id, standard), tip, out var next)) continue;
-
-                    settings.SetTakes(columns[i].Id, standard, next);
-                    EditorUtility.SetDirty(settings);
-                }
-
-                DrawFromPack(Rect.MinMaxRect(table.End, row.y, row.xMax, row.yMax), standard, root);
-            }
-        }
-
         private static readonly GUIContent nameHeader        = new("Name", "What the services get, and the event's member of AnalyticsEvent in code.");
         private static readonly GUIContent descriptionHeader = new("Description", "Shown on the event's member of AnalyticsEvent in code.");
 
         // Inset as a padded section's rows, so the header's columns line up with the events' rows below.
         private static GUIStyle headerStyle;
 
-        // The events the game logs, one row each, added with the bar's +, with the Standard Events table's columns: a tick sends the row to
-        // the service; an event added goes to every service until unticked.
-        private static void DrawEventList(AnalyticsSettings settings, InspectorProperty events) {
-            if (!restored) {
-                Section.Restore(events);
-                restored = true;
-            }
-
-            var columns  = Columns();
-            var resolver = (IOrderedCollectionResolver) events.ChildResolver;
-            using var section = Section.Foldout(events, "Events", "What the game logs with AnalyticsSdk.Log, as AnalyticsEvent members once applied, and the services each goes to; user data goes to every service.", buttons: 1, padded: false);
-            if (section.Button(0, SdfIconType.Plus, "Add an event")) {
-                resolver.QueueAdd(new object[] { new AnalyticsEventEntry { Id = AnalyticsEventsFile.NewId(settings), Name = UnusedName(settings) } });
-                // The new row shows, on a folded section too.
-                Section.SetExpandedRecursively(events, true);
-            }
-
-            if (!section.Open) return;
-
-            headerStyle ??= new GUIStyle { padding = new RectOffset(Section.Inset, Section.Inset, (int) Section.RowPadding, (int) Section.RowPadding) };
-            GUILayout.BeginVertical(headerStyle);
-            var table = DrawHeader(columns, true, nameHeader, descriptionHeader);
-            GUILayout.EndVertical();
-
-            rows.Draw(events.Children.Count, i => DrawEvent(settings, events.Children[i], columns, table), "None", (from, to) => {
-                // Odin's resolver has no move, so the event leaves its place and comes back at the other.
-                var moved = events.Children[from].ValueEntry.WeakSmartValue;
-                resolver.QueueRemoveAt(from);
-                resolver.QueueInsertAt(to, new[] { moved });
-            }, resolver.QueueRemoveAt, "Remove the event");
-        }
-
         // Puts @ before a C# keyword, as the pack's source generator does.
         private static readonly Microsoft.CSharp.CSharpCodeProvider csharp = new();
-
-        // An event on one line: its name in the label column, a tick under each column, its description after them, as narrow as they leave it.
-        // The name and the description are written through the value entries, with undo; its id is for enum fields only.
-        private static void DrawEvent(AnalyticsSettings settings, InspectorProperty property, List<Column> columns, Table table) {
-            var name        = property.Children["name"];
-            var description = property.Children["description"];
-            var entry       = (AnalyticsEventEntry) property.ValueEntry.WeakSmartValue;
-
-            // Placed by the item rather than the layout, as the header's columns are.
-            var value     = SectionRows.MarkFirstRow(EditorGUILayout.GetControlRect(), out var prefix);
-            // As wide as its text, at least as wide as most names need so that the list's names line up, and never closer than the inset to the
-            // value column, as the IAP page's product ids.
-            const float least = 120;
-            var text      = name.ValueEntry.WeakSmartValue as string ?? "";
-            var nameWidth = Mathf.Max(0, Mathf.Min(Mathf.Max(EditorStyles.textField.CalcSize(new GUIContent(text)).x + Section.Inset, least), value.x - Section.Inset - prefix.x));
-            var nameField = new Rect(prefix.x, value.y, nameWidth, value.height);
-            EditorGUI.BeginChangeCheck();
-            var newName = EditorGUI.DelayedTextField(nameField, text);
-            if (EditorGUI.EndChangeCheck()) name.ValueEntry.WeakSmartValue = newName.Trim();
-            GUI.Label(nameField, new GUIContent("", $"What the services get; AnalyticsEvent.{csharp.CreateEscapedIdentifier(text)} in code"));
-            SettingsFocus.Drawn((UnityEngine.Object) property.Tree.WeakTargets[0], name.UnityPropertyPath, nameField);
-
-            for (var i = 0; i < columns.Count; i++) {
-                var on = entry.Sends(columns[i].Id);
-                if (!Tick(settings, table.Box(i, value), on, $"{(on ? "Goes" : "Does not go")} to {columns[i].Title.text}.", out var next)) continue;
-
-                entry.SetSends(columns[i].Id, next);
-                EditorUtility.SetDirty(settings);
-            }
-
-            var descriptionField = Rect.MinMaxRect(table.End, value.y, value.xMax, value.yMax);
-            if (descriptionField.width <= 0) return;
-
-            EditorGUI.BeginChangeCheck();
-            var newDescription = EditorGUI.DelayedTextField(descriptionField, description.ValueEntry.WeakSmartValue as string ?? "");
-            if (EditorGUI.EndChangeCheck()) description.ValueEntry.WeakSmartValue = newDescription;
-        }
-
-        private static string UnusedName(AnalyticsSettings settings) {
-            for (var i = 1;; i++) {
-                var name = $"new_event_{i}";
-                if (settings.Events.All(entry => entry.Name != name)) return name;
-            }
-        }
-
-        // Discard needs what the file last matched; without it the choice is to apply now or leave the file waiting, with builds stopped.
-        private static void AskOnLeave(AnalyticsSettings settings) {
-            const string message = "The events changed since AnalyticsEvent was last written.";
-            var revert = AnalyticsEventsFile.RevertProblem();
-            if (revert == null) {
-                if (EditorUtility.DisplayDialog("Analytics", message, "Apply", "Discard")) AnalyticsEventsFile.Sync(settings);
-                else AnalyticsEventsFile.Revert(settings);
-            } else if (EditorUtility.DisplayDialog("Analytics", $"{message} They cannot be discarded: {revert.Substring(revert.IndexOf('\n') + 1)}", "Apply", "Later")) {
-                AnalyticsEventsFile.Sync(settings);
-            }
-        }
 
         /// <summary>Everything the installed services lack, for the page and the build.</summary>
         internal static IEnumerable<SettingsIssue> Issues() {
@@ -479,10 +525,10 @@ namespace RiseOn.Analytics.Editor {
             }
         }
 
-        internal static AnalyticsSettings LoadOrCreate() => SettingsAssetUtils.LoadOrCreate<AnalyticsSettings>(AnalyticsSettings.ResourceName);
-
         /// <summary>The project's settings asset wherever the project keeps it; null when it has none.</summary>
-        internal static AnalyticsSettings Find() => SettingsAssetUtils.Find<AnalyticsSettings>(AnalyticsSettings.ResourceName);
+        internal static AnalyticsSettings Find() {
+            return SettingsAssetUtils.Find<AnalyticsSettings>(AnalyticsSettings.ResourceName);
+        }
     }
 
     [CustomEditor(typeof(AnalyticsSettings))]
@@ -495,6 +541,7 @@ namespace RiseOn.Analytics.Editor {
         public int callbackOrder => int.MinValue;
 
         public void OnPreprocessBuild(BuildReport report) {
+            if (report.summary.platform is not BuildTarget.Android and not BuildTarget.iOS) throw new BuildFailedException($"Analytics supports Android and iOS only; {report.summary.platform} is unsupported.");
             var blocking = AnalyticsSettingsProvider.Issues().Where(issue => issue.Blocking && issue.Concerns(report.summary.platform)).Select(issue => issue.Message).ToList();
             var settings = AnalyticsSettingsProvider.Find();
             if (settings && !AnalyticsEventsFile.IsCurrent(settings)) blocking.Add($"{AnalyticsEventsFile.FilePath} does not list the events, so AnalyticsEvent is out of date: press Apply on the page.");

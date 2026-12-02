@@ -11,10 +11,10 @@ namespace RiseOn.Analytics {
         public const string ResourceName = "RiseOnAnalyticsSettings";
 
         [SerializeField, LabelText("Link RiseOn Ads"), Tooltip("com.riseon.ads sends the revenue of every ad it shows to the services ticked in this row; off for a game that calls AnalyticsSdk.LogAdRevenue itself.")]
-        private bool adRevenueFromAds = true;
+        internal bool adRevenueFromAds = true;
 
         [SerializeField, LabelText("Link RiseOn Iap"), Tooltip("com.riseon.iap sends every purchase it confirms to the services ticked in this row; off for a game that calls AnalyticsSdk.LogPurchase itself.")]
-        private bool purchasesFromIap = true;
+        internal bool purchasesFromIap = true;
 
         // The ticks the Standard Events table took off, a service and a standard event each: every service takes every standard event
         // until unticked, a kind added later included.
@@ -28,7 +28,7 @@ namespace RiseOn.Analytics {
         }
 
         [SerializeField]
-        private List<AnalyticsEventEntry> events = new();
+        internal List<AnalyticsEventEntry> events = new();
 
 
         /// <summary>Whether the ad revenue com.riseon.ads reports goes to the services with no call from the game.</summary>

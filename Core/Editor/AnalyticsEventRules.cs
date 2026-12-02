@@ -24,7 +24,7 @@ namespace RiseOn.Analytics.Editor {
                 if (name == "value__") yield return Issue(settings, "C# keeps value__ for itself in every enum, so no event can be value__.", path);
 
                 // Each installed service's own rules, as it would refuse the event at run time.
-                foreach (var service in AnalyticsEditor.services.Where(service => service.EventProblems != null)) {
+                foreach (var service in AnalyticsEditor.services.Where(service => service.EventProblems != null && events[i].Sends(service.Id))) {
                     foreach (var problem in service.EventProblems(name)) yield return Issue(settings, $"{service.Title}: {problem}.", path);
                 }
             }
@@ -50,10 +50,14 @@ namespace RiseOn.Analytics.Editor {
             foreach (var group in events.Select((entry, index) => (entry.Id, entry.Name, Index: index)).Where(entry => entry.Id > 0).GroupBy(entry => entry.Id).Where(group => group.Count() > 1)) {
                 yield return Issue(settings, $"Events {string.Join(", ", group.Select(entry => entry.Name))} share the id {group.Key}. Remove the one serialized enum fields do not mean and add it again for a new id.", Path(group.Last().Index));
             }
+
+            static string Path(int index) {
+                return $"{nameof(AnalyticsSettings.events)}.Array.data[{index}].{nameof(AnalyticsEventEntry.name)}";
+            }
+
+            static SettingsIssue Issue(AnalyticsSettings settings, string message, string path) {
+                return new(BuildTarget.NoTarget, true, message, fieldAsset: settings, fieldPath: path);
+            }
         }
-
-        private static string Path(int index) => $"events.Array.data[{index}].name";
-
-        private static SettingsIssue Issue(AnalyticsSettings settings, string message, string path) => new(BuildTarget.NoTarget, true, message, fieldAsset: settings, fieldPath: path);
     }
 }
