@@ -57,7 +57,7 @@ cũng có nút **Install** cho pack này.
     }
   ],
   "dependencies": {
-    "com.riseon.analytics.appsflyer": "2.0.1"
+    "com.riseon.analytics.appsflyer": "2.0.2"
   }
 }
 ```
