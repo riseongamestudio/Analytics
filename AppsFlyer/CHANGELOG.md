@@ -6,6 +6,14 @@ Mọi thay đổi đáng kể của `com.riseon.analytics.appsflyer` được gh
 
 ## [Unreleased]
 
+### Đổi
+
+- Dev nâng `com.riseon.analytics` lên tối thiểu 3.0.1 để Edit mở mục Services khi mục này đang gập; API và dữ liệu settings giữ nguyên.
+
+### Sửa
+
+- Dev bấm Create and Edit ở lỗi thiếu Dev Key hoặc App Store ID để tạo settings rồi mở Services → AppsFlyer và focus đúng ô; khi asset đã có, dev dùng Edit. Trang chỉ thu thập lỗi thì không tạo asset.
+
 ## [2.0.0] - 2026-12-03
 
 ### Đồng bộ chung

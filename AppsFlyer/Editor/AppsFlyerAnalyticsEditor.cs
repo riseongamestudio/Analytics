@@ -37,12 +37,14 @@ namespace RiseOn.Analytics.AppsFlyer.Editor {
                 var settings = SettingsAssetUtils.Find<AppsFlyerSettings>(AppsFlyerSettings.ResourceName);
                 if (!settings || settings.DevKey.Length == 0) {
                     yield return new SettingsIssue(BuildTarget.NoTarget, true, "AppsFlyer's Dev Key is empty: copy it from the AppsFlyer dashboard's App settings into the AppsFlyer section.",
+                                                    fixLabel: settings ? null : "Create and Edit", fix: settings ? null : () => CreateAndEdit(nameof(AppsFlyerSettings.devKey)),
                                                     fieldAsset: settings, fieldPath: nameof(AppsFlyerSettings.devKey));
                 }
 
                 var appId = settings ? settings.AppleAppId : "";
                 if (!appleAppId.IsMatch(appId)) {
-                    yield return new SettingsIssue(BuildTarget.iOS, true, fieldAsset: settings, fieldPath: nameof(AppsFlyerSettings.appleAppId), message: appId.Length == 0 ? "AppsFlyer's App Store ID is empty: the digits of the game's App Store link, without \"id\"." : $"AppsFlyer's App Store ID \"{appId}\" is not one, which is only digits.");
+                    yield return new SettingsIssue(BuildTarget.iOS, true, fixLabel: settings ? null : "Create and Edit", fix: settings ? null : () => CreateAndEdit(nameof(AppsFlyerSettings.appleAppId)),
+                                                    fieldAsset: settings, fieldPath: nameof(AppsFlyerSettings.appleAppId), message: appId.Length == 0 ? "AppsFlyer's App Store ID is empty: the digits of the game's App Store link, without \"id\"." : $"AppsFlyer's App Store ID \"{appId}\" is not one, which is only digits.");
                 }
 
 #if ANALYTICS_APPSFLYER_SUPPORT_EDM_SPM
@@ -52,6 +54,12 @@ namespace RiseOn.Analytics.AppsFlyer.Editor {
                                                     "Use CocoaPods", () => Google.IOSResolver.SwiftPackageManagerEnabled = false);
                 }
 #endif
+
+                static void CreateAndEdit(string fieldPath) {
+                    var settings = SettingsAssetUtils.LoadOrCreate<AppsFlyerSettings>(AppsFlyerSettings.ResourceName);
+                    SettingsService.OpenProjectSettings("Project/RiseOn/Analytics");
+                    SettingsFocus.Request(settings, fieldPath);
+                }
             }
         }
     }
