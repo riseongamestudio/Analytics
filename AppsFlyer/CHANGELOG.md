@@ -6,6 +6,8 @@ Mọi thay đổi đáng kể của `com.riseon.analytics.appsflyer` được gh
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-03
+
 ### Đổi
 
 - Dev nâng `com.riseon.analytics` lên tối thiểu 3.0.1 để Edit mở mục Services khi mục này đang gập; API và dữ liệu settings giữ nguyên.
