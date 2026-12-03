@@ -99,6 +99,7 @@ namespace RiseOn.Analytics.Editor {
             // As the Ads page's mediations: one section, a row each, the version and its buttons in the value column, Update All on the bar.
             static void DrawServices() {
                 services.Load();
+                if (SettingsFocus.Asset is { } target && AnalyticsEditor.services.Any(service => service.Issues?.Invoke().Any(issue => issue.FieldAsset == target) == true)) SessionState.SetBool(ServicesKey, true);
                 using var section = Section.Foldout(ServicesKey, "Services", "Where the events go: each analytics service, with its package; the Editor's Console needs none.", buttons: 1, padded: false, barValue: true, onFold: (open, alt) => {
                     if (!alt) return;
                     foreach (var service in AnalyticsEditor.services) {

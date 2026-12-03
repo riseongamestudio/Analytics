@@ -160,7 +160,7 @@ namespace RiseOn.Analytics.Editor {
 
         /// <summary>Takes the events back to when the file last matched them, with undo; check <see cref="RevertProblem"/> first.</summary>
         internal static void Revert(AnalyticsSettings settings) {
-            var last = LoadApplied();
+            var last = JsonUtility.FromJson<Applied>(LoadAppliedJson());
             Undo.RecordObject(settings, "Revert Analytics Events");
             settings.Events.Clear();
             settings.Events.AddRange(last.events);

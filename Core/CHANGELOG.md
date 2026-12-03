@@ -6,6 +6,11 @@ Mọi thay đổi đáng kể của `com.riseon.analytics` được ghi ở đâ
 
 ## [Unreleased]
 
+### Sửa
+
+- Dev dùng Revert nhiều lần để khôi phục cùng baseline của sự kiện, gồm ID, mô tả và định tuyến từng dịch vụ; sửa sau Revert và Undo/Redo giữ snapshot độc lập.
+- Dev bấm Edit ở lỗi cấu hình dịch vụ để mở cả mục Services khi mục này đang gập.
+
 ## [3.0.0] - 2026-12-03
 
 ### Đồng bộ chung
