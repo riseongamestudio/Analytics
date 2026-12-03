@@ -23,7 +23,7 @@ Package `com.riseon.analytics.appsflyer`, namespace `RiseOn.Analytics.AppsFlyer`
 |---|---|---|
 | Unity 6000.3 | | Bản đang dùng để phát triển |
 | [Odin Inspector](https://odininspector.com) | Cài tay từ Asset Store | Các mục của AppsFlyer trên trang Analytics |
-| `com.riseon.analytics` 3.0.0 | Tự cài theo `package.json` | API mà game gọi |
+| `com.riseon.analytics` 3.0.1 | Tự cài theo `package.json` | API mà game gọi |
 | `appsflyer-unity-plugin` 7.0.2 | Tự cài theo `package.json`, từ registry RiseOn | AppsFlyer SDK |
 | `com.cysharp.unitask` 2.5.11 | Tự cài theo `package.json`, từ OpenUPM | Các hàm `async` |
 

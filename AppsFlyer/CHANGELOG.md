@@ -6,6 +6,10 @@ Mọi thay đổi đáng kể của `com.riseon.analytics.appsflyer` được gh
 
 ## [Unreleased]
 
+### Sửa
+
+- Dev tra bảng phụ thuộc trong README của AppsFlyer và README gốc dùng Analytics Core tối thiểu 3.0.1, khớp `package.json` và hướng dẫn nâng cấp.
+
 ## [2.0.1] - 2026-12-03
 
 ### Đổi
