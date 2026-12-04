@@ -61,7 +61,7 @@ của `com.riseon.consent`), vào `Packages/manifest.json`, rồi thêm package:
     }
   ],
   "dependencies": {
-    "com.riseon.analytics": "3.0.1"
+    "com.riseon.analytics": "3.0.2"
   }
 }
 ```

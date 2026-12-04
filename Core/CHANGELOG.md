@@ -6,6 +6,8 @@ Mọi thay đổi đáng kể của `com.riseon.analytics` được ghi ở đâ
 
 ## [Unreleased]
 
+## [3.0.2] - 2026-12-04
+
 ### Bảo trì
 
 - Người bảo trì đọc helper `LoadApplied` ngay cuối `RevertProblem` dưới dạng static local; Revert vẫn tạo snapshot độc lập cho mỗi lần khôi phục.
