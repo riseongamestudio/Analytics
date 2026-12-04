@@ -6,6 +6,11 @@ Mọi thay đổi đáng kể của `com.riseon.analytics` được ghi ở đâ
 
 ## [Unreleased]
 
+### Bảo trì
+
+- Người bảo trì đọc helper `LoadApplied` ngay cuối `RevertProblem` dưới dạng static local; Revert vẫn tạo snapshot độc lập cho mỗi lần khôi phục.
+- Người bảo trì đọc `Sends` với thân khối và dùng tên hằng `Message`/`Least` theo PascalCase; định tuyến sự kiện và bố cục trang cài đặt giữ nguyên.
+
 ## [3.0.1] - 2026-12-03
 
 ### Sửa

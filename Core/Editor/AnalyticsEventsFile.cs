@@ -156,6 +156,20 @@ namespace RiseOn.Analytics.Editor {
             if (last == null) return "Revert is off.\nThis machine kept no events from the last time they matched the events file.";
             if (last.file != FileText()) return "Revert is off.\nThe events file changed elsewhere (a pull, a merge) after this machine last wrote it.";
             return null;
+
+            static Applied LoadApplied() {
+                var json = LoadAppliedJson();
+                if (json.Length == 0) return null;
+
+                try {
+                    applied ??= JsonUtility.FromJson<Applied>(json);
+                } catch (ArgumentException) {
+                    // A file cut short reads as none.
+                    return null;
+                }
+
+                return applied;
+            }
         }
 
         /// <summary>Takes the events back to when the file last matched them, with undo; check <see cref="RevertProblem"/> first.</summary>
@@ -175,20 +189,6 @@ namespace RiseOn.Analytics.Editor {
         private static string LoadAppliedJson() {
             appliedJson ??= File.Exists(AppliedPath) ? File.ReadAllText(AppliedPath) : "";
             return appliedJson;
-        }
-
-        private static Applied LoadApplied() {
-            var json = LoadAppliedJson();
-            if (json.Length == 0) return null;
-
-            try {
-                applied ??= JsonUtility.FromJson<Applied>(json);
-            } catch (ArgumentException) {
-                // A file cut short reads as none.
-                return null;
-            }
-
-            return applied;
         }
 
         /// <summary>

@@ -26,7 +26,9 @@ namespace RiseOn.Analytics {
         public string Description { get => description; set => description = value; }
 
         /// <summary>Whether the service takes the event, as its tick in the Events table says.</summary>
-        public bool Sends(string sink) => off == null || !off.Contains(sink);
+        public bool Sends(string sink) {
+            return off == null || !off.Contains(sink);
+        }
 
         /// <summary>Ticks or unticks the service in the event's row.</summary>
         internal void SetSends(string sink, bool on) {

@@ -69,12 +69,12 @@ namespace RiseOn.Analytics.Editor {
 
             // Discard needs what the file last matched; without it the choice is to apply now or leave the file waiting, with builds stopped.
             static void AskOnLeave(AnalyticsSettings settings) {
-                const string message = "The events changed since AnalyticsEvent was last written.";
+                const string Message = "The events changed since AnalyticsEvent was last written.";
                 var revert = AnalyticsEventsFile.RevertProblem();
                 if (revert == null) {
-                    if (EditorUtility.DisplayDialog("Analytics", message, "Apply", "Discard")) AnalyticsEventsFile.Sync(settings);
+                    if (EditorUtility.DisplayDialog("Analytics", Message, "Apply", "Discard")) AnalyticsEventsFile.Sync(settings);
                     else AnalyticsEventsFile.Revert(settings);
-                } else if (EditorUtility.DisplayDialog("Analytics", $"{message} They cannot be discarded: {revert.Substring(revert.IndexOf('\n') + 1)}", "Apply", "Later")) {
+                } else if (EditorUtility.DisplayDialog("Analytics", $"{Message} They cannot be discarded: {revert.Substring(revert.IndexOf('\n') + 1)}", "Apply", "Later")) {
                     AnalyticsEventsFile.Sync(settings);
                 }
             }
@@ -318,9 +318,9 @@ namespace RiseOn.Analytics.Editor {
                     var value     = SectionRows.MarkFirstRow(EditorGUILayout.GetControlRect(), out var prefix);
                     // As wide as its text, at least as wide as most names need so that the list's names line up, and never closer than the inset to the
                     // value column, as the IAP page's product ids.
-                    const float least = 120;
+                    const float Least = 120;
                     var text      = name.ValueEntry.WeakSmartValue as string ?? "";
-                    var nameWidth = Mathf.Max(0, Mathf.Min(Mathf.Max(EditorStyles.textField.CalcSize(new GUIContent(text)).x + Section.Inset, least), value.x - Section.Inset - prefix.x));
+                    var nameWidth = Mathf.Max(0, Mathf.Min(Mathf.Max(EditorStyles.textField.CalcSize(new GUIContent(text)).x + Section.Inset, Least), value.x - Section.Inset - prefix.x));
                     var nameField = new Rect(prefix.x, value.y, nameWidth, value.height);
                     EditorGUI.BeginChangeCheck();
                     var newName = EditorGUI.DelayedTextField(nameField, text);
