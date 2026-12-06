@@ -1,11 +1,11 @@
-﻿// Google ships the Firebase SDK for these alone: a WebGL player, among others, has none of its assemblies, and so no sink.
-#if UNITY_EDITOR || UNITY_ANDROID || UNITY_IOS || UNITY_STANDALONE
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 using Cysharp.Threading.Tasks;
+#if UNITY_EDITOR || UNITY_ANDROID || UNITY_IOS || UNITY_STANDALONE
 using Firebase.Analytics;
+#endif
 using RiseOn.Consent;
 using RiseOn.Firebase;
 using UnityEngine;
@@ -43,7 +43,6 @@ namespace RiseOn.Analytics.Firebase {
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Register() {
-            ConsentFlow.RegisterPreRequestGate(FirebaseInit.WaitUntilCompleteAsync);
             AnalyticsSdk.Register(new FirebaseAnalyticsSink());
         }
 
@@ -78,14 +77,14 @@ namespace RiseOn.Analytics.Firebase {
             }
         }
 
-        // Analytics has no start of its own: it runs with the Firebase app com.riseon.firebase starts.
-        public async UniTask<AnalyticsStartResult> StartAsync() {
-            await FirebaseInit.WaitUntilCompleteAsync();
-            return AnalyticsStartResult.Started;
+        public UniTask<AnalyticsStartResult> StartAsync() {
+            if (!FirebaseInit.IsReady) throw new InvalidOperationException("FirebaseInit.Boot must succeed before Firebase Analytics.");
+            return UniTask.FromResult(AnalyticsStartResult.Started);
         }
 
         public UniTask ApplyConsent(ConsentState consent) { return UniTask.CompletedTask; }
 
+#if UNITY_EDITOR || UNITY_ANDROID || UNITY_IOS || UNITY_STANDALONE
         public UniTask Log(string name, IReadOnlyList<AnalyticsParameter> parameters) {
             FirebaseAnalytics.LogEvent(name, parameters.Select(ToParameter).ToArray());
             return UniTask.CompletedTask;
@@ -147,6 +146,12 @@ namespace RiseOn.Analytics.Firebase {
             FirebaseAnalytics.SetUserProperty(name, value);
             return UniTask.CompletedTask;
         }
+#else
+        public UniTask Log(string name, IReadOnlyList<AnalyticsParameter> parameters) { throw new PlatformNotSupportedException(); }
+        public UniTask LogAdRevenue(AdRevenue revenue) { throw new PlatformNotSupportedException(); }
+        public UniTask LogPurchase(PurchaseRevenue purchase) { throw new PlatformNotSupportedException(); }
+        public UniTask SetUserId(string id) { throw new PlatformNotSupportedException(); }
+        public UniTask SetUserProperty(string name, string value) { throw new PlatformNotSupportedException(); }
+#endif
     }
 }
-#endif

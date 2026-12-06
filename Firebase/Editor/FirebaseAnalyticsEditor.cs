@@ -2,6 +2,7 @@
 using RiseOn.Analytics.Editor;
 using RiseOn.Utils.Editor;
 using UnityEditor;
+using UnityEngine;
 
 namespace RiseOn.Analytics.Firebase.Editor {
     /// <summary>Firebase Analytics' section of Project Settings > RiseOn > Analytics: whether Google Play purchases reach it on their own, and the names its rules refuse.</summary>
@@ -11,6 +12,7 @@ namespace RiseOn.Analytics.Firebase.Editor {
 
         [InitializeOnLoadMethod]
         private static void Register() {
+            AssemblyReloadEvents.beforeAssemblyReload += tree.Dispose;
             AnalyticsEditor.RegisterService(FirebaseAnalyticsSink.SinkId, "Firebase Analytics",
                 "Where EU rules apply, the consent form sets Analytics' consent mode once consent mode is on in AdMob > Privacy & messaging.",
                 DrawSettings, Issues, FirebaseAnalyticsSink.EventNameProblems,
@@ -19,7 +21,12 @@ namespace RiseOn.Analytics.Firebase.Editor {
                 () => AssetDatabase.LoadAssetAtPath<UnityEngine.Texture>("Packages/com.riseon.analytics.firebase/Editor/Firebase.png"), expand: open => expanded = open);
 
             static void DrawSettings() {
-                var root = tree.Begin(SettingsAssetUtils.LoadOrCreate<FirebaseAnalyticsSettings>(FirebaseAnalyticsSettings.ResourceName));
+                var settings = SettingsAssetUtils.Find<FirebaseAnalyticsSettings>(FirebaseAnalyticsSettings.ResourceName);
+                if (!settings) {
+                    if (HelpBoxUtils.Draw("Create Firebase settings to configure this adapter.", MessageType.Info, new GUIContent("Create Firebase settings"))) AnalyticsSettingsAssets.Create<FirebaseAnalyticsSettings>("Analytics.Firebase", FirebaseAnalyticsSettings.ResourceName);
+                    return;
+                }
+                var root = tree.Begin(settings);
                 if (expanded is { } open) {
                     Section.SetExpandedRecursively(root, open);
                     expanded = null;
@@ -31,7 +38,7 @@ namespace RiseOn.Analytics.Firebase.Editor {
             static IEnumerable<SettingsIssue> Issues() {
                 if (SettingsAssetUtils.OutsideResources<FirebaseAnalyticsSettings>(FirebaseAnalyticsSettings.ResourceName) is { } path) {
                     yield return new SettingsIssue(BuildTarget.NoTarget, true, $"{path} is outside a Resources folder, so the game cannot load Firebase Analytics' settings.", "Move it",
-                                                    () => SettingsAssetUtils.MoveToResources<FirebaseAnalyticsSettings>(FirebaseAnalyticsSettings.ResourceName));
+                                                    () => AnalyticsSettingsAssets.Move<FirebaseAnalyticsSettings>("Analytics.Firebase", FirebaseAnalyticsSettings.ResourceName));
                 }
             }
         }

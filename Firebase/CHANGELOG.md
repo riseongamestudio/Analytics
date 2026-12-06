@@ -6,6 +6,14 @@ Mọi thay đổi đáng kể của `com.riseon.analytics.firebase` được ghi
 
 ## [Unreleased]
 
+### Version đề xuất: 4.0.0 (major)
+
+- Dev dùng `FirebaseAnalyticsSdk.Boot` (Background), Requires Core, Consent và Firebase; dev bỏ gate/PopResultAsync và chờ outcome Boot trước dispatch.
+- Dev build desktop/WebGL mà không cấu hình mobile; mỗi pack ghi một lỗi tại khởi tạo, không chặn prebuild và không gọi SDK native.
+- Dev tạo settings bằng nút tại `Assets/RiseOn/Analytics.Firebase/Resources/`; dev tự chuyển asset cũ từ `Assets/RiseOn/Resources/` bằng Project window, giữ `.meta`. Mở trang không tạo hoặc di chuyển asset.
+- Dev cài `com.riseon.analytics` tối thiểu 4.0.0, `com.riseon.firebase` tối thiểu 5.0.0, `com.riseon.consent` tối thiểu 5.0.0, `com.riseon.bootstrapper` tối thiểu 3.0.0; dev dùng file local trong sandbox khi dependency cùng đợt chưa served.
+
+
 ## [3.0.0] - 2026-12-03
 
 ### Đồng bộ chung

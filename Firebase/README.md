@@ -22,10 +22,12 @@ Package `com.riseon.analytics.firebase`, namespace `RiseOn.Analytics.Firebase`.
 
 | Phụ thuộc | Cách có | Dùng cho |
 |---|---|---|
+| `com.riseon.consent` 5.0.0 | Tự cài theo `package.json` | Adapter dùng quyết định Consent trước khi khởi động |
+| `com.riseon.bootstrapper` 3.0.0 | Tự cài theo `package.json` | Dev cấu hình và theo dõi các BootStep |
 | Unity 6000.3 | | Bản đang dùng để phát triển |
 | [Odin Inspector](https://odininspector.com) | Cài tay từ Asset Store | Pack không dùng Odin, nhưng mọi pack RiseOn đều cần nó, để cài đặt như nhau |
-| `com.riseon.analytics` 3.0.0 | Tự cài theo `package.json` | API mà game gọi |
-| `com.riseon.firebase` 3.0.0 | Tự cài theo `package.json` | Khởi động Firebase; project phải có file cấu hình Firebase của game |
+| `com.riseon.analytics` 4.0.0 | Tự cài theo `package.json` | API mà game gọi |
+| `com.riseon.firebase` 5.0.0 | Tự cài theo `package.json` | Khởi động Firebase; project phải có file cấu hình Firebase của game |
 | `com.google.firebase.analytics` 13.17.0 | Tự cài theo `package.json`, từ registry RiseOn | Firebase Analytics SDK |
 | `com.cysharp.unitask` 2.5.11 | Tự cài theo `package.json`, từ OpenUPM | Các hàm `async` |
 
@@ -34,7 +36,7 @@ trong manifest, cả khi cài pack bằng git URL. Odin không có trên UPM nê
 project trước. Thiếu Odin thì project báo một lỗi từ
 `RiseOn.Analytics.Firebase.Requirements`.
 
-Dev chỉ build Android/iOS; Editor chỉ kiểm dữ liệu và preview, không gửi analytics.
+Dev build Android/iOS để dùng SDK; Editor kiểm dữ liệu và preview. Desktop/WebGL vẫn build được mà không cần khóa/config mobile; adapter ghi một lỗi khi khởi tạo và không gọi SDK. Step trả NotApplicable và sink trả Unsupported cả trên WebGL; nhánh compile không tham chiếu SDK ở target đó.
 
 Consent mode của Analytics theo UMP của `com.riseon.consent`: bật **consent mode**
 trong AdMob > Privacy & messaging (xem [Consent](#consent)).
@@ -83,7 +85,7 @@ https://github.com/riseongamestudio/Analytics.git?path=/Firebase
 
 ## Tổng quan
 
-Dev cài adapter này để `AnalyticsSdk` gửi dữ liệu tới Firebase Analytics. Adapter chờ Firebase khởi động và đăng ký gate trước luồng UMP; dev bật consent mode theo mục Consent.
+Dev cài adapter này để `AnalyticsSdk` gửi dữ liệu tới Firebase Analytics. Dev dùng `FirebaseAnalyticsSdk.Boot` trong namespace `RiseOn.Analytics.Firebase`; step Background khai Requires thật với Analytics Core, Consent và Firebase.
 
 ## Hướng dẫn nhanh
 
@@ -105,11 +107,9 @@ Hai event chuẩn (doanh thu quảng cáo, giao dịch) chỉ gửi khi Firebase
 ở dòng đó trong bảng **Standard Events** của trang Analytics.
 
 Ô **Google Play Linked** nằm trong dòng Firebase Analytics ở mục Services của trang
-Analytics, lưu vào `Assets/RiseOn/Resources/RiseOnFirebaseAnalyticsSettings.asset`.
+Analytics, lưu vào `Assets/RiseOn/Analytics.Firebase/Resources/RiseOnFirebaseAnalyticsSettings.asset`.
 
-Dịch vụ khởi động khi `FirebaseInit` xong; trước lúc đó các lời gọi chờ trong hàng
-đợi của `AnalyticsSdk`, tối đa 1000 lời gọi chưa hoàn tất; lời gọi vượt mức nhận lỗi.
-Dev `await` các lời gọi để nhận lỗi khởi động hoặc SDK.
+Game chờ outcome của `FirebaseAnalyticsSdk.Boot.WhenReady()` trước khi gửi dữ liệu. Step Failed giữ exception gốc và cho Retry; Editor preview qua cùng step, không gọi Firebase native. API trước readiness nhận lỗi ngay.
 
 ## Luật tên của Firebase
 
@@ -130,21 +130,20 @@ cũng được `Check` báo thành lỗi dữ liệu.
 
 ## Consent
 
-Adapter đăng ký gate ở `BeforeSceneLoad`, sau reset và trước Consent chạy. UMP chờ
-`FirebaseInit.WaitUntilCompleteAsync()` thành công, kể cả lúc Firebase đang chờ game
-retry. Dev xử lý lỗi Firebase qua `FirebaseInit.PopResultAsync()`; gate không tự
-timeout để đi tiếp. Project không cài adapter này không có gate Firebase.
+Dev bật consent mode trong AdMob trước khi chạy app. Dev cần Firebase sẵn sàng trước lần UMP đầu thì cấu hình Consent chạy sau Firebase trên trang Bootstrapper; adapter chỉ chạy sau cả ba prerequisite của nó. Dev xử lý startup/recovery qua Bootstrapper, không gọi PopResultAsync hoặc đăng ký gate runtime.
 
 Pack không gọi `SetConsent`. Ở nơi luật EU áp dụng, UMP tự cập nhật consent mode
 của Analytics khi consent mode bật trong AdMob (Android cần UMP từ 3.2.0, iOS từ
 3.0.0; `com.riseon.consent` dùng Android 4.0.0, iOS 3.1). Nơi khác, Analytics dùng
 mặc định là được phép.
 
+Dev bấm **Create Firebase settings** tại trang Analytics khi cần chỉnh Google Play Linked; mở trang không tạo asset. Dev tự chuyển asset cũ sang thư mục `Analytics.Firebase/Resources`, giữ `.meta`.
+
 ## Thành phần
 
 | Thành phần | Dành cho |
 |---|---|
-| [FirebaseAnalyticsSink](Runtime/FirebaseAnalyticsSink.cs) | Adapter chuyển dữ liệu và nối gate khởi động |
+| [FirebaseAnalyticsSink](Runtime/FirebaseAnalyticsSink.cs) | Tác giả adapter đọc cách chuyển dữ liệu sau Boot |
 | [Trang Firebase Analytics](Editor/FirebaseAnalyticsEditor.cs) | Dev cấu hình liên kết Google Play |
 
 ## Lịch sử thay đổi

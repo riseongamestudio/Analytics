@@ -5,7 +5,8 @@
         "RiseOn.Analytics",
         "RiseOn.Firebase",
         "RiseOn.Consent",
-        "UniTask"
+        "UniTask",
+        "RiseOn.Bootstrapper"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
