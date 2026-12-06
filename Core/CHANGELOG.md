@@ -6,6 +6,19 @@ Mọi thay đổi đáng kể của `com.riseon.analytics` được ghi ở đâ
 
 ## [Unreleased]
 
+### Version đề xuất: 4.0.0 (major)
+
+- Dev dùng bridge IAP/Ads mặc định để giữ doanh thu trong lúc Core/Consent hoặc adapter chưa sẵn sàng; mỗi adapter Started nhận một lần, lỗi/hủy có nguyên nhân và nội dung doanh thu. API game vẫn báo lỗi sớm; bridge không tự retry lời gọi lỗi hoặc lưu qua phiên.
+- Dev vẫn Revert/Discard tên event trùng, rỗng hoặc sai định dạng; Apply và refactor bị chặn riêng khi validation lỗi. Rời trang báo lỗi tên và cho Discard/Keep; Discard không sửa scripts hoặc standard-event settings.
+
+- Dev thay startup tự động và hàng đợi bằng `AnalyticsSdk.Boot` sau Consent và BootStep của từng adapter; API gọi trước readiness nhận lỗi ngay. Dev xử lý startup/recovery qua Bootstrapper.
+- Dev build desktop/WebGL mà không cấu hình mobile; mỗi pack ghi một lỗi tại khởi tạo, không chặn prebuild và không gọi SDK native.
+- Dev import asset giữ nguyên additionalfile và ID; dev mở trang để chọn Apply hoặc Refactor thay vì tự ghi catalog khi import.
+- Dev tạo settings bằng nút tại `Assets/RiseOn/Analytics/Resources/`; dev tự chuyển asset cũ từ `Assets/RiseOn/Resources/` bằng Project window, giữ `.meta`. Mở trang không tạo hoặc di chuyển asset.
+- Dev bấm Apply event names chỉ ghi tên/catalog; Preview xem usages và Refactor sửa source riêng. Revert event edits chỉ khôi phục authoring chưa Apply; rời trang có hộp Apply/Discard nói đúng phạm vi. Dev chuyển additionalfile cũ vào `Assets/RiseOn/Analytics/Generated/` trước khi Apply để không có hai catalog; tool không tự chuyển.
+- Dev cài `com.riseon.consent` tối thiểu 5.0.0, `com.riseon.utils` tối thiểu 5.1.1, `com.riseon.bootstrapper` tối thiểu 3.0.0; dev dùng file local trong sandbox khi dependency cùng đợt chưa served.
+
+
 ## [3.0.2] - 2026-12-04
 
 ### Bảo trì

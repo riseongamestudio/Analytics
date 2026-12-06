@@ -53,7 +53,9 @@ namespace RiseOn.Analytics.Editor {
                     using var page = SettingsPage.Begin();
                     AnalyticsEventsFile.held = true;
                     drawn = true;
-                    Draw(LoadOrCreate());
+                    var settings = SettingsAssetUtils.Find<AnalyticsSettings>(AnalyticsSettings.ResourceName);
+                    if (settings) Draw(settings);
+                    else if (HelpBoxUtils.Draw("Create Analytics settings to edit events and services. Boot uses the defaults until then.", MessageType.Info, new GUIContent("Create Analytics settings"))) LoadOrCreate();
                 }
               , deactivateHandler = () => {
                     // Leaving or closing the window asks once, for every edit made here: one write and one recompile, or none.
@@ -69,18 +71,25 @@ namespace RiseOn.Analytics.Editor {
 
             // Discard needs what the file last matched; without it the choice is to apply now or leave the file waiting, with builds stopped.
             static void AskOnLeave(AnalyticsSettings settings) {
-                const string Message = "The events changed since AnalyticsEvent was last written.";
+                const string Message = "The event declarations changed since AnalyticsEvent was last written. Apply writes names and descriptions only; it does not refactor scripts. Discard restores unapplied event declarations and routing from this machine's last applied snapshot, without changing scripts or standard-event settings.";
                 var revert = AnalyticsEventsFile.RevertProblem();
+                if (!AnalyticsEventsFile.CanApply(settings)) {
+                    var detail = "Event names have validation errors. Apply is unavailable; fix the issues on the page. Discard restores unapplied event declarations and routing without changing scripts or store/service settings.";
+                    if (revert == null) {
+                        if (EditorUtility.DisplayDialog("Invalid event edits", detail, "Discard event edits", "Keep event edits")) AnalyticsEventsFile.Revert(settings);
+                    } else EditorUtility.DisplayDialog("Invalid event edits", detail + " No matching applied snapshot is available on this machine.", "Keep event edits");
+                    return;
+                }
                 if (revert == null) {
-                    if (EditorUtility.DisplayDialog("Analytics", Message, "Apply", "Discard")) AnalyticsEventsFile.Sync(settings);
+                    if (EditorUtility.DisplayDialog("Unapplied event edits", Message, "Apply event names", "Discard event edits")) AnalyticsEventsFile.Sync(settings);
                     else AnalyticsEventsFile.Revert(settings);
-                } else if (EditorUtility.DisplayDialog("Analytics", $"{Message} They cannot be discarded: {revert.Substring(revert.IndexOf('\n') + 1)}", "Apply", "Later")) {
+                } else if (EditorUtility.DisplayDialog("Unapplied event edits", $"{Message} They cannot be discarded: {revert.Substring(revert.IndexOf('\n') + 1)}", "Apply event names", "Keep event edits")) {
                     AnalyticsEventsFile.Sync(settings);
                 }
             }
 
             static AnalyticsSettings LoadOrCreate() {
-                return SettingsAssetUtils.LoadOrCreate<AnalyticsSettings>(AnalyticsSettings.ResourceName);
+                return AnalyticsSettingsAssets.Create<AnalyticsSettings>("Analytics", AnalyticsSettings.ResourceName);
             }
         }
 
@@ -174,19 +183,19 @@ namespace RiseOn.Analytics.Editor {
 
             // The page's edits until they are applied or reverted; otherwise Unity stopping before the write, or a file edited by hand.
             static void DrawApply(AnalyticsSettings settings) {
-                if (AnalyticsEventsFile.IsCurrent(settings)) {
+                if (!AnalyticsEventsFile.IsPending(settings)) {
                     AnalyticsEventsFile.Remember(settings);
                     return;
                 }
 
-                if (!AnalyticsEventsFile.IsPending(settings)) return;
+                var canApply = AnalyticsEventsFile.CanApply(settings);
 
                 var renames = AnalyticsEventsFile.Renames(settings);
                 var renamed = renames.Count == 0 ? "" : " Preview and refactor caller renames explicitly before Apply; Apply writes only the events file.";
                 var revert  = AnalyticsEventsFile.RevertProblem();
-                var picked  = HelpBoxUtils.Draw($"{AnalyticsEventsFile.FilePath} does not list the events yet, so AnalyticsEvent is out of date and builds stop. Apply writes it; Revert takes the events back to the last time they matched it.{renamed}", MessageType.Warning,
+                var picked  = HelpBoxUtils.Draw($"{AnalyticsEventsFile.FilePath} does not list the events yet, so AnalyticsEvent is out of date and builds stop. Fix validation errors before Apply. Apply writes it; Revert takes the events back to the last time they matched it.{renamed}", MessageType.Warning,
                     // Revert then Apply, as Unity's import settings order them.
-                    (new GUIContent("Revert", revert ?? "Takes the events back to the last time they matched the events file"), revert == null), (new GUIContent("Apply", "Writes the events file; Unity recompiles AnalyticsEvent"), true));
+                    (new GUIContent("Revert event edits", revert ?? "Takes the events back to the last time they matched the events file"), revert == null), (new GUIContent("Apply event names", "Writes the events file; Unity recompiles AnalyticsEvent"), canApply));
                 if (picked == 1) AnalyticsEventsFile.Sync(settings);
                 if (picked != 0) return;
 
@@ -197,8 +206,8 @@ namespace RiseOn.Analytics.Editor {
             static void DrawRenames(AnalyticsSettings settings) {
                 if (renameRevision != JsonUtility.ToJson(settings)) renamePlan = null;
                 var renames = AnalyticsEventsFile.Renames(settings);
-                if (renames.Count == 0) return;
-                if (HelpBoxUtils.Draw("Preview caller renames before Apply. Refactor changes only the reviewed scripts; Apply writes only the events file.", MessageType.Info, new GUIContent("Preview renames"))) {
+                if (!AnalyticsEventsFile.CanApply(settings) || renames.Count == 0) return;
+                if (HelpBoxUtils.Draw("Preview event usages before Apply. Refactor changes only the reviewed scripts; Apply writes only event names and descriptions.", MessageType.Info, new GUIContent("Preview event usages"))) {
                     try {
                         renamePlan = CodeRename.Preview(typeof(AnalyticsEvent), renames);
                         renameRevision = JsonUtility.ToJson(settings);
@@ -212,7 +221,7 @@ namespace RiseOn.Analytics.Editor {
                     HelpBoxUtils.Draw("The rename preview found no source references to change.", MessageType.Info);
                     return;
                 }
-                if (!HelpBoxUtils.Draw($"AnalyticsEvent references:\n{string.Join("\n", renamePlan.Paths)}", MessageType.Warning, new GUIContent("Refactor AnalyticsEvent"))) return;
+                if (!HelpBoxUtils.Draw($"AnalyticsEvent references:\n{string.Join("\n", renamePlan.Paths)}", MessageType.Warning, new GUIContent("Refactor event usages"))) return;
                 try {
                     CodeRename.Apply(renamePlan);
                 } catch (System.Exception error) {
@@ -513,7 +522,7 @@ namespace RiseOn.Analytics.Editor {
         /// <summary>Everything the installed services lack, for the page and the build.</summary>
         internal static IEnumerable<SettingsIssue> Issues() {
             if (SettingsAssetUtils.OutsideResources<AnalyticsSettings>(AnalyticsSettings.ResourceName) is { } path) {
-                yield return new SettingsIssue(BuildTarget.NoTarget, true, $"{path} is outside a Resources folder, so the game cannot load it and sends every event everywhere.", "Move it", () => SettingsAssetUtils.MoveToResources<AnalyticsSettings>(AnalyticsSettings.ResourceName));
+                yield return new SettingsIssue(BuildTarget.NoTarget, true, $"{path} is outside a Resources folder, so the game cannot load it and sends every event everywhere.", "Move it", () => AnalyticsSettingsAssets.Move<AnalyticsSettings>("Analytics", AnalyticsSettings.ResourceName));
             }
 
             if (Find() is { } settings) {
@@ -542,7 +551,7 @@ namespace RiseOn.Analytics.Editor {
         public int callbackOrder => int.MinValue;
 
         public void OnPreprocessBuild(BuildReport report) {
-            if (report.summary.platform is not BuildTarget.Android and not BuildTarget.iOS) throw new BuildFailedException($"Analytics supports Android and iOS only; {report.summary.platform} is unsupported.");
+            if (report.summary.platform is not BuildTarget.Android and not BuildTarget.iOS) return;
             var blocking = AnalyticsSettingsProvider.Issues().Where(issue => issue.Blocking && issue.Concerns(report.summary.platform)).Select(issue => issue.Message).ToList();
             var settings = AnalyticsSettingsProvider.Find();
             if (settings && !AnalyticsEventsFile.IsCurrent(settings)) blocking.Add($"{AnalyticsEventsFile.FilePath} does not list the events, so AnalyticsEvent is out of date: press Apply on the page.");

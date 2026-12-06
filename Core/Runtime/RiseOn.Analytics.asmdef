@@ -4,7 +4,8 @@
     "references": [
         "UniTask",
         "RiseOn.Consent",
-        "RiseOn.Utils"
+        "RiseOn.Utils",
+        "RiseOn.Bootstrapper"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

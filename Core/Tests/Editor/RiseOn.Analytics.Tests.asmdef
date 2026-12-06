@@ -1,0 +1,22 @@
+{
+  "name": "RiseOn.Analytics.Tests",
+  "references": [
+    "RiseOn.Analytics",
+    "RiseOn.Analytics.Editor",
+    "RiseOn.Consent",
+    "RiseOn.Bootstrapper",
+    "UniTask"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "defineConstraints": [
+    "ODIN_INSPECTOR",
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "autoReferenced": false,
+  "rootNamespace": "RiseOn.Analytics.Tests"
+}

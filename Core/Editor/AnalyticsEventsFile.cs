@@ -13,12 +13,12 @@ using UnityEngine;
 namespace RiseOn.Analytics.Editor {
     /// <summary>
     /// The events as the pack's source generator reads them, one "id, name, description" line each, split by tabs; it compiles them into RiseOn.Analytics as <see cref="AnalyticsEvent"/>.<br/>
-    /// Written when Apply is pressed or chosen as the settings page closes, and when the asset is imported from elsewhere (a pull, a merge) while the page is closed; never by hand.<br/>
+    /// Written only when Apply is pressed or chosen as the settings page closes; imports leave authoring pending.<br/>
     /// Caller renames require a separate preview and explicit Refactor action.
     /// </summary>
     internal sealed class AnalyticsEventsFile : AssetPostprocessor {
         // Unity hands a project's *.{generator assembly}.additionalfile to that generator.
-        internal const string FilePath = "Assets/RiseOn/Analytics/Events.RiseOnAnalyticsGenerator.additionalfile";
+        internal const string FilePath = "Assets/RiseOn/Analytics/Generated/Events.RiseOnAnalyticsGenerator.additionalfile";
 
         /// <summary>While the settings page draws: it saves the asset on every edit, and writes the file only when Apply is pressed or chosen as it closes.</summary>
         internal static bool held;
@@ -38,8 +38,10 @@ namespace RiseOn.Analytics.Editor {
         /// <summary>The file says what the events say.</summary>
         internal static bool IsCurrent(AnalyticsSettings settings) => FileText() == Text(settings);
 
-        /// <summary>The asset's events are not the file's, and nothing stops the file from being written.</summary>
-        internal static bool IsPending(AnalyticsSettings settings) => !AnalyticsEventRules.Issues(settings).Any() && !IsCurrent(settings);
+        /// <summary>Authoring differs from the applied snapshot or cannot be generated, including invalid edits.</summary>
+        internal static bool IsPending(AnalyticsSettings settings) => !IsCurrent(settings) || !CanApply(settings) || RevertProblem() == null && Snapshot(settings) != LoadAppliedJson();
+
+        internal static bool CanApply(AnalyticsSettings settings) => !AnalyticsEventRules.Issues(settings).Any();
 
         /// <summary>The events whose name changed since the file was written, by id, as code names them.</summary>
         internal static List<(string From, string To)> Renames(AnalyticsSettings settings) {
@@ -56,6 +58,7 @@ namespace RiseOn.Analytics.Editor {
         /// Writes the file when its text would change and the events have no problem, Unity recompiles after. Caller scripts stay unchanged.
         /// </summary>
         internal static void Sync(AnalyticsSettings settings) {
+            if (!CanApply(settings)) return;
             Number(settings);
             if (!IsPending(settings)) return;
 
@@ -141,7 +144,7 @@ namespace RiseOn.Analytics.Editor {
 
         /// <summary>Keeps the events while the file matches them, so <see cref="Revert"/> can come back to them; the page calls it as it draws.</summary>
         internal static void Remember(AnalyticsSettings settings) {
-            var json = JsonUtility.ToJson(new Applied { file = Text(settings), events = settings.Events });
+            var json = Snapshot(settings);
             if (json == LoadAppliedJson()) return;
 
             Directory.CreateDirectory(Path.GetDirectoryName(AppliedPath)!);
@@ -182,6 +185,10 @@ namespace RiseOn.Analytics.Editor {
             AssetDatabase.SaveAssetIfDirty(settings);
         }
 
+        private static string Snapshot(AnalyticsSettings settings) {
+            return JsonUtility.ToJson(new Applied { file = Text(settings), events = settings.Events });
+        }
+
         private static string FileText() {
             return File.Exists(FilePath) ? File.ReadAllText(FilePath) : "";
         }
@@ -218,7 +225,7 @@ namespace RiseOn.Analytics.Editor {
             if (!imported.Any(path => Path.GetFileNameWithoutExtension(path) is AnalyticsSettings.ResourceName) && !deleted.Contains(FilePath)) return;
 
             var settings = SettingsAssetUtils.Find<AnalyticsSettings>(AnalyticsSettings.ResourceName);
-            if (settings) Sync(settings);
+            if (settings && IsPending(settings)) Debug.LogWarning("Analytics: event changes are pending. Open Project Settings > RiseOn > Analytics to preview refactoring or Apply; importing never changes scripts or assigns numbers.");
         }
     }
 }

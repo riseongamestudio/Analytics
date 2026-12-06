@@ -1,0 +1,32 @@
+{
+  "name": "RiseOn.Analytics.Iap.Tests",
+  "references": [
+    "RiseOn.Analytics",
+    "RiseOn.Analytics.Iap",
+    "RiseOn.Iap",
+    "RiseOn.Consent",
+    "UniTask",
+    "Unity.Purchasing",
+    "RiseOn.Bootstrapper"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "defineConstraints": [
+    "ODIN_INSPECTOR",
+    "UNITY_INCLUDE_TESTS",
+    "ANALYTICS_SUPPORT_IAP"
+  ],
+  "versionDefines": [
+    {
+      "name": "com.riseon.iap",
+      "expression": "0.0.1",
+      "define": "ANALYTICS_SUPPORT_IAP"
+    }
+  ],
+  "autoReferenced": false,
+  "rootNamespace": "RiseOn.Analytics.Iap.Tests"
+}

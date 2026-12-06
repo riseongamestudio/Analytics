@@ -3,6 +3,8 @@
     public enum AnalyticsStartResult {
         Started,
         ChildDirected,
-        EditorPreview
+        EditorPreview,
+        Disabled,
+        Unsupported
     }
 }

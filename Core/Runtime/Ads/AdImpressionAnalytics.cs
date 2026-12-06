@@ -9,7 +9,7 @@ namespace RiseOn.Analytics {
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Listen() {
             AdsSdk.Paid += impression => {
-                if (AnalyticsSdk.Settings.AdRevenueFromAds) AnalyticsSdk.LogAdRevenue(ToAdRevenue(impression)).Forget();
+                if (AnalyticsSdk.Settings.AdRevenueFromAds) AnalyticsSdk.BridgeAdRevenue(ToAdRevenue(impression)).Forget();
             };
 
             static AdRevenue ToAdRevenue(AdImpression impression) {

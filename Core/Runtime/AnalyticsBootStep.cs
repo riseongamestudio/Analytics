@@ -1,0 +1,42 @@
+﻿using System;
+using System.Threading;
+using System.Threading.Tasks;
+using RiseOn.Bootstrapper;
+using RiseOn.Consent;
+using UnityEngine;
+
+namespace RiseOn.Analytics {
+    internal sealed class AnalyticsBootStep : BootStep {
+        internal enum Stage { Initialize }
+        public override BootStepSettings Settings => AnalyticsSettings.Current.boot;
+        public override UnityEngine.Object SettingsOwner => AnalyticsSettings.Current;
+        public override string Name => "Analytics";
+        public override bool CanRetry => true;
+        public override void Declare(BootDeclaration declaration) {
+            declaration.Requires(ConsentSdk.Boot);
+            declaration.Stages<Stage>();
+        }
+        public override Task<BootResult> ExecuteAsync(BootContext context, CancellationToken token) {
+            try {
+                AnalyticsSdk.BeginBoot();
+                token.ThrowIfCancellationRequested();
+                context?.Begin(Stage.Initialize);
+                AnalyticsSdk.Initialize();
+                return Task.FromResult(Application.isEditor || Application.platform is RuntimePlatform.Android or RuntimePlatform.IPhonePlayer
+                    ? BootResult.Succeeded(Application.isEditor ? "Editor preview" : "Consent decision")
+                    : BootResult.NotApplicable("Analytics supports Android and iOS only.", true));
+            } catch (OperationCanceledException error) {
+                AnalyticsSdk.FailBridges(error);
+                return Task.FromResult(BootResult.Canceled("Analytics startup canceled."));
+            }
+            catch (Exception error) {
+                AnalyticsSdk.FailBridges(error);
+                return Task.FromResult(BootResult.Failed(new BootFailure("RiseOn.Analytics", error.GetType().Name, "Initialize", "Analytics startup failed", string.IsNullOrWhiteSpace(error.Message) ? "The SDK did not finish startup (" + error.GetType().Name + ")." : error.Message, new[] { BootAction.Retry }, exception: error)));
+            }
+        }
+        public override Task<BootResult> RecoverAsync(BootAction action, BootContext context, CancellationToken token) {
+            if (action is not BootAction.Retry) throw new InvalidOperationException("Analytics supports Retry only.");
+            return ExecuteAsync(context, token);
+        }
+    }
+}

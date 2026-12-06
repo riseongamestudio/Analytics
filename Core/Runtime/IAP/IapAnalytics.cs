@@ -9,7 +9,7 @@ namespace RiseOn.Analytics {
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Listen() {
             IapSdk.Purchased += purchase => {
-                if (AnalyticsSdk.Settings.PurchasesFromIap) AnalyticsSdk.LogPurchase(new PurchaseRevenue(purchase.ProductId, purchase.Value, purchase.Currency, purchase.OrderId, purchase.Quantity)).Forget();
+                if (AnalyticsSdk.Settings.PurchasesFromIap) AnalyticsSdk.BridgePurchase(new PurchaseRevenue(purchase.ProductId, purchase.Value, purchase.Currency, purchase.OrderId, purchase.Quantity)).Forget();
             };
         }
     }

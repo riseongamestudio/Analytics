@@ -5,7 +5,7 @@ using RiseOn.Consent;
 namespace RiseOn.Analytics {
     /// <summary>
     /// One analytics service.<br/>
-    /// Its package registers it with <see cref="AnalyticsSdk.Register"/> before the first scene; <see cref="AnalyticsSdk"/> starts it right away and hands it every call, on Unity's thread, only after it started.
+    /// Its package registers it before the first scene and starts it through its BootStep; calls before readiness fail immediately.
     /// </summary>
     public interface IAnalyticsSink {
         /// <summary>The name the project settings know it by, e.g. firebase.</summary>
@@ -15,7 +15,7 @@ namespace RiseOn.Analytics {
         IEnumerable<string> Check(string name, IReadOnlyList<AnalyticsParameter> parameters);
 
         /// <summary>
-        /// Waits for dependencies, then returns Started or the intentional ChildDirected policy; technical failures must throw.
+        /// Returns Started, ChildDirected or Disabled after checking enablement and dependencies; technical failures must throw.
         /// </summary>
         UniTask<AnalyticsStartResult> StartAsync();
 

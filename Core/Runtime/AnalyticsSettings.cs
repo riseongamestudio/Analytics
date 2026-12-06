@@ -2,12 +2,26 @@
 using System.Collections.Generic;
 using Sirenix.OdinInspector;
 using UnityEngine;
+using RiseOn.Bootstrapper;
 
 namespace RiseOn.Analytics {
     /// <summary>
     /// The project's analytics settings, edited in Project Settings > RiseOn > Analytics and kept in a Resources asset: which services take each standard event, and the game's events with the services each goes to.
     /// </summary>
     internal sealed class AnalyticsSettings : ScriptableObject {
+        private static AnalyticsSettings current;
+        internal static AnalyticsSettings Current => current ? current : current = Load();
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetCache() { current = null; }
+
+        [SerializeField, HideInInspector]
+        internal BootStepSettings boot = CreateBoot();
+        private static BootStepSettings CreateBoot() {
+            var result = new BootStepSettings { Background = true };
+            result.Stages.Add(new("Initialize", "Preparing analytics"));
+            return result;
+        }
+
         public const string ResourceName = "RiseOnAnalyticsSettings";
 
         [SerializeField, LabelText("Link RiseOn Ads"), Tooltip("com.riseon.ads sends the revenue of every ad it shows to the services ticked in this row; off for a game that calls AnalyticsSdk.LogAdRevenue itself.")]
