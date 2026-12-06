@@ -5,7 +5,8 @@
         "RiseOn.Analytics",
         "RiseOn.Consent",
         "UniTask",
-        "AppsFlyer"
+        "AppsFlyer",
+        "RiseOn.Bootstrapper"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

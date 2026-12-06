@@ -38,18 +38,19 @@ namespace RiseOn.Analytics.AppsFlyer {
         }
 
         public async UniTask<AnalyticsStartResult> StartAsync() {
-            var consent = await ConsentFlow.WaitUntilCompleteAsync();
+            var settings = AppsFlyerSettings.Load();
+            var ios = Application.platform is RuntimePlatform.IPhonePlayer;
+            if (settings.DisabledReason(ios) is { } reason) {
+                Debug.Log($"Analytics AppsFlyer: disabled because {reason}.");
+                return AnalyticsStartResult.Disabled;
+            }
+
+            var consent = ConsentFlow.State ?? throw new InvalidOperationException("ConsentSdk.Boot must complete before AppsFlyer.");
 
             // Attribution identifies the device for ad networks, which a game for children must not do.
             if (consent.ChildDirected) {
                 Debug.LogWarning($"{nameof(AppsFlyerSink)}: the game is for children, AppsFlyer does not start");
                 return AnalyticsStartResult.ChildDirected;
-            }
-
-            var settings = AppsFlyerSettings.Load();
-            var ios      = Application.platform is RuntimePlatform.IPhonePlayer;
-            if (settings.DevKey.Length == 0 || (ios && settings.AppleAppId.Length == 0)) {
-                throw new InvalidOperationException("AppsFlyer needs its Dev Key and, on iOS, App Store ID in Project Settings > RiseOn > Analytics.");
             }
 
             await SDK.init(settings.DevKey, ios ? settings.AppleAppId : null);

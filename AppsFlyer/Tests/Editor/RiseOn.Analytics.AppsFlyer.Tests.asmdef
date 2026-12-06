@@ -1,0 +1,22 @@
+{
+  "name": "RiseOn.Analytics.AppsFlyer.Tests",
+  "references": [
+    "RiseOn.Analytics",
+    "RiseOn.Analytics.AppsFlyer",
+    "RiseOn.Bootstrapper",
+    "RiseOn.Consent",
+    "UniTask"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "defineConstraints": [
+    "ODIN_INSPECTOR",
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "autoReferenced": false,
+  "rootNamespace": "RiseOn.Analytics.AppsFlyer.Tests"
+}
