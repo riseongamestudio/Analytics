@@ -66,7 +66,7 @@ pack này.
     }
   ],
   "dependencies": {
-    "com.riseon.analytics.firebase": "3.0.0"
+    "com.riseon.analytics.firebase": "4.0.0"
   }
 }
 ```

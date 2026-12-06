@@ -6,12 +6,12 @@ Mọi thay đổi đáng kể của `com.riseon.analytics.appsflyer` được gh
 
 ## [Unreleased]
 
-### Version đề xuất: 3.0.0 (major)
+## [3.0.0] - 2026-12-06
 
 - Dev dùng `AppsFlyerAnalyticsSdk.Boot` (Background), Requires Core và Consent; dev chờ outcome Boot trước dispatch. Khóa trống trả Disabled; lỗi kỹ thuật giữ nguyên trong Failed.
 - Dev build desktop/WebGL mà không cấu hình mobile; mỗi pack ghi một lỗi tại khởi tạo, không chặn prebuild và không gọi SDK native.
 - Dev tạo settings bằng nút tại `Assets/RiseOn/Analytics.AppsFlyer/Resources/`; dev tự chuyển asset cũ từ `Assets/RiseOn/Resources/` bằng Project window, giữ `.meta`. Mở trang không tạo hoặc di chuyển asset.
-- Dev cài `com.riseon.analytics` tối thiểu 4.0.0, `com.riseon.consent` tối thiểu 5.0.0, `com.riseon.bootstrapper` tối thiểu 3.0.0; dev dùng file local trong sandbox khi dependency cùng đợt chưa served.
+- Dev cài `com.riseon.analytics` tối thiểu 4.0.0, `com.riseon.consent` tối thiểu 5.0.0, `com.riseon.bootstrapper` tối thiểu 3.0.0.
 
 
 ## [2.0.2] - 2026-12-03
