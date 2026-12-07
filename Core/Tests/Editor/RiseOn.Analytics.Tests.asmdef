@@ -5,7 +5,8 @@
     "RiseOn.Analytics.Editor",
     "RiseOn.Consent",
     "RiseOn.Bootstrapper",
-    "UniTask"
+    "UniTask",
+    "RiseOn.Utils.TestSupport"
   ],
   "includePlatforms": [
     "Editor"

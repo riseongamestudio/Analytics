@@ -23,11 +23,11 @@ Package `com.riseon.analytics`, namespace `RiseOn.Analytics`.
 
 | Phụ thuộc | Cách có | Dùng cho |
 |---|---|---|
-| `com.riseon.bootstrapper` 3.0.1 | Tự cài theo `package.json` | Dev cấu hình và theo dõi các BootStep |
+| `com.riseon.bootstrapper` 3.1.0 | Tự cài theo `package.json` | Dev cấu hình và theo dõi các BootStep |
 | Unity 6000.3 | | Bản đang dùng để phát triển |
 | [Odin Inspector](https://odininspector.com) | Cài tay từ Asset Store | Các mục của trang cài đặt |
-| `com.riseon.consent` 5.0.0 | Tự cài theo `package.json` | Dịch vụ nào cần (AppsFlyer) chờ người chơi trả lời form consent và popup ATT; người chơi đổi lựa chọn sau đó thì dịch vụ được báo |
-| `com.riseon.utils` 5.1.3 | Tự cài theo `package.json` | Các mục của trang cài đặt |
+| `com.riseon.consent` 5.0.1 | Tự cài theo `package.json` | Dịch vụ nào cần (AppsFlyer) chờ người chơi trả lời form consent và popup ATT; người chơi đổi lựa chọn sau đó thì dịch vụ được báo |
+| `com.riseon.utils` 6.0.0 | Tự cài theo `package.json` | Các mục của trang cài đặt |
 | `com.cysharp.unitask` 2.5.11 | Tự cài theo `package.json`, từ OpenUPM | Các hàm `async` |
 | Ít nhất một dịch vụ | [`com.riseon.analytics.firebase`](https://github.com/riseongamestudio/Analytics/blob/main/Firebase/README.md) (Firebase Analytics) hoặc [`com.riseon.analytics.appsflyer`](https://github.com/riseongamestudio/Analytics/blob/main/AppsFlyer/README.md) (AppsFlyer): nút **Install** trên thanh của dịch vụ ở trang cài đặt, hoặc thêm vào manifest | Nơi sự kiện được gửi tới |
 
@@ -60,7 +60,7 @@ của `com.riseon.consent`), vào `Packages/manifest.json`, rồi thêm package:
     }
   ],
   "dependencies": {
-    "com.riseon.analytics": "4.0.1"
+    "com.riseon.analytics": "4.0.2"
   }
 }
 ```
@@ -267,6 +267,8 @@ Dev bấm **Create Analytics settings** để tạo asset; mở trang không t�
 | [AnalyticsSdk](Runtime/AnalyticsSdk.cs) | Dev gửi sự kiện và theo dõi dịch vụ |
 | [IAnalyticsSink](Runtime/IAnalyticsSink.cs) | Dev triển khai dịch vụ mới |
 | [Trang Analytics](Editor/AnalyticsSettingsProvider.cs) | Dev cấu hình và sinh enum event |
+
+Người bảo trì kiểm bản này cùng Utils 6.0.0; project kiểm phát hành cài Utils từ registry RiseOn theo bảng dependency. Người viết test dùng assembly `RiseOn.Utils.TestSupport` để bảo vệ file/meta và dọn folder do test tạo.
 
 ## Lịch sử thay đổi
 
