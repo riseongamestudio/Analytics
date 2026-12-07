@@ -1,8 +1,10 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 
 namespace RiseOn.Analytics.Tests {
@@ -15,12 +17,11 @@ namespace RiseOn.Analytics.Tests {
             var type = AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType("RiseOn.Analytics.Editor.AnalyticsEventsFile")).First(t => t != null);
             var settings = ScriptableObject.CreateInstance<AnalyticsSettings>();
             var path = (string)(type.GetField("FilePath", Flags) ?? type.GetField("Path", Flags)).GetRawConstantValue();
-            var before = File.Exists(path) ? File.ReadAllBytes(path) : null;
+            using var guard = new FileGuard(path);
             var json = type.GetField("appliedJson", Flags); var applied = type.GetField("applied", Flags);
             var oldJson = json.GetValue(null); var oldApplied = applied.GetValue(null);
             try {
                 settings.Events.Add(new AnalyticsEventEntry { id = 1206, name = "catalog_probe" });
-                Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path));
                 File.WriteAllText(path, (string)type.GetMethod("Text", Flags).Invoke(null, new object[] { settings }));
                 json.SetValue(null, type.GetMethod("Snapshot", Flags).Invoke(null, new object[] { settings }));
                 applied.SetValue(null, null);
@@ -38,10 +39,36 @@ namespace RiseOn.Analytics.Tests {
                 Assert.That(settings.purchasesFromIap, Is.False);
                 Assert.That(File.ReadAllBytes(path), Is.EqualTo(generated), "Discard must leave generated source unchanged.");
             } finally {
-                if (before != null) File.WriteAllBytes(path, before); else File.Delete(path);
                 json.SetValue(null, oldJson); applied.SetValue(null, oldApplied);
                 UnityEngine.Object.DestroyImmediate(settings);
             }
+        }
+
+        // Makes the file's folders through the AssetDatabase and gives the project back as it was: the file's old bytes or none, and no folder the test made.
+        private sealed class FileGuard : IDisposable {
+            private readonly string path;
+            private readonly byte[] before;
+            private readonly string topmost;
+
+            public FileGuard(string path) {
+                this.path = path;
+                before = File.Exists(path) ? File.ReadAllBytes(path) : null;
+                var missing = new Stack<string>();
+                for (var folder = Parent(path); !AssetDatabase.IsValidFolder(folder); folder = Parent(folder)) missing.Push(folder);
+                foreach (var folder in missing) {
+                    AssetDatabase.CreateFolder(Parent(folder), System.IO.Path.GetFileName(folder));
+                    Assert.That(AssetDatabase.IsValidFolder(folder), Is.True, $"{folder} exists on disk without the AssetDatabase knowing it; an earlier test left it.");
+                    topmost ??= folder;
+                }
+            }
+
+            public void Dispose() {
+                if (before != null) File.WriteAllBytes(path, before);
+                else if (!AssetDatabase.DeleteAsset(path)) File.Delete(path);
+                if (topmost != null) AssetDatabase.DeleteAsset(topmost);
+            }
+
+            private static string Parent(string path) => System.IO.Path.GetDirectoryName(path).Replace('\\', '/');
         }
     }
 }

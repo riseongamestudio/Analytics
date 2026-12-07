@@ -6,6 +6,13 @@ Mọi thay đổi đáng kể của `com.riseon.analytics` được ghi ở đâ
 
 ## [Unreleased]
 
+## [4.0.1] - 2026-12-07
+
+### Thay đổi
+
+- Developer cài Bootstrapper 3.0.1 và Utils 5.1.3 theo bảng README; Utils 5.1.3 chạy phân tích CodeRename của nút Apply event names trong thời hạn.
+- Developer có Boot Analytics Failed kèm Retry, hoặc một adapter báo Failed rồi Retry, thấy lỗi đó đúng một lần; doanh thu IAP/Ads đang chờ Core và người chờ `Ready` vẫn nhận exception.
+
 ## [4.0.0] - 2026-12-06
 
 - Dev dùng bridge IAP/Ads mặc định để giữ doanh thu trong lúc Core/Consent hoặc adapter chưa sẵn sàng; mỗi adapter Started nhận một lần, lỗi/hủy có nguyên nhân và nội dung doanh thu. API game vẫn báo lỗi sớm; bridge không tự retry lời gọi lỗi hoặc lưu qua phiên.

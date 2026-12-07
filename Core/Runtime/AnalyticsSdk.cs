@@ -59,6 +59,12 @@ namespace RiseOn.Analytics {
 
         internal static void FailBridges(Exception error) {
             bridgeReady.TrySetException(error);
+            Observe(bridgeReady.Task);
+        }
+
+        // A Retry replaces the failed source; reading it now keeps its finalizer from logging the error as unobserved. Awaiters still receive it.
+        private static void Observe(UniTask task) {
+            try { task.GetAwaiter().GetResult(); } catch (Exception) { }
         }
 
         internal static void BeginBoot() {
@@ -226,10 +232,16 @@ namespace RiseOn.Analytics {
                     ready.TrySetResult(result);
                     return result;
                 } catch (Exception error) {
-                    ready.TrySetException(error);
+                    Fail(error);
                     starting = false;
                     throw;
                 }
+            }
+
+            // Boot reports this failure and Ready callers still receive it.
+            public void Fail(Exception error) {
+                ready.TrySetException(error);
+                Observe(ready.Task);
             }
 
             public void EnsureReady() {

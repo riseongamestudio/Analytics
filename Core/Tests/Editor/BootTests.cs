@@ -1,5 +1,7 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
@@ -7,6 +9,7 @@ using Cysharp.Threading.Tasks;
 using NUnit.Framework;
 using RiseOn.Bootstrapper;
 using RiseOn.Consent;
+using UnityEngine.TestTools;
 
 namespace RiseOn.Analytics.Tests {
     internal sealed class BootTests {
@@ -74,6 +77,46 @@ namespace RiseOn.Analytics.Tests {
             var required = (List<BootStep>)typeof(BootDeclaration).GetField("required", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(declaration);
             Assert.That(required, Does.Contain(ConsentSdk.Boot));
             Assert.That(AnalyticsSdk.Boot.Settings.Background, Is.True);
+        }
+        [UnityTest] public IEnumerator FailedBootThenRetryLeavesNoUnobservedException() {
+            var run = FailThenRetry();
+            while (!run.IsCompleted) yield return null;
+            run.GetAwaiter().GetResult();
+            yield return CollectGarbage();
+            LogAssert.NoUnexpectedReceived();
+
+            static async Task FailThenRetry() {
+                var result = await AnalyticsSdk.Boot.ExecuteAsync(null, default);
+                Assert.That(result.Outcome, Is.EqualTo(BootOutcome.Failed));
+                consent.SetValue(null, new ConsentState());
+                result = await AnalyticsSdk.Boot.RecoverAsync(BootAction.Retry, null, default);
+                Assert.That(result.Outcome, Is.EqualTo(BootOutcome.Succeeded));
+            }
+        }
+        [UnityTest] public IEnumerator FailedServiceStartThenRetryLeavesNoUnobservedException() {
+            var run = FailThenRetry();
+            while (!run.IsCompleted) yield return null;
+            run.GetAwaiter().GetResult();
+            yield return CollectGarbage();
+            LogAssert.NoUnexpectedReceived();
+
+            static async Task FailThenRetry() {
+                consent.SetValue(null, new ConsentState());
+                await AnalyticsSdk.Boot.ExecuteAsync(null, default);
+                var sink = new Probe();
+                AnalyticsSdk.Register(sink);
+                var entry = ((IEnumerable)typeof(AnalyticsSdk).GetField("sinks", BindingFlags.Static | BindingFlags.NonPublic).GetValue(null)).Cast<object>().Single();
+                // The Editor never runs native startup, so fail the entry the way a native startup failure does.
+                entry.GetType().GetMethod("Fail").Invoke(entry, new object[] { new InvalidOperationException("native startup failure") });
+                Assert.That(await AnalyticsSdk.StartAsync(sink.Id), Is.EqualTo(AnalyticsStartResult.EditorPreview));
+            }
+        }
+        private static IEnumerator CollectGarbage() {
+            for (var i = 0; i < 2; i++) {
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+                yield return null;
+            }
         }
         private static async Task AssertFault(UniTask<AnalyticsStartResult> task) {
             try { await task; Assert.Fail("An unstarted adapter must not wait indefinitely."); }
