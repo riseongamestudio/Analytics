@@ -22,7 +22,7 @@ Package `com.riseon.analytics.appsflyer`, namespace `RiseOn.Analytics.AppsFlyer`
 | Phụ thuộc | Cách có | Dùng cho |
 |---|---|---|
 | `com.riseon.consent` 5.0.0 | Tự cài theo `package.json` | Adapter dùng quyết định Consent trước khi khởi động |
-| `com.riseon.bootstrapper` 3.0.0 | Tự cài theo `package.json` | Dev cấu hình và theo dõi các BootStep |
+| `com.riseon.bootstrapper` 3.0.1 | Tự cài theo `package.json` | Dev cấu hình và theo dõi các BootStep |
 | Unity 6000.3 | | Bản đang dùng để phát triển |
 | [Odin Inspector](https://odininspector.com) | Cài tay từ Asset Store | Các mục của AppsFlyer trên trang Analytics |
 | `com.riseon.analytics` 4.0.0 | Tự cài theo `package.json` | API mà game gọi |
@@ -59,7 +59,7 @@ cũng có nút **Install** cho pack này.
     }
   ],
   "dependencies": {
-    "com.riseon.analytics.appsflyer": "3.0.0"
+    "com.riseon.analytics.appsflyer": "3.0.1"
   }
 }
 ```

@@ -6,6 +6,12 @@ Mọi thay đổi đáng kể của `com.riseon.analytics.appsflyer` được gh
 
 ## [Unreleased]
 
+## [3.0.1] - 2026-12-07
+
+### Thay đổi
+
+- Developer cài Bootstrapper 3.0.1 theo bảng README.
+
 ## [3.0.0] - 2026-12-06
 
 - Dev dùng `AppsFlyerAnalyticsSdk.Boot` (Background), Requires Core và Consent; dev chờ outcome Boot trước dispatch. Khóa trống trả Disabled; lỗi kỹ thuật giữ nguyên trong Failed.
