@@ -23,7 +23,7 @@ Package `com.riseon.analytics.firebase`, namespace `RiseOn.Analytics.Firebase`.
 | Phụ thuộc | Cách có | Dùng cho |
 |---|---|---|
 | `com.riseon.consent` 5.0.0 | Tự cài theo `package.json` | Adapter dùng quyết định Consent trước khi khởi động |
-| `com.riseon.bootstrapper` 3.0.0 | Tự cài theo `package.json` | Dev cấu hình và theo dõi các BootStep |
+| `com.riseon.bootstrapper` 3.0.1 | Tự cài theo `package.json` | Dev cấu hình và theo dõi các BootStep |
 | Unity 6000.3 | | Bản đang dùng để phát triển |
 | [Odin Inspector](https://odininspector.com) | Cài tay từ Asset Store | Pack không dùng Odin, nhưng mọi pack RiseOn đều cần nó, để cài đặt như nhau |
 | `com.riseon.analytics` 4.0.0 | Tự cài theo `package.json` | API mà game gọi |
@@ -66,7 +66,7 @@ pack này.
     }
   ],
   "dependencies": {
-    "com.riseon.analytics.firebase": "4.0.0"
+    "com.riseon.analytics.firebase": "4.0.1"
   }
 }
 ```

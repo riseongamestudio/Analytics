@@ -6,6 +6,12 @@ Mọi thay đổi đáng kể của `com.riseon.analytics.firebase` được ghi
 
 ## [Unreleased]
 
+## [4.0.1] - 2026-12-07
+
+### Thay đổi
+
+- Developer cài Bootstrapper 3.0.1 theo bảng README.
+
 ## [4.0.0] - 2026-12-06
 
 - Dev dùng `FirebaseAnalyticsSdk.Boot` (Background), Requires Core, Consent và Firebase; dev bỏ gate/PopResultAsync và chờ outcome Boot trước dispatch.
