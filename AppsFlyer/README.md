@@ -21,11 +21,11 @@ Package `com.riseon.analytics.appsflyer`, namespace `RiseOn.Analytics.AppsFlyer`
 
 | Phụ thuộc | Cách có | Dùng cho |
 |---|---|---|
-| `com.riseon.consent` 5.0.0 | Tự cài theo `package.json` | Adapter dùng quyết định Consent trước khi khởi động |
-| `com.riseon.bootstrapper` 3.0.1 | Tự cài theo `package.json` | Dev cấu hình và theo dõi các BootStep |
+| `com.riseon.consent` 6.0.0 | Tự cài theo `package.json` | Adapter dùng quyết định Consent trước khi khởi động |
+| `com.riseon.bootstrapper` 4.0.0 | Tự cài theo `package.json` | Dev cấu hình và theo dõi các BootStep |
 | Unity 6000.3 | | Bản đang dùng để phát triển |
 | [Odin Inspector](https://odininspector.com) | Cài tay từ Asset Store | Các mục của AppsFlyer trên trang Analytics |
-| `com.riseon.analytics` 4.0.0 | Tự cài theo `package.json` | API mà game gọi |
+| `com.riseon.analytics` 5.0.0 | Tự cài theo `package.json` | API mà game gọi |
 | `appsflyer-unity-plugin` 7.0.2 | Tự cài theo `package.json`, từ registry RiseOn | AppsFlyer SDK |
 | `com.cysharp.unitask` 2.5.11 | Tự cài theo `package.json`, từ OpenUPM | Các hàm `async` |
 
@@ -59,7 +59,7 @@ cũng có nút **Install** cho pack này.
     }
   ],
   "dependencies": {
-    "com.riseon.analytics.appsflyer": "3.0.1"
+    "com.riseon.analytics.appsflyer": "4.0.0"
   }
 }
 ```
@@ -136,7 +136,7 @@ Hai event chuẩn (doanh thu quảng cáo, giao dịch) chỉ gửi khi AppsFlye
 khi ô cột AppsFlyer của sự kiện đó trong bảng **Events** được tick (mặc định tick); bỏ tick
 những sự kiện chiến dịch không cần.
 
-Dev bấm **Create AppsFlyer settings** tại trang Analytics để lưu khóa; mở trang không tự tạo asset. Dev tự chuyển asset cũ sang `Analytics.AppsFlyer/Resources`, giữ `.meta`.
+Dev bấm **Create AppsFlyer settings** tại trang Analytics để lưu khóa; mở trang không tự tạo asset. Settings nghiệp vụ được lưu tại `Assets/RiseOn/Analytics.AppsFlyer/Resources/`.
 
 ## Thành phần
 
@@ -148,6 +148,12 @@ Dev bấm **Create AppsFlyer settings** tại trang Analytics để lưu khóa; 
 ## Lịch sử thay đổi
 
 Xem [CHANGELOG.md](CHANGELOG.md).
+
+## Profile khởi động
+
+Dev cấu hình bật/tắt, chặn/nền, predecessor, weight, text, action lỗi và ngưỡng chậm trong **Project Settings > RiseOn > Bootstrapper**, theo từng profile. Pack chỉ khai `CreateDefaults()` và dependency bắt buộc; settings nghiệp vụ vẫn thuộc pack này.
+
+Auto mặc định kích hoạt boot một lần từ scene đầu tiên (scene chưa gán dùng Default). Dev muốn kích hoạt chủ động tắt Auto và gọi `BootSdk.Start(BootProfiles.Gameplay)` sau khi Apply profile keys; hàm trả ngay cùng `BootRun` khi gọi lại cùng profile. Dev `await BootSdk.Completed` để chờ bước chặn hoặc gọi `WhenReady()` trên BootStep tương ứng của pack để đọc kết quả bước. Chờ trước kích hoạt hoặc bước bị tắt báo lỗi rõ; profile khác sau kích hoạt bị từ chối. Dev đọc Snapshot/Report để xem cả bước nền.
 
 ## Giấy phép
 

@@ -13,8 +13,11 @@ namespace RiseOn.Analytics.AppsFlyer {
 
     internal sealed class AppsFlyerAnalyticsBootStep : BootStep {
         internal enum Stage { Initialize }
-        public override BootStepSettings Settings => AppsFlyerSettings.Current.boot;
-        public override UnityEngine.Object SettingsOwner => AppsFlyerSettings.Current;
+        public override BootStepSettings CreateDefaults() {
+            var result = new BootStepSettings { Background = true };
+            result.Stages.Add(new("Initialize", "Preparing analytics"));
+            return result;
+        }
         public override string Name => "Analytics AppsFlyer";
         public override bool CanRetry => true;
         public override void Declare(BootDeclaration declaration) {

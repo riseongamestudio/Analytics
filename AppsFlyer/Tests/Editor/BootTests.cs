@@ -28,7 +28,7 @@ namespace RiseOn.Analytics.AppsFlyer.Tests {
             var required = (List<BootStep>)typeof(BootDeclaration).GetField("required", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(declaration);
             Assert.That(required, Does.Contain(AnalyticsSdk.Boot));
             Assert.That(required, Does.Contain(ConsentSdk.Boot));
-            Assert.That(step.Settings.Background, Is.True);
+            Assert.That(step.CreateDefaults().Background, Is.True);
         }
         [Test] public async Task MissingCoreCannotMasqueradeAsSuccess() {
             typeof(AnalyticsSdk).GetMethod("ResetStatics", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, null);
