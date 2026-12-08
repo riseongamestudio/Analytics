@@ -17,21 +17,21 @@ Dev đọc bảng sau cho từng dependency trực tiếp; version khớp `packa
 
 | Pack dùng | Dependency | Version tối thiểu | Cách có | Dùng cho |
 |---|---|---|---|---|
-| `com.riseon.analytics` | `com.riseon.consent` | 5.0.0 | UPM theo package.json | Quyết định consent |
-| `com.riseon.analytics` | `com.riseon.utils` | 5.1.3 | UPM theo package.json | Editor settings và refactor |
+| `com.riseon.analytics` | `com.riseon.consent` | 6.0.0 | UPM theo package.json | Quyết định consent |
+| `com.riseon.analytics` | `com.riseon.utils` | 6.0.0 | UPM theo package.json | Editor settings và refactor |
 | `com.riseon.analytics` | `com.cysharp.unitask` | 2.5.11 | UPM theo package.json | Async Unity |
-| `com.riseon.analytics` | `com.riseon.bootstrapper` | 3.0.1 | UPM theo package.json | BootStep và recovery |
-| `com.riseon.analytics.firebase` | `com.riseon.analytics` | 4.0.0 | UPM theo package.json | API và readiness Core |
-| `com.riseon.analytics.firebase` | `com.riseon.firebase` | 5.0.0 | UPM theo package.json | Khởi tạo Firebase |
+| `com.riseon.analytics` | `com.riseon.bootstrapper` | 4.0.0 | UPM theo package.json | BootStep và recovery |
+| `com.riseon.analytics.firebase` | `com.riseon.analytics` | 5.0.0 | UPM theo package.json | API và readiness Core |
+| `com.riseon.analytics.firebase` | `com.riseon.firebase` | 6.0.0 | UPM theo package.json | Khởi tạo Firebase |
 | `com.riseon.analytics.firebase` | `com.google.firebase.analytics` | 13.17.0 | UPM theo package.json | Firebase Analytics SDK |
 | `com.riseon.analytics.firebase` | `com.cysharp.unitask` | 2.5.11 | UPM theo package.json | Async Unity |
-| `com.riseon.analytics.firebase` | `com.riseon.consent` | 5.0.0 | UPM theo package.json | Quyết định consent |
-| `com.riseon.analytics.firebase` | `com.riseon.bootstrapper` | 3.0.1 | UPM theo package.json | BootStep và recovery |
-| `com.riseon.analytics.appsflyer` | `com.riseon.analytics` | 4.0.0 | UPM theo package.json | API và readiness Core |
+| `com.riseon.analytics.firebase` | `com.riseon.consent` | 6.0.0 | UPM theo package.json | Quyết định consent |
+| `com.riseon.analytics.firebase` | `com.riseon.bootstrapper` | 4.0.0 | UPM theo package.json | BootStep và recovery |
+| `com.riseon.analytics.appsflyer` | `com.riseon.analytics` | 5.0.0 | UPM theo package.json | API và readiness Core |
 | `com.riseon.analytics.appsflyer` | `appsflyer-unity-plugin` | 7.0.2 | UPM theo package.json | AppsFlyer SDK |
 | `com.riseon.analytics.appsflyer` | `com.cysharp.unitask` | 2.5.11 | UPM theo package.json | Async Unity |
-| `com.riseon.analytics.appsflyer` | `com.riseon.consent` | 5.0.0 | UPM theo package.json | Quyết định consent |
-| `com.riseon.analytics.appsflyer` | `com.riseon.bootstrapper` | 3.0.1 | UPM theo package.json | BootStep và recovery |
+| `com.riseon.analytics.appsflyer` | `com.riseon.consent` | 6.0.0 | UPM theo package.json | Quyết định consent |
+| `com.riseon.analytics.appsflyer` | `com.riseon.bootstrapper` | 4.0.0 | UPM theo package.json | BootStep và recovery |
 
 Scoped registry cần có:
 
