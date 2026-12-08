@@ -30,7 +30,7 @@ namespace RiseOn.Analytics.Firebase.Tests {
             Assert.That(required, Does.Contain(AnalyticsSdk.Boot));
             Assert.That(required, Does.Contain(ConsentSdk.Boot));
             Assert.That(required, Does.Contain(FirebaseInit.Boot));
-            Assert.That(step.Settings.Background, Is.True);
+            Assert.That(step.CreateDefaults().Background, Is.True);
         }
         [Test] public async Task MissingCoreCannotMasqueradeAsSuccess() {
             typeof(AnalyticsSdk).GetMethod("ResetStatics", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, null);

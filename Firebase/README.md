@@ -22,12 +22,12 @@ Package `com.riseon.analytics.firebase`, namespace `RiseOn.Analytics.Firebase`.
 
 | Phụ thuộc | Cách có | Dùng cho |
 |---|---|---|
-| `com.riseon.consent` 5.0.0 | Tự cài theo `package.json` | Adapter dùng quyết định Consent trước khi khởi động |
-| `com.riseon.bootstrapper` 3.0.1 | Tự cài theo `package.json` | Dev cấu hình và theo dõi các BootStep |
+| `com.riseon.consent` 6.0.0 | Tự cài theo `package.json` | Adapter dùng quyết định Consent trước khi khởi động |
+| `com.riseon.bootstrapper` 4.0.0 | Tự cài theo `package.json` | Dev cấu hình và theo dõi các BootStep |
 | Unity 6000.3 | | Bản đang dùng để phát triển |
 | [Odin Inspector](https://odininspector.com) | Cài tay từ Asset Store | Pack không dùng Odin, nhưng mọi pack RiseOn đều cần nó, để cài đặt như nhau |
-| `com.riseon.analytics` 4.0.0 | Tự cài theo `package.json` | API mà game gọi |
-| `com.riseon.firebase` 5.0.0 | Tự cài theo `package.json` | Khởi động Firebase; project phải có file cấu hình Firebase của game |
+| `com.riseon.analytics` 5.0.0 | Tự cài theo `package.json` | API mà game gọi |
+| `com.riseon.firebase` 6.0.0 | Tự cài theo `package.json` | Khởi động Firebase; project phải có file cấu hình Firebase của game |
 | `com.google.firebase.analytics` 13.17.0 | Tự cài theo `package.json`, từ registry RiseOn | Firebase Analytics SDK |
 | `com.cysharp.unitask` 2.5.11 | Tự cài theo `package.json`, từ OpenUPM | Các hàm `async` |
 
@@ -66,7 +66,7 @@ pack này.
     }
   ],
   "dependencies": {
-    "com.riseon.analytics.firebase": "4.0.1"
+    "com.riseon.analytics.firebase": "5.0.0"
   }
 }
 ```
@@ -137,7 +137,7 @@ của Analytics khi consent mode bật trong AdMob (Android cần UMP từ 3.2.0
 3.0.0; `com.riseon.consent` dùng Android 4.0.0, iOS 3.1). Nơi khác, Analytics dùng
 mặc định là được phép.
 
-Dev bấm **Create Firebase settings** tại trang Analytics khi cần chỉnh Google Play Linked; mở trang không tạo asset. Dev tự chuyển asset cũ sang thư mục `Analytics.Firebase/Resources`, giữ `.meta`.
+Dev bấm **Create Firebase settings** tại trang Analytics khi cần chỉnh Google Play Linked; mở trang không tạo asset. Settings nghiệp vụ được lưu tại `Assets/RiseOn/Analytics.Firebase/Resources/`.
 
 ## Thành phần
 
@@ -149,6 +149,12 @@ Dev bấm **Create Firebase settings** tại trang Analytics khi cần chỉnh G
 ## Lịch sử thay đổi
 
 Xem [CHANGELOG.md](CHANGELOG.md).
+
+## Profile khởi động
+
+Dev cấu hình bật/tắt, chặn/nền, predecessor, weight, text, action lỗi và ngưỡng chậm trong **Project Settings > RiseOn > Bootstrapper**, theo từng profile. Pack chỉ khai `CreateDefaults()` và dependency bắt buộc; settings nghiệp vụ vẫn thuộc pack này.
+
+Auto mặc định kích hoạt boot một lần từ scene đầu tiên (scene chưa gán dùng Default). Dev muốn kích hoạt chủ động tắt Auto và gọi `BootSdk.Start(BootProfiles.Gameplay)` sau khi Apply profile keys; hàm trả ngay cùng `BootRun` khi gọi lại cùng profile. Dev `await BootSdk.Completed` để chờ bước chặn hoặc gọi `WhenReady()` trên BootStep tương ứng của pack để đọc kết quả bước. Chờ trước kích hoạt hoặc bước bị tắt báo lỗi rõ; profile khác sau kích hoạt bị từ chối. Dev đọc Snapshot/Report để xem cả bước nền.
 
 ## Giấy phép
 

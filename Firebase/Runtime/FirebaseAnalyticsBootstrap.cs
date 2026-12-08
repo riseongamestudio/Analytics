@@ -14,8 +14,11 @@ namespace RiseOn.Analytics.Firebase {
 
     internal sealed class FirebaseAnalyticsBootStep : BootStep {
         internal enum Stage { Initialize }
-        public override BootStepSettings Settings => FirebaseAnalyticsSettings.Current.boot;
-        public override UnityEngine.Object SettingsOwner => FirebaseAnalyticsSettings.Current;
+        public override BootStepSettings CreateDefaults() {
+            var result = new BootStepSettings { Background = true };
+            result.Stages.Add(new("Initialize", "Preparing analytics"));
+            return result;
+        }
         public override string Name => "Analytics Firebase";
         public override bool CanRetry => true;
         public override void Declare(BootDeclaration declaration) {
