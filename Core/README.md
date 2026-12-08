@@ -23,10 +23,10 @@ Package `com.riseon.analytics`, namespace `RiseOn.Analytics`.
 
 | Phụ thuộc | Cách có | Dùng cho |
 |---|---|---|
-| `com.riseon.bootstrapper` 3.1.0 | Tự cài theo `package.json` | Dev cấu hình và theo dõi các BootStep |
+| `com.riseon.bootstrapper` 4.0.0 | Tự cài theo `package.json` | Dev cấu hình và theo dõi các BootStep |
 | Unity 6000.3 | | Bản đang dùng để phát triển |
 | [Odin Inspector](https://odininspector.com) | Cài tay từ Asset Store | Các mục của trang cài đặt |
-| `com.riseon.consent` 5.0.1 | Tự cài theo `package.json` | Dịch vụ nào cần (AppsFlyer) chờ người chơi trả lời form consent và popup ATT; người chơi đổi lựa chọn sau đó thì dịch vụ được báo |
+| `com.riseon.consent` 6.0.0 | Tự cài theo `package.json` | Dịch vụ nào cần (AppsFlyer) chờ người chơi trả lời form consent và popup ATT; người chơi đổi lựa chọn sau đó thì dịch vụ được báo |
 | `com.riseon.utils` 6.0.0 | Tự cài theo `package.json` | Các mục của trang cài đặt |
 | `com.cysharp.unitask` 2.5.11 | Tự cài theo `package.json`, từ OpenUPM | Các hàm `async` |
 | Ít nhất một dịch vụ | [`com.riseon.analytics.firebase`](https://github.com/riseongamestudio/Analytics/blob/main/Firebase/README.md) (Firebase Analytics) hoặc [`com.riseon.analytics.appsflyer`](https://github.com/riseongamestudio/Analytics/blob/main/AppsFlyer/README.md) (AppsFlyer): nút **Install** trên thanh của dịch vụ ở trang cài đặt, hoặc thêm vào manifest | Nơi sự kiện được gửi tới |
@@ -60,7 +60,7 @@ của `com.riseon.consent`), vào `Packages/manifest.json`, rồi thêm package:
     }
   ],
   "dependencies": {
-    "com.riseon.analytics": "4.0.2"
+    "com.riseon.analytics": "5.0.0"
   }
 }
 ```
@@ -258,7 +258,7 @@ logo của dịch vụ, vẽ ở đầu cột của nó trong bảng Events và 
 thì cột ghi tên dịch vụ. Dev truyền callback `expand` để Alt+click Services hoặc
 dòng dịch vụ đồng bộ trạng thái mọi field con, kể cả cây settings đang gập.
 
-Dev bấm **Create Analytics settings** để tạo asset; mở trang không tự ghi project. Dev chuyển asset cũ bằng Project window và giữ `.meta`; chuyển file Events cũ vào `Assets/RiseOn/Analytics/Generated/` trước khi Apply để generator không đọc hai catalog.
+Dev bấm **Create Analytics settings** để tạo asset; mở trang không tự ghi project. Dev lưu catalog Events trong `Assets/RiseOn/Analytics/Generated/`; Apply sinh code theo cấu hình hiện tại.
 
 ## Thành phần
 
@@ -273,6 +273,12 @@ Người bảo trì kiểm bản này cùng Utils 6.0.0; project kiểm phát h�
 ## Lịch sử thay đổi
 
 Xem [CHANGELOG.md](CHANGELOG.md).
+
+## Profile khởi động
+
+Dev cấu hình bật/tắt, chặn/nền, predecessor, weight, text, action lỗi và ngưỡng chậm trong **Project Settings > RiseOn > Bootstrapper**, theo từng profile. Pack chỉ khai `CreateDefaults()` và dependency bắt buộc; settings nghiệp vụ vẫn thuộc pack này.
+
+Auto mặc định kích hoạt boot một lần từ scene đầu tiên (scene chưa gán dùng Default). Dev muốn kích hoạt chủ động tắt Auto và gọi `BootSdk.Start(BootProfiles.Gameplay)` sau khi Apply profile keys; hàm trả ngay cùng `BootRun` khi gọi lại cùng profile. Dev `await BootSdk.Completed` để chờ bước chặn hoặc gọi `WhenReady()` trên BootStep tương ứng của pack để đọc kết quả bước. Chờ trước kích hoạt hoặc bước bị tắt báo lỗi rõ; profile khác sau kích hoạt bị từ chối. Dev đọc Snapshot/Report để xem cả bước nền.
 
 ## Giấy phép
 

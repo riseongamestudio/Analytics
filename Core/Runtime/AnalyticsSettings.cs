@@ -14,13 +14,7 @@ namespace RiseOn.Analytics {
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetCache() { current = null; }
 
-        [SerializeField, HideInInspector]
-        internal BootStepSettings boot = CreateBoot();
-        private static BootStepSettings CreateBoot() {
-            var result = new BootStepSettings { Background = true };
-            result.Stages.Add(new("Initialize", "Preparing analytics"));
-            return result;
-        }
+
 
         public const string ResourceName = "RiseOnAnalyticsSettings";
 

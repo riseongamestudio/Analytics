@@ -76,7 +76,7 @@ namespace RiseOn.Analytics.Tests {
             AnalyticsSdk.Boot.Declare(declaration);
             var required = (List<BootStep>)typeof(BootDeclaration).GetField("required", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(declaration);
             Assert.That(required, Does.Contain(ConsentSdk.Boot));
-            Assert.That(AnalyticsSdk.Boot.Settings.Background, Is.True);
+            Assert.That(AnalyticsSdk.Boot.CreateDefaults().Background, Is.True);
         }
         [UnityTest] public IEnumerator FailedBootThenRetryLeavesNoUnobservedException() {
             var run = FailThenRetry();

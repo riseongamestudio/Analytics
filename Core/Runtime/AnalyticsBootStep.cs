@@ -8,8 +8,11 @@ using UnityEngine;
 namespace RiseOn.Analytics {
     internal sealed class AnalyticsBootStep : BootStep {
         internal enum Stage { Initialize }
-        public override BootStepSettings Settings => AnalyticsSettings.Current.boot;
-        public override UnityEngine.Object SettingsOwner => AnalyticsSettings.Current;
+        public override BootStepSettings CreateDefaults() {
+            var result = new BootStepSettings { Background = true };
+            result.Stages.Add(new("Initialize", "Preparing analytics"));
+            return result;
+        }
         public override string Name => "Analytics";
         public override bool CanRetry => true;
         public override void Declare(BootDeclaration declaration) {
