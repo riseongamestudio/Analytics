@@ -6,6 +6,8 @@ Mọi thay đổi đáng kể của `com.riseon.analytics.appsflyer` được gh
 
 ## [Unreleased]
 
+## [4.0.0] - 2026-12-08
+
 
 ### Thay đổi
 

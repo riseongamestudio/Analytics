@@ -6,6 +6,8 @@ Mọi thay đổi đáng kể của `com.riseon.analytics.firebase` được ghi
 
 ## [Unreleased]
 
+## [5.0.0] - 2026-12-08
+
 
 ### Thay đổi
 
