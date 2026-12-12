@@ -17,5 +17,6 @@
       "path": "Firebase",
       "namespace": "RiseOn.Analytics.Firebase"
     }
-  ]
+  ],
+  "description": "Unity analytics packages for events, purchases, ad revenue, Firebase, and AppsFlyer."
 }
