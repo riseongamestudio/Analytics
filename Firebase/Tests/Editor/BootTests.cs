@@ -9,6 +9,18 @@ using RiseOn.Firebase;
 
 namespace RiseOn.Analytics.Firebase.Tests {
     internal sealed class BootTests {
+        [TestCase(true, true, false, true)]
+        [TestCase(true, false, false, false)]
+        [TestCase(false, false, false, true)]
+        [TestCase(false, true, true, false)]
+        public void CollectionFollowsConsentAndChildPolicy(bool gdpr, bool accepted, bool child, bool expected) {
+            var consent = (ConsentState)System.Activator.CreateInstance(typeof(ConsentState), BindingFlags.Instance | BindingFlags.NonPublic,
+                null, new object[] { gdpr, true, accepted, TrackingStatus.Denied, false, child, false }, null);
+            bool? enabled = null;
+            FirebaseAnalyticsSink.ApplyCollection(consent, value => enabled = value);
+            Assert.That(enabled, Is.EqualTo(expected));
+        }
+
         [Test] public void GeneratedCatalogReturnsTheSdkStepInstance() {
             var catalog = typeof(BootCatalog).GetField("editor", BindingFlags.Static | BindingFlags.NonPublic).GetValue(null) as System.Collections.IDictionary;
             var found = false;

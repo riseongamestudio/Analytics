@@ -1,47 +1,37 @@
 # RiseOn.Analytics.AppsFlyer
 
-AppsFlyer làm một dịch vụ của [`com.riseon.analytics`](https://github.com/riseongamestudio/Analytics/blob/main/Core/README.md).
+AppsFlyer is a service for [Analytics Core](https://github.com/riseongamestudio/Analytics/blob/main/Core/README.md). Package com.riseon.analytics.appsflyer; namespace RiseOn.Analytics.AppsFlyer.
 
-Package `com.riseon.analytics.appsflyer`, namespace `RiseOn.Analytics.AppsFlyer`.
+## Contents
 
-## Mục lục
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Overview](#overview)
+- [Quick start](#quick-start)
+- [Project settings](#project-settings)
+- [Startup](#startup)
+- [Sent data](#sent-data)
+- [Components](#components)
+- [Change log](#change-log)
+- [License](#license)
 
-- [Yêu cầu](#yêu-cầu)
-- [Cài đặt](#cài-đặt)
-- [Cài đặt của project](#cài-đặt-của-project)
-- [Khởi động](#khởi-động)
-- [Gửi gì](#gửi-gì)
-- [Tổng quan](#tổng-quan)
-- [Hướng dẫn nhanh](#hướng-dẫn-nhanh)
-- [Thành phần](#thành-phần)
-- [Lịch sử thay đổi](#lịch-sử-thay-đổi)
-- [Giấy phép](#giấy-phép)
+## Requirements
 
-## Yêu cầu
-
-| Phụ thuộc | Cách có | Dùng cho |
+| Dependency | Version / installation | Purpose |
 |---|---|---|
-| `com.riseon.consent` 6.0.0 | Tự cài theo `package.json` | Adapter dùng quyết định Consent trước khi khởi động |
-| `com.riseon.bootstrapper` 4.0.0 | Tự cài theo `package.json` | Dev cấu hình và theo dõi các BootStep |
-| Unity 6000.3 | | Bản đang dùng để phát triển |
-| [Odin Inspector](https://odininspector.com) | Cài tay từ Asset Store | Các mục của AppsFlyer trên trang Analytics |
-| `com.riseon.analytics` 5.0.0 | Tự cài theo `package.json` | API mà game gọi |
-| `appsflyer-unity-plugin` 7.0.2 | Tự cài theo `package.json`, từ registry RiseOn | AppsFlyer SDK |
-| `com.cysharp.unitask` 2.5.11 | Tự cài theo `package.json`, từ OpenUPM | Các hàm `async` |
+| Unity | 6000.3, Unity Hub | Development |
+| Odin Inspector | Asset Store | AppsFlyer settings controls |
+| com.riseon.consent | 6.0.0, package.json/RiseOn | Consent before startup |
+| com.riseon.bootstrapper | 4.0.0, package.json/RiseOn | Boot/recovery |
+| com.riseon.analytics | 5.0.0, package.json/RiseOn | Game API |
+| appsflyer-unity-plugin | 7.0.2, package.json/RiseOn | Vendor SDK |
+| com.cysharp.unitask | 2.5.11, package.json/OpenUPM | Async |
 
-"Tự cài" là Package Manager tự lấy theo version từ Unity Registry và các registry khai
-trong manifest, cả khi cài pack bằng git URL. Odin không có trên UPM nên phải cài vào
-project trước. Thiếu Odin thì project báo một lỗi từ
-`RiseOn.Analytics.AppsFlyer.Requirements`.
+Package Manager resolves dependencies through configured registries even with Git installs. Install Odin first; otherwise RiseOn.Analytics.AppsFlyer.Requirements reports its absence. Android/iOS use the SDK; Editor validates/previews. Desktop/WebGL build without mobile keys, log one startup error, return Unsupported, and never call the SDK.
 
-Dev build Android/iOS để dùng SDK; Editor kiểm dữ liệu và preview. Desktop/WebGL vẫn build được mà không cần khóa mobile; adapter ghi một lỗi khi khởi tạo, startup trả `Unsupported` và không gọi SDK.
+## Installation
 
-## Cài đặt
-
-**Registry RiseOn** (khuyên dùng): thêm registry RiseOn với scope `com.riseon`,
-`appsflyer-unity-plugin`, và OpenUPM với scope `com.cysharp`, `com.google`, vào
-`Packages/manifest.json`, rồi thêm package. Trang cài đặt của `com.riseon.analytics`
-cũng có nút **Install** cho pack này.
+Use RiseOn scopes com.riseon/appsflyer-unity-plugin and OpenUPM scopes com.cysharp/com.google. The Analytics page also offers Install.
 
 <!-- riseon:self-install -->
 ```json
@@ -65,96 +55,68 @@ cũng có nút **Install** cho pack này.
 ```
 <!-- /riseon:self-install -->
 
-**Git URL**: phụ thuộc vẫn lấy theo version từ registry, nên manifest cần đủ các
-registry như ví dụ trên, vì SDK AppsFlyer chỉ có trên registry RiseOn. Rồi
-*Package Manager → + → Add package from git URL*:
+Git: `https://github.com/riseongamestudio/Analytics.git?path=/AppsFlyer`; keep registries because the vendor SDK is served by RiseOn. Local: `"com.riseon.analytics.appsflyer":"file:D:/path/to/Analytics/AppsFlyer"`.
 
-```
-https://github.com/riseongamestudio/Analytics.git?path=/AppsFlyer
-```
+## Overview
 
-**Thư mục local**:
-`"com.riseon.analytics.appsflyer": "file:D:/path/to/Analytics/AppsFlyer"`.
+AnalyticsSdk sends events/revenue to AppsFlyer. AppsFlyerAnalyticsSdk.Boot in RiseOn.Analytics.AppsFlyer is Background and Requires Core and Consent. Configure Dev Key and App Store ID on the Analytics page.
 
-## Tổng quan
+## Quick start
 
-Dev cài adapter này để `AnalyticsSdk` gửi sự kiện và doanh thu tới AppsFlyer. Dev dùng `AppsFlyerAnalyticsSdk.Boot` trong namespace `RiseOn.Analytics.AppsFlyer`; step Background Requires Core và Consent; dev cấu hình Dev Key và App Store ID tại trang Analytics.
+1. Install Core and this adapter, then open Project Settings > RiseOn > Analytics.
+2. Set Services > AppsFlyer > Dev Key for Android; also provide App Store ID for iOS. Leave the corresponding key empty when unused on that target.
+3. Declare events, Apply event names, and await AnalyticsSdk.Log(...) following [Core](https://github.com/riseongamestudio/Analytics/blob/main/Core/README.md#quick-start).
+4. Await AnalyticsSdk.WaitUntilStartedAsync("appsflyer") and handle task failures. Disabled means empty keys; ChildDirected means the service deliberately does not start for children.
 
-## Hướng dẫn nhanh
+## Project settings
 
-1. Dev cài Analytics Core và adapter này, rồi mở Project Settings > RiseOn > Analytics.
-2. Dev điền Dev Key trong Services > AppsFlyer để bật Android; điền thêm App Store ID để bật iOS. Dev để trống khóa tương ứng khi không dùng AppsFlyer trên target đó.
-3. Dev khai báo event, bấm Apply event names, rồi gọi và `await AnalyticsSdk.Log(...)` theo [hướng dẫn Core](https://github.com/riseongamestudio/Analytics/blob/main/Core/README.md#dùng-trong-game).
-4. Dev theo dõi `await AnalyticsSdk.WaitUntilStartedAsync("appsflyer")` và xử lý lỗi task; `Disabled` cho biết dịch vụ tắt bằng khóa trống, `ChildDirected` cho biết dịch vụ không chạy cho trẻ em.
+Services > AppsFlyer saves Assets/RiseOn/Analytics.AppsFlyer/Resources/RiseOnAppsFlyerSettings.asset; its Inspector only opens the settings page.
 
-## Cài đặt của project
-
-Nằm trong dòng **AppsFlyer** của mục **Services**, trang Project Settings > RiseOn >
-Analytics, lưu vào `Assets/RiseOn/Analytics.AppsFlyer/Resources/RiseOnAppsFlyerSettings.asset`; Inspector
-của asset chỉ có nút mở trang đó:
-
-| Mục | Ý nghĩa |
+| Setting | Meaning |
 |---|---|
-| Dev Key | AppsFlyer > App settings > Dev key, chung cho hai nền tảng. Trống hoặc chỉ khoảng trắng thì tắt AppsFlyer trên Android và iOS |
-| App Store ID | Phần số trong link App Store, không có chữ `id`. Trống hoặc chỉ khoảng trắng thì tắt AppsFlyer trên iOS; khi Dev Key có giá trị, ID có ký tự khác số chặn build iOS |
-| SDK Log | Log riêng của SDK AppsFlyer, chỉ trong Development Build |
+| Dev Key | AppsFlyer > App settings > Dev key, shared by both platforms; empty/whitespace disables both |
+| App Store ID | Numeric App Store link component without id; empty/whitespace disables iOS. With a Dev Key, non-digits block iOS build |
+| SDK Log | Vendor logs in Development Builds only |
 
-Build iOS có bật AppsFlyer còn dừng khi External Dependency Manager (từ 1.2.187) lấy thư viện iOS qua
-Swift Package Manager: theo cách đó framework của AppsFlyer 7 được link động mà không
-nhúng vào app, nên game crash ngay khi mở. Nút **Use CocoaPods** trên trang tắt Swift
-Package Manager, lưu vào `ProjectSettings/GvhProjectSettings.xml`.
+Enabled iOS builds reject External Dependency Manager 1.2.187+ Swift Package Manager integration: AppsFlyer 7 frameworks link dynamically without embedding, causing launch crashes. Use CocoaPods disables SPM and saves ProjectSettings/GvhProjectSettings.xml. Dev keys are included in all AppsFlyer apps and are not secrets.
 
-Dev key nằm trong mọi app dùng AppsFlyer, không phải bí mật.
+## Startup
 
-## Khởi động
+Missing settings/Dev Key yields Disabled on both targets; missing App Store ID disables only iOS. Whitespace is normalized. The step after Consent logs an informational reason without calling SDK; other services continue. Editor still previews names/routing.
 
-Dev không tạo settings hoặc để Dev Key trống thì AppsFlyer trả `Disabled` trên cả hai target; App Store ID trống chỉ tắt iOS. Adapter chuẩn hóa khoảng trắng, ghi info có lý do tại step sau Consent và không gọi SDK; dịch vụ khác vẫn chạy. Editor vẫn preview tên/routing như thường.
+With valid keys, await AppsFlyerAnalyticsSdk.Boot.WhenReady(). After Core and Consent, the adapter calls init, enableTCFDataCollection(true), then start. In EU regions the SDK reads form-written TCF data; iOS ATT has already been answered, so the first session has both. Child Directed prevents startup and WaitUntilStartedAsync returns ChildDirected.
 
-Khi khóa đủ cho target, Dev chờ `AppsFlyerAnalyticsSdk.Boot.WhenReady()` trước khi gửi dữ liệu; step chạy sau Core và Consent: `init`, `enableTCFDataCollection(true)`,
-`start`.
-Ở nơi luật EU áp dụng, SDK đọc dữ liệu TCF mà form consent đã ghi; trên iOS người
-chơi đã trả lời popup ATT, nên phiên đầu tiên có đủ cả hai.
+Await Analytics APIs for native bridge/dispatch failures. Bridge completion does not prove server receipt. Core Check rejects null/default/duplicate parameters before dictionary creation.
 
-Game cho trẻ em (`Child Directed` trong Consent) thì AppsFlyer không khởi động;
-`await AnalyticsSdk.WaitUntilStartedAsync("appsflyer")` trả `ChildDirected`.
-Dev `await` API Analytics để nhận lỗi native bridge hoặc dispatch; SDK hoàn tất
-bridge không chứng minh server đã nhận event. Tham số null/default hoặc trùng tên
-được Core từ chối theo lỗi `Check` trước khi tạo dictionary.
+## Sent data
 
-## Gửi gì
-
-| Lời gọi | AppsFlyer nhận |
+| Call | AppsFlyer receives |
 |---|---|
-| `AnalyticsSdk.Log` | `logEvent`, giá trị tham số thành chuỗi |
-| `AnalyticsSdk.LogAdRevenue` | `logAdRevenue`: mạng thắng, mediation (`admob` → GoogleAdMob, `max` → ApplovinMax, `levelplay` → IronSource, khác → Custom), tiền tệ, doanh thu; kèm `ad_unit`, `ad_type`, `placement` nếu có |
-| `AnalyticsSdk.LogPurchase` | Sự kiện `af_purchase` với `af_revenue`, `af_currency`, `af_quantity`, `af_content_id`, `af_order_id` |
-| `AnalyticsSdk.SetUserId` | `setCustomerUserId` |
-| `AnalyticsSdk.SetUserProperty` | Không gửi; AppsFlyer không có thuộc tính người chơi |
+| AnalyticsSdk.Log | logEvent with string parameter values |
+| AnalyticsSdk.LogAdRevenue | logAdRevenue with winning network, mediation (admob to GoogleAdMob, max to ApplovinMax, levelplay to IronSource, otherwise Custom), currency/revenue; optional ad_unit, ad_type, placement |
+| AnalyticsSdk.LogPurchase | af_purchase with af_revenue, af_currency, af_quantity, af_content_id, af_order_id |
+| AnalyticsSdk.SetUserId | setCustomerUserId |
+| AnalyticsSdk.SetUserProperty | No call; AppsFlyer has no player properties |
 
-Hai event chuẩn (doanh thu quảng cáo, giao dịch) chỉ gửi khi AppsFlyer được tick ở dòng
-đó trong bảng **Standard Events** của trang Analytics. Sự kiện của game gửi tới AppsFlyer
-khi ô cột AppsFlyer của sự kiện đó trong bảng **Events** được tick (mặc định tick); bỏ tick
-những sự kiện chiến dịch không cần.
+Standard revenue/purchase events require AppsFlyer checked in Standard Events. Game events require its Events column checked (default enabled); clear unnecessary campaign events. Create AppsFlyer settings explicitly saves keys; opening the page creates no asset. Business settings reside in Assets/RiseOn/Analytics.AppsFlyer/Resources/.
 
-Dev bấm **Create AppsFlyer settings** tại trang Analytics để lưu khóa; mở trang không tự tạo asset. Settings nghiệp vụ được lưu tại `Assets/RiseOn/Analytics.AppsFlyer/Resources/`.
+## Components
 
-## Thành phần
-
-| Thành phần | Dành cho |
+| Component | Purpose |
 |---|---|
-| [AppsFlyerSink](Runtime/AppsFlyerSink.cs) | Adapter chuyển lời gọi Analytics sang SDK |
-| [Trang AppsFlyer](Editor/AppsFlyerAnalyticsEditor.cs) | Dev sửa khóa và cấu hình build iOS |
+| [AppsFlyerSink](Runtime/AppsFlyerSink.cs) | Translate Analytics calls to vendor SDK |
+| [AppsFlyer settings](Editor/AppsFlyerAnalyticsEditor.cs) | Keys and iOS build setup |
 
-## Lịch sử thay đổi
+## Boot profiles
 
-Xem [CHANGELOG.md](CHANGELOG.md).
+Configure enabled state, blocking/background execution, predecessors, weight, text, failure actions, and slow thresholds per profile at Project Settings > RiseOn > Bootstrapper. The pack declares CreateDefaults() and required dependencies; its business settings remain separate.
 
-## Profile khởi động
+Auto starts once from the first scene; unassigned scenes use Default. For explicit startup, disable Auto and call BootSdk.Start(BootProfiles.Gameplay) after Apply profile keys. It returns immediately and returns the same BootRun for the same profile. Await BootSdk.Completed for blocking steps or the pack BootStep.WhenReady() for its outcome. Waiting before activation or on disabled steps fails explicitly; changing profile after activation is rejected. Snapshot/Report includes background steps.
 
-Dev cấu hình bật/tắt, chặn/nền, predecessor, weight, text, action lỗi và ngưỡng chậm trong **Project Settings > RiseOn > Bootstrapper**, theo từng profile. Pack chỉ khai `CreateDefaults()` và dependency bắt buộc; settings nghiệp vụ vẫn thuộc pack này.
+## Change log
 
-Auto mặc định kích hoạt boot một lần từ scene đầu tiên (scene chưa gán dùng Default). Dev muốn kích hoạt chủ động tắt Auto và gọi `BootSdk.Start(BootProfiles.Gameplay)` sau khi Apply profile keys; hàm trả ngay cùng `BootRun` khi gọi lại cùng profile. Dev `await BootSdk.Completed` để chờ bước chặn hoặc gọi `WhenReady()` trên BootStep tương ứng của pack để đọc kết quả bước. Chờ trước kích hoạt hoặc bước bị tắt báo lỗi rõ; profile khác sau kích hoạt bị từ chối. Dev đọc Snapshot/Report để xem cả bước nền.
+See [CHANGELOG.md](CHANGELOG.md).
 
-## Giấy phép
+## License
 
-MIT, xem [LICENSE.md](LICENSE.md).
+MIT; see [LICENSE.md](LICENSE.md).

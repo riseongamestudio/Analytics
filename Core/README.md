@@ -1,48 +1,39 @@
 # RiseOn.Analytics
 
-Dev dùng API static `AnalyticsSdk` để gửi sự kiện, doanh thu và thuộc tính người chơi tới các dịch vụ đã cài. Dev cài Bootstrapper để chạy Core và adapter qua các BootStep có prerequisite rõ ràng.
+Use static AnalyticsSdk to send events, revenue, and player properties to installed services. Bootstrapper starts Core/adapters through explicit BootStep prerequisites. Package com.riseon.analytics; namespace RiseOn.Analytics.
 
-Package `com.riseon.analytics`, namespace `RiseOn.Analytics`.
+## Contents
 
-## Mục lục
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Overview](#overview)
+- [Quick start](#quick-start)
+- [Project settings](#project-settings)
+- [Standard events](#standard-events)
+- [Events](#events)
+- [Failures](#failures)
+- [Writing a service](#writing-a-service)
+- [Components](#components)
+- [Change log](#change-log)
+- [License](#license)
 
-- [Yêu cầu](#yêu-cầu)
-- [Cài đặt](#cài-đặt)
-- [Dùng trong game](#dùng-trong-game)
-- [Cài đặt của project](#cài-đặt-của-project)
-- [Sự kiện](#sự-kiện)
-- [Khi có lỗi](#khi-có-lỗi)
-- [Viết dịch vụ mới](#viết-dịch-vụ-mới)
-- [Tổng quan](#tổng-quan)
-- [Hướng dẫn nhanh](#hướng-dẫn-nhanh)
-- [Thành phần](#thành-phần)
-- [Lịch sử thay đổi](#lịch-sử-thay-đổi)
-- [Giấy phép](#giấy-phép)
+## Requirements
 
-## Yêu cầu
-
-| Phụ thuộc | Cách có | Dùng cho |
+| Dependency | Installation | Purpose |
 |---|---|---|
-| `com.riseon.bootstrapper` 4.0.0 | Tự cài theo `package.json` | Dev cấu hình và theo dõi các BootStep |
-| Unity 6000.3 | | Bản đang dùng để phát triển |
-| [Odin Inspector](https://odininspector.com) | Cài tay từ Asset Store | Các mục của trang cài đặt |
-| `com.riseon.consent` 6.0.0 | Tự cài theo `package.json` | Dịch vụ nào cần (AppsFlyer) chờ người chơi trả lời form consent và popup ATT; người chơi đổi lựa chọn sau đó thì dịch vụ được báo |
-| `com.riseon.utils` 6.0.0 | Tự cài theo `package.json` | Các mục của trang cài đặt |
-| `com.cysharp.unitask` 2.5.11 | Tự cài theo `package.json`, từ OpenUPM | Các hàm `async` |
-| Ít nhất một dịch vụ | [`com.riseon.analytics.firebase`](https://github.com/riseongamestudio/Analytics/blob/main/Firebase/README.md) (Firebase Analytics) hoặc [`com.riseon.analytics.appsflyer`](https://github.com/riseongamestudio/Analytics/blob/main/AppsFlyer/README.md) (AppsFlyer): nút **Install** trên thanh của dịch vụ ở trang cài đặt, hoặc thêm vào manifest | Nơi sự kiện được gửi tới |
+| Unity 6000.3 | Unity Hub | Tested development version |
+| Odin Inspector | Asset Store | Settings controls |
+| com.riseon.bootstrapper 4.0.0 | package.json/RiseOn | Boot configuration/monitoring |
+| com.riseon.consent 6.0.0 | package.json/RiseOn | Services such as AppsFlyer wait for consent/ATT and receive later choice changes |
+| com.riseon.utils 6.0.0 | package.json/RiseOn | Editor controls |
+| com.cysharp.unitask 2.5.11 | package.json/OpenUPM | Async APIs |
+| At least one service | [Firebase](https://github.com/riseongamestudio/Analytics/blob/main/Firebase/README.md) or [AppsFlyer](https://github.com/riseongamestudio/Analytics/blob/main/AppsFlyer/README.md), via Install or manifest | Event destination |
 
-"Tự cài" là Package Manager tự lấy theo version từ Unity Registry và các registry khai
-trong manifest, cả khi cài pack bằng git URL. Odin không có trên UPM nên phải cài vào
-project trước. Thiếu Odin thì project báo một lỗi từ `RiseOn.Analytics.Requirements`.
+Package Manager resolves versions from Unity/configured registries even with Git installs. Install Odin first; it is not on UPM. Without it, RiseOn.Analytics.Requirements reports one error. Android/iOS dispatch analytics. Desktop/WebGL build without mobile settings; Core and each adapter log one startup error and do not send, Boot returns NotApplicable and sinks Unsupported, including Firebase WebGL. Editor validates and logs Console previews without native calls.
 
-Dev build Android/iOS để gửi analytics. Desktop/WebGL vẫn build được mà không cần cấu hình dịch vụ mobile; Core và mỗi adapter ghi một lỗi lúc khởi tạo, không gửi dữ liệu. Mỗi step trả `NotApplicable`; startup của sink trả `Unsupported`, kể cả Firebase trên WebGL.
-Editor cho phép kiểm dữ liệu và ghi Console, không gọi SDK native.
+## Installation
 
-## Cài đặt
-
-**Registry RiseOn** (khuyên dùng): thêm registry RiseOn với scope `com.riseon`, và
-OpenUPM với scope `com.cysharp`, `com.google` (UniTask, External Dependency Manager
-của `com.riseon.consent`), vào `Packages/manifest.json`, rồi thêm package:
+Configure RiseOn scope com.riseon and OpenUPM scopes com.cysharp/com.google for UniTask and Consent's External Dependency Manager.
 
 <!-- riseon:self-install -->
 ```json
@@ -66,24 +57,13 @@ của `com.riseon.consent`), vào `Packages/manifest.json`, rồi thêm package:
 ```
 <!-- /riseon:self-install -->
 
-**Git URL**: phụ thuộc vẫn lấy theo version từ registry, nên manifest cần OpenUPM như ví
-dụ trên; `com.riseon.utils` và `com.riseon.consent` lấy từ registry RiseOn, hoặc cài
-bằng git URL trước theo thứ tự này. Rồi *Package Manager → + → Add package from git
-URL*:
+Git dependencies still use registry versions: retain OpenUPM, and resolve Utils/Consent through RiseOn or install their Git URLs first in that order. Add `https://github.com/riseongamestudio/Analytics.git?path=/Core` in Package Manager. Local: `"com.riseon.analytics":"file:D:/path/to/Analytics/Core"`.
 
-```
-https://github.com/riseongamestudio/Analytics.git?path=/Core
-```
+## Overview
 
-**Thư mục local**: `"com.riseon.analytics": "file:D:/path/to/Analytics/Core"`.
+AnalyticsSdk.Boot runs after ConsentSdk.Boot. Adapter namespaces expose FirebaseAnalyticsSdk.Boot and AppsFlyerAnalyticsSdk.Boot; Firebase also Requires FirebaseInit.Boot. Analytics steps default to Background. Await allowing outcomes before dispatch; calls before readiness fail instead of queuing. Configure stage/progress/recovery in Bootstrapper and events at Project Settings > RiseOn > Analytics.
 
-## Tổng quan
-
-Dev để `AnalyticsSdk.Boot` chạy sau `ConsentSdk.Boot`. Dev dùng `FirebaseAnalyticsSdk.Boot` và `AppsFlyerAnalyticsSdk.Boot` từ namespace adapter tương ứng; Firebase còn yêu cầu `FirebaseInit.Boot`. Các step Analytics mặc định Background. Game chờ các step cần dùng bằng `WhenReady()` và xử lý outcome trước khi gửi dữ liệu; gọi trước readiness nhận lỗi ngay, không xếp hàng. Dev cấu hình stage/progress/recovery trên trang Bootstrapper và cấu hình event tại Project Settings > RiseOn > Analytics.
-
-## Hướng dẫn nhanh
-
-<a id="dùng-trong-game"></a>
+## Quick start
 
 ```csharp
 await AnalyticsSdk.Log(AnalyticsEvent.level_complete);
@@ -92,194 +72,106 @@ await AnalyticsSdk.Log(AnalyticsEvent.level_start, new AnalyticsParameter("level
 await AnalyticsSdk.SetUserProperty("cohort", "b");
 ```
 
-- Sự kiện khai báo ở mục **Events** của trang cài đặt; bấm **Apply event names** thì mỗi tên
-  thành một thành viên của enum `AnalyticsEvent` (xem [Sự kiện](#sự-kiện)).
-- Tham số có ba kiểu: chuỗi, số nguyên, số thực. Số luôn gửi theo dạng
-  `InvariantCulture`, không phụ thuộc ngôn ngữ máy.
-- Một tham số thì truyền thẳng tên và giá trị. Đúng hai tham số thì phải viết
-  `new AnalyticsParameter(...)`: viết tắt `new(...)` thì C# không biết chọn hàm nào
-  và báo lỗi CS0121. Ba tham số trở lên thì viết tắt được.
-- Gọi từ thread của Unity.
-- Game chờ Core và các adapter nhận outcome cho phép chạy trước khi gửi; lời gọi trước readiness trả lỗi rõ. Dev xử lý Failed bằng Retry của Bootstrapper. SDK native không có API hủy startup nên attempt đang chạy chờ SDK trả lời, không khởi tạo thêm attempt song song.
-- Dev gọi các hàm trong một hàm `async UniTask`, `await` task và xử lý lỗi tại luồng gọi.
-  `Log` chụp bản sao tham số trước khi kiểm và dispatch; dev có thể dùng lại mảng sau lời gọi.
-- Dev theo dõi khởi động bằng `await AnalyticsSdk.WaitUntilStartedAsync("appsflyer")`
-  (hoặc ID dịch vụ khác). Kết quả là `Started`, `ChildDirected` khi AppsFlyer chủ động
-  không chạy cho trẻ em, `Disabled` khi khóa AppsFlyer trống, `Unsupported` trên target ngoài mobile, hoặc `EditorPreview` trong Editor. Lỗi kỹ thuật làm task fault.
-- Project cài `com.riseon.ads` thì doanh thu mọi lần hiện quảng cáo tự gửi đi, game
-  không gọi `LogAdRevenue`; game tự log thì bỏ tick **Link RiseOn Ads** ở dòng Ad Revenue
-  của bảng Standard Events.
-- Project cài `com.riseon.iap` thì mọi giao dịch cửa hàng đã xác nhận tự gửi đi, game
-  không gọi `LogPurchase`; game tự log thì bỏ tick **Link RiseOn Iap** ở dòng Purchase
-  của bảng Standard Events.
-  Game tự log thì chỉ gọi `LogPurchase` khi cửa hàng đã xác nhận giao dịch, mỗi giao
-  dịch một lần.
-- `LogAdRevenue` và `LogPurchase` gửi qua hàm chuẩn của từng dịch vụ, tới các dịch vụ
-  được tick trong bảng **Standard Events** (xem [Event chuẩn](#event-chuẩn)).
+- Define Events and Apply event names to create AnalyticsEvent members.
+- Parameters are string/integer/floating point; numeric formatting uses InvariantCulture.
+- A single parameter accepts name/value directly. Exactly two parameters need explicit new AnalyticsParameter(...); target-typed new(...) is ambiguous (CS0121). Three or more permit shorthand.
+- Call on the Unity thread, inside async UniTask; await and handle failures. Log snapshots parameters before validation/dispatch so arrays may be reused.
+- Await Core/adapters' allowing outcomes. Failed uses Bootstrapper Retry. Vendor startup cannot be canceled, so wait for SDK completion instead of starting parallel attempts.
+- WaitUntilStartedAsync("appsflyer") or another service ID returns Started, ChildDirected, Disabled for missing AppsFlyer keys, Unsupported outside mobile, or EditorPreview. Technical failures fault.
+- With com.riseon.ads, every impression's revenue is bridged automatically. For manual LogAdRevenue, clear Link RiseOn Ads.
+- With com.riseon.iap, confirmed store purchases are bridged automatically. For manual LogPurchase, clear Link RiseOn Iap and log once after store confirmation.
+- Revenue/purchases use each checked service's native standard-event API.
 
-## Cài đặt của project
+## Project settings
 
-Mở bằng menu **RiseOn > Analytics**, hoặc Edit > Project Settings > RiseOn >
-Analytics. Trang này lưu vào `Assets/RiseOn/Analytics/Resources/RiseOnAnalyticsSettings.asset`.
-Inspector của asset chỉ có nút mở trang này.
+Open RiseOn > Analytics or Edit > Project Settings > RiseOn > Analytics. Settings save to Assets/RiseOn/Analytics/Resources/RiseOnAnalyticsSettings.asset; the Inspector only opens that page.
 
-| Mục | Ý nghĩa |
+Services lists installed and known uninstalled packages alphabetically. Package rows show installed version; Install selects a registry version when Core is registry-based, or the sibling AppsFlyer/Firebase directory when Core is local. Update appears for newer versions; Uninstall appears for manifest entries. The toolbar offers Update All and version refresh. Uninstalled rows show only names; installed settings fold beneath service names. Standard Events and Events configure standard/game routing.
+
+## Standard events
+
+Ad Revenue and Purchase rows map to vendor standard APIs/reports. Columns represent installed services and Editor, with service logos/tooltips. All cells default enabled, including future rows. Editor only logs to Console; uncheck a cell to suppress it.
+
+Link RiseOn Ads and Link RiseOn Iap default enabled after their respective rows, and are disabled when the package is absent. Clear them for manual logging. The bridge retains session revenue until Core/Consent and each adapter finish startup; IAP granting/confirmation never waits for Analytics. Delivery goes once to each Started adapter, failed/canceled calls preserve cause/content, and nothing retries automatically or persists across sessions.
+
+To send a standard event as a custom event, uncheck that vendor's standard row before calling Log; otherwise duplicate-name validation turns red and blocks builds.
+
+## Events
+
+Each row has Name (the sent name and AnalyticsEvent member, escaped with @ for C# keywords), per-service checkboxes, and Description (generated XML documentation). Add defaults all services enabled; newly installed services receive events until unchecked. SetUserId/SetUserProperty always target all services. Stable random IDs preserve serialized AnalyticsEvent fields across other renames/removals.
+
+Edits save directly with Ctrl+Z support. When the list differs from generated output, the page warns:
+
+- Preview event usages locates exact AnalyticsEvent symbols. Refactor event usages writes previewed Assets/embedded-package sources, rejecting changed previews. Refactor before applying the new enum.
+- Apply event names writes the event file only and never rewrites callers.
+- Revert event edits restores the last matching snapshot, including IDs/descriptions/routing; later edits are lost but Undo can restore. The local Library snapshot is unavailable before first match or after externally changed output.
+
+Leaving a dirty page offers Apply event names / Discard event edits; without a revert baseline it offers Apply / Keep. Builds wait for applied output. Errors appear at page top with Edit targeting the row and block output/build:
+
+| Problem | Repair |
 |---|---|
-| Services | Mỗi dịch vụ đã cài, và mỗi dịch vụ của pack chưa cài, một dòng, xếp theo tên. Dòng của dịch vụ thuộc pack có ở cột giá trị: phiên bản trong project, **Install** khi chưa cài (Core từ registry thì chọn phiên bản; Core là thư mục local thì lấy thư mục `AppsFlyer`, `Firebase` cạnh `Core`), **Update** khi có bản mới hơn, **Uninstall** khi manifest ghi package đó. Thanh của mục có **Update All** và nút đọc lại phiên bản. Dịch vụ chưa cài chỉ có tên; dịch vụ đã cài có ô riêng thì gập mở các ô đó dưới tên |
-| Standard Events | Bảng event chuẩn, gập được: pack Ads, IAP có tự gửi không, và dịch vụ nào nhận, xem [Event chuẩn](#event-chuẩn) |
-| Events | Bảng các sự kiện game log, và dịch vụ nào nhận từng sự kiện, xem [Sự kiện](#sự-kiện) |
+| Not a C# identifier (letter/_ then letters/digits/_) or reserved value__ | Rename |
+| Receiving service's name rules fail, such as Firebase's 40-character/start-letter/reserved-name/prefix rules | Rename |
+| Duplicate names | Remove a row |
+| Conflict with a checked vendor standard event that also receives this event | Clear standard routing or rename |
+| Duplicate random IDs after merge | Remove/re-add the event not referenced by stored enum fields |
+| Asset/output mismatch | Apply event names or Revert event edits |
 
-## Event chuẩn
+The generator reads Assets/RiseOn/Analytics/Generated/Events.RiseOnAnalyticsGenerator.additionalfile and generates AnalyticsEvent during compilation without a .cs file. Pull/merge imports preserve file and IDs; explicitly Apply or Preview/Refactor. Malformed lines, often merge conflicts, report RISEONAN001; open the page and Apply.
 
-Event chuẩn là event mà mỗi dịch vụ có sẵn hàm riêng, nuôi báo cáo có sẵn của dịch vụ
-đó. Mục **Standard Events** là bảng mỗi dòng một event chuẩn, hiện có **Ad Revenue**
-và **Purchase**. Mỗi cột một dịch vụ đã cài, cột **Editor** đầu tiên; đầu cột là
-icon của dịch vụ, rê chuột hiện tên. Tick ở ô nào thì dịch vụ đó nhận dòng đó qua hàm
-chuẩn của nó; mặc định tick hết, kể cả dòng thêm về sau. Cột Editor là Console in ra
-khi game chạy trong Editor, không cần cài; Editor không gửi gì lên dịch vụ, vì SDK của
-các dịch vụ là native. Không muốn Console in dòng nào thì bỏ tick ô Editor của dòng đó.
+Removal searches source, open/unsaved scenes, prefabs, and ScriptableObjects under Assets. If used, confirmation lists usages; Cancel preserves the list, Remove uses table Undo. Developers update usages themselves.
 
-Sau các cột, dòng Ad Revenue có ô **Link RiseOn Ads**, dòng Purchase có ô **Link
-RiseOn Iap**. Tick (mặc định) thì pack đó tự gửi: `com.riseon.ads` gửi
-doanh thu mỗi lần hiện quảng cáo, `com.riseon.iap` gửi mỗi giao dịch đã xác nhận. Bỏ
-tick khi game tự gọi `LogAdRevenue` hay `LogPurchase`. Project chưa có pack đó thì ô
-tắt và không đổi được.
+## Failures
 
-Dev để cầu nối giữ doanh thu đã nhận trong phiên cho tới khi Core/Consent và từng
-adapter có kết quả startup; giao dịch IAP vẫn được cấp/xác nhận ngay, không chờ Analytics.
-Mỗi adapter `Started` nhận đúng một lời gọi; `Disabled`, `ChildDirected`, `Unsupported`
-và `EditorPreview` kết thúc mà không gửi native. Dev theo dõi lỗi bridge kèm dịch vụ,
-nội dung doanh thu và nguyên nhân gốc qua `UniTaskScheduler.UnobservedTaskException`
-nếu startup/dispatch thất bại hoặc phiên bị hủy. Bridge không tự gửi lại sau lỗi,
-không lưu hàng đợi qua lần mở app và không cam kết server đã nhận. API gọi trực tiếp
-từ game vẫn báo lỗi trước readiness; dev chờ Boot của Core và adapter trước khi gọi.
-
-| | Firebase Analytics | AppsFlyer |
-|---|---|---|
-| Ad Revenue | Sự kiện `ad_impression` | Hàm `logAdRevenue`, không phải sự kiện |
-| Purchase | Android: Analytics tự ghi khi Firebase đã liên kết Google Play, không thì pack log `in_app_purchase` (ô **Google Play Linked** trong dòng Firebase Analytics của Services). iOS: `LogAppleTransactionAsync` | Sự kiện `af_purchase` |
-
-Muốn log event chuẩn theo cách riêng của game, ví dụ `ad_impression` kèm tham số
-thêm: bỏ tick dịch vụ đó ở dòng tương ứng, thêm sự kiện cùng tên ở mục **Events** rồi
-tự gọi `Log`. Còn tick mà vẫn có sự kiện cùng tên gửi tới dịch vụ đó thì bị đếm hai
-lần, nên trang báo đỏ và build dừng.
-
-
-## Sự kiện
-
-Mục **Events** là bảng sự kiện game log, mỗi dòng một sự kiện: **Name** là tên gửi
-lên dịch vụ và cũng là tên thành viên trong `AnalyticsEvent` (trùng từ khóa C# thì
-thêm `@`), rồi các cột dịch vụ như bảng Standard Events: tick ở ô nào thì dịch vụ đó
-nhận sự kiện đó; cuối dòng là **Description**, thành doc comment của thành viên đó. Nút **+** trên
-thanh thêm dòng mới, tick sẵn mọi dịch vụ. Dịch vụ cài về sau nhận mọi sự kiện cho
-tới khi bỏ tick. Dữ liệu người chơi (`SetUserId`, `SetUserProperty`) luôn gửi mọi
-dịch vụ.
-
-Mỗi sự kiện có một số ngẫu nhiên cố định. Field `AnalyticsEvent` lưu số đó, nên đổi
-tên hay xóa sự kiện khác không làm field trỏ sai.
-
-Sửa trên trang ghi thẳng vào asset; Ctrl+Z hoàn tác. Ghi file sự kiện thì Unity
-compile lại, nên khi danh sách khác file, trang báo vàng kèm hai nút:
-
-- **Preview event usages**: dev xem các file có tham chiếu đúng symbol `AnalyticsEvent`.
-  **Refactor event usages** ghi những file đã preview dưới `Assets` và package embedded;
-  preview hết hiệu lực nếu source đổi. Dev refactor trước khi Apply sinh enum mới.
-- **Apply event names**: dev ghi riêng file sự kiện; script gọi không tự đổi theo.
-- **Revert event edits**: đưa danh sách về lần cuối trang thấy nó khớp file; mọi sửa sau đó mất,
-  Ctrl+Z lấy lại được. Bản đó lưu trong `Library/` của máy này, nên nút mờ khi máy
-  chưa giữ bản nào, hoặc khi file đổi từ chỗ khác (pull, merge).
-
-Rời trang lúc còn báo vàng thì Unity hỏi **Apply event names** hay **Discard event edits** (Discard làm như
-Revert); không Revert được thì hỏi **Apply event names** hay **Keep event edits**, và build dừng tới khi ghi.
-
-Lỗi hiện ở đầu trang kèm nút **Edit** đưa tới dòng đó; còn lỗi thì không ghi file và
-build dừng:
-
-| Lỗi | Dev làm gì |
+| Case | Result |
 |---|---|
-| Tên không phải chữ cái hoặc `_` rồi chữ, số, `_` | Sửa tên |
-| Tên sai luật của một dịch vụ nhận sự kiện đó, như Firebase Analytics: tối đa 40 ký tự, bắt đầu bằng chữ cái, không phải tên Firebase giữ chỗ (`first_open`, `session_start`...), không bắt đầu bằng `firebase_`, `google_`, `ga_` | Sửa tên |
-| Tên `value__`, C# giữ cho mọi enum | Sửa tên |
-| Hai dòng cùng tên | Xóa một dòng |
-| Tên trùng tên event chuẩn của một dịch vụ đang tick dòng đó ở bảng Standard Events, và dịch vụ đó nhận sự kiện này | Bỏ tick ở bảng Standard Events, hoặc đổi tên |
-| Hai sự kiện cùng số (hai nhánh merge trúng cùng số ngẫu nhiên) | Xóa sự kiện mà field enum đã lưu không trỏ tới rồi thêm lại để có số mới |
-| File sự kiện chưa theo asset (trên trang chỉ báo vàng) | Bấm **Apply event names** hoặc **Revert event edits** |
+| Receiving-service validation failure | Log faults with all problems before any service dispatch, in every build |
+| Service startup failure | Boot Failed retains original exception and Retry; never becomes Disabled |
+| AppsFlyer child-directed policy | ChildDirected; calls finish without native dispatch |
+| SDK call throws | Task faults; other already-started service calls may finish, so avoid blind global retries |
+| Log receives a non-enum number | ArgumentException |
+| Before Boot/adapter readiness | InvalidOperationException; await step outcome |
+| Missing required mobile settings | Build stops until enabled-service configuration is repaired |
+| Desktop/WebGL | Build passes; Core/adapters log one startup error, registered services return Unsupported, no dispatch |
+| Empty AppsFlyer Dev Key / iOS App Store ID | Disabled after Consent, no dispatch; other services continue |
 
-Source generator của pack đọc
-`Assets/RiseOn/Analytics/Generated/Events.RiseOnAnalyticsGenerator.additionalfile` rồi sinh
-`AnalyticsEvent` lúc compile, không ra file `.cs`. Asset được import (pull, merge) giữ nguyên file và ID; dev mở trang để chọn Apply hoặc Preview/Refactor. File có dòng hỏng
-(thường do conflict khi merge) thì compile báo `RISEONAN001`: mở trang, bấm **Apply event names**.
+Ads/IAP bridges and consent updates use Forget(); errors reach UniTaskScheduler.UnobservedTaskException. Monitor it in game error handling, or disable the bridge and await manually. Read original Boot exceptions; technical failures never become child policy. Firebase requires Core, Consent, and real Firebase; configure Consent after Firebase if UMP needs Firebase first.
 
-Khi dev xóa một event, pack tìm tham chiếu trong source, scene đang mở/chưa lưu,
-prefab và ScriptableObject dưới `Assets`. Nếu tìm được, hộp xác nhận liệt kê nơi dùng;
-Cancel giữ nguyên danh sách, Remove xóa qua Undo của bảng. Dev tự cập nhật nơi dùng.
+## Writing a service
 
-## Khi có lỗi
-
-| Trường hợp | Pack làm gì |
-|---|---|
-| Sự kiện vi phạm luật của một dịch vụ nhận nó | Task `Log` fault với danh sách lỗi trước khi gửi tới bất kỳ dịch vụ nào; dev xử lý tại caller ở mọi loại build |
-| Dịch vụ không khởi động được | BootStep trả Failed với exception gốc và action Retry; dev xử lý trên Bootstrapper, không biến lỗi SDK thành Disabled |
-| AppsFlyer chủ động không chạy cho trẻ em | Startup trả `ChildDirected`; lời gọi tới dịch vụ đó kết thúc mà không gọi native |
-| Một lời gọi tới SDK ném lỗi | Task lời gọi fault; các dịch vụ khác đã nhận lời gọi có thể vẫn hoàn tất, dev không retry toàn bộ một cách mù quáng |
-| `Log` nhận số không thuộc `AnalyticsEvent` | Task fault với `ArgumentException` |
-| Gọi trước Boot hoặc trước adapter ready | Lời gọi nhận InvalidOperationException; dev chờ outcome của BootStep |
-| Thiếu thiết lập bắt buộc trên Android/iOS | Build dừng; dev sửa thiết lập của dịch vụ đang bật |
-| Target desktop/WebGL | Build qua; Core và adapter ghi một lỗi lúc khởi tạo, dịch vụ đã đăng ký trả `Unsupported`, lời gọi kết thúc không dispatch |
-| Dev Key trống, hoặc App Store ID trống trên iOS | AppsFlyer trả `Disabled` tại step sau Consent; lời gọi kết thúc không dispatch, các dịch vụ khác vẫn chạy |
-
-Các cầu nối Ads/IAP và thay đổi consent gọi qua `Forget()`: lỗi đến
-`UniTaskScheduler.UnobservedTaskException`. Dev giám sát sự kiện đó tại bộ xử lý lỗi
-của game, hoặc tắt cầu nối rồi tự `await` lời gọi để xử lý ngay tại caller.
-Dev đọc exception gốc từ failure của BootStep; pack không đổi lỗi kỹ thuật thành chính sách trẻ em.
-
-Dev dùng adapter Firebase với prerequisite Core, Consent và Firebase thật. Dev cần Firebase có trước UMP để nhận consent mode tại lần hỏi đầu thì cấu hình Consent chạy sau Firebase trên trang Bootstrapper.
-
-## Viết dịch vụ mới
-
-Tác giả adapter cài `IAnalyticsSink`, đăng ký trước scene đầu, rồi khai BootStep thuộc adapter với `Requires(AnalyticsSdk.Boot)` và prerequisite SDK thật. Step gọi `AnalyticsSdk.StartAsync(id)`; đăng ký không khởi động SDK:
+Implement IAnalyticsSink, register before the first scene, and define an adapter BootStep requiring AnalyticsSdk.Boot plus the real SDK. It calls AnalyticsSdk.StartAsync(id); registration does not start the SDK.
 
 ```csharp
 [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
 private static void Register() => AnalyticsSdk.Register(new MySink());
 ```
 
-Sink trả `UniTask<AnalyticsStartResult>` từ `StartAsync`; lỗi kỹ thuật phải throw,
-`ChildDirected` chỉ dùng cho quyết định chính sách; `Disabled` dùng khi dịch vụ chủ động tắt theo cấu hình. Core trả `Unsupported` trước khi gọi sink trên target ngoài mobile. Mọi phương thức dispatch trả
-`UniTask`, hoàn tất sau khi bridge chấp nhận lời gọi; pack không cam kết server đã nhận.
-`LogAdRevenue` và `LogPurchase` của sink nhận struct theo giá trị.
+StartAsync returns UniTask<AnalyticsStartResult>: throw technical errors, reserve ChildDirected for policy, and Disabled for explicit configuration. Core returns Unsupported before sink startup outside mobile. Dispatch returns UniTask when the bridge accepts the call, without server-receipt guarantees. Revenue/purchase structs are passed by value.
 
-Phần Editor gọi `AnalyticsEditor.RegisterService` trong một
-`[InitializeOnLoadMethod]` để có dòng trong mục Services và chặn build khi thiếu
-thiết lập. Dịch vụ có luật riêng cho tên sự kiện thì truyền `eventProblems`, để trang
-báo lỗi từng sự kiện vi phạm. Hàm chuẩn nào của dịch vụ gửi sự kiện có tên thì khai
-tên đó trong `standardEvents`, để trang chặn sự kiện của game trùng tên. `icon` là
-logo của dịch vụ, vẽ ở đầu cột của nó trong bảng Events và Standard Events; không có
-thì cột ghi tên dịch vụ. Dev truyền callback `expand` để Alt+click Services hoặc
-dòng dịch vụ đồng bộ trạng thái mọi field con, kể cả cây settings đang gập.
+Editor adapters call AnalyticsEditor.RegisterService in InitializeOnLoadMethod to appear in Services and validate builds. eventProblems validates per-service event names; standardEvents declares named vendor standard events to prevent custom duplicates. icon labels Events/Standard Events columns, otherwise service names appear. An expand callback synchronizes all nested settings, including collapsed trees, on Alt+click of Services/service rows.
 
-Dev bấm **Create Analytics settings** để tạo asset; mở trang không tự ghi project. Dev lưu catalog Events trong `Assets/RiseOn/Analytics/Generated/`; Apply sinh code theo cấu hình hiện tại.
+Create Analytics settings is explicit and opening the page does not write. Events catalogs live in Assets/RiseOn/Analytics/Generated/; Apply generates current configuration.
 
-## Thành phần
+## Components
 
-| Thành phần | Dành cho |
+| Component | Purpose |
 |---|---|
-| [AnalyticsSdk](Runtime/AnalyticsSdk.cs) | Dev gửi sự kiện và theo dõi dịch vụ |
-| [IAnalyticsSink](Runtime/IAnalyticsSink.cs) | Dev triển khai dịch vụ mới |
-| [Trang Analytics](Editor/AnalyticsSettingsProvider.cs) | Dev cấu hình và sinh enum event |
+| [AnalyticsSdk](Runtime/AnalyticsSdk.cs) | Events and service monitoring |
+| [IAnalyticsSink](Runtime/IAnalyticsSink.cs) | Custom service implementation |
+| [Analytics settings](Editor/AnalyticsSettingsProvider.cs) | Configuration/event enum generation |
 
-Người bảo trì kiểm bản này cùng Utils 6.0.0; project kiểm phát hành cài Utils từ registry RiseOn theo bảng dependency. Người viết test dùng assembly `RiseOn.Utils.TestSupport` để bảo vệ file/meta và dọn folder do test tạo.
+This version was verified with Utils 6.0.0; release consumers use registry Utils according to dependencies. Tests use RiseOn.Utils.TestSupport to guard file/meta state and clean owned folders.
 
-## Lịch sử thay đổi
+## Boot profiles
 
-Xem [CHANGELOG.md](CHANGELOG.md).
+Configure enabled state, blocking/background execution, predecessors, weight, text, failure actions, and slow thresholds per profile at Project Settings > RiseOn > Bootstrapper. The pack declares CreateDefaults() and required dependencies; its business settings remain separate.
 
-## Profile khởi động
+Auto starts once from the first scene; unassigned scenes use Default. For explicit startup, disable Auto and call BootSdk.Start(BootProfiles.Gameplay) after Apply profile keys. It returns immediately and returns the same BootRun for the same profile. Await BootSdk.Completed for blocking steps or the pack BootStep.WhenReady() for its outcome. Waiting before activation or on disabled steps fails explicitly; changing profile after activation is rejected. Snapshot/Report includes background steps.
 
-Dev cấu hình bật/tắt, chặn/nền, predecessor, weight, text, action lỗi và ngưỡng chậm trong **Project Settings > RiseOn > Bootstrapper**, theo từng profile. Pack chỉ khai `CreateDefaults()` và dependency bắt buộc; settings nghiệp vụ vẫn thuộc pack này.
+## Change log
 
-Auto mặc định kích hoạt boot một lần từ scene đầu tiên (scene chưa gán dùng Default). Dev muốn kích hoạt chủ động tắt Auto và gọi `BootSdk.Start(BootProfiles.Gameplay)` sau khi Apply profile keys; hàm trả ngay cùng `BootRun` khi gọi lại cùng profile. Dev `await BootSdk.Completed` để chờ bước chặn hoặc gọi `WhenReady()` trên BootStep tương ứng của pack để đọc kết quả bước. Chờ trước kích hoạt hoặc bước bị tắt báo lỗi rõ; profile khác sau kích hoạt bị từ chối. Dev đọc Snapshot/Report để xem cả bước nền.
+See [CHANGELOG.md](CHANGELOG.md).
 
-## Giấy phép
+## License
 
-MIT, xem [LICENSE.md](LICENSE.md).
+MIT; see [LICENSE.md](LICENSE.md).

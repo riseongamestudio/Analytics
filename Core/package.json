@@ -18,5 +18,9 @@
     "type": "git",
     "url": "https://github.com/riseongamestudio/Analytics.git",
     "directory": "Core"
-  }
+  },
+  "keywords": [
+    "analytics",
+    "events"
+  ]
 }

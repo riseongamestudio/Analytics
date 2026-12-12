@@ -1,100 +1,86 @@
-# Lịch sử thay đổi
+# Change log
 
-Mọi thay đổi đáng kể của `com.riseon.analytics.firebase` được ghi ở đây. Định dạng theo
-[Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), đánh số theo
-[Semantic Versioning](https://semver.org/lang/vi/).
+Significant changes to com.riseon.analytics.firebase follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [5.0.1] - 2026-12-12
+
+- Apply Consent's data-collection policy on Firebase Analytics startup and whenever player choices change (reviewed in the 10 December draft).
+- Use served Firebase 6.1.0, Consent 6.0.1, and Bootstrapper 4.0.2.
+
 ## [5.0.0] - 2026-12-08
 
+### Changed
 
-### Thay đổi
-
-- Dev cấu hình lịch boot theo profile của Bootstrapper 4.0.0; pack khai mặc định qua `CreateDefaults()` và giữ cấu hình nghiệp vụ riêng.
-- Consumer nhận lỗi rõ khi chờ trước kích hoạt hoặc khi profile tắt step; dependency RiseOn khớp các version đã kiểm trong sandbox local.
+- Configure Boot through Bootstrapper 4.0.0 profiles; the pack declares CreateDefaults() and keeps business settings separate.
+- Waiting before activation or on disabled steps fails explicitly. RiseOn dependencies match the local verified sandbox.
 
 ## [4.0.1] - 2026-12-07
 
-### Thay đổi
+### Changed
 
-- Developer cài Bootstrapper 3.0.1 theo bảng README.
+- Install Bootstrapper 3.0.1 as listed in README.
 
 ## [4.0.0] - 2026-12-06
 
-- Dev dùng `FirebaseAnalyticsSdk.Boot` (Background), Requires Core, Consent và Firebase; dev bỏ gate/PopResultAsync và chờ outcome Boot trước dispatch.
-- Dev build desktop/WebGL mà không cấu hình mobile; mỗi pack ghi một lỗi tại khởi tạo, không chặn prebuild và không gọi SDK native.
-- Dev tạo settings bằng nút tại `Assets/RiseOn/Analytics.Firebase/Resources/`; dev tự chuyển asset cũ từ `Assets/RiseOn/Resources/` bằng Project window, giữ `.meta`. Mở trang không tạo hoặc di chuyển asset.
-- Dev cài `com.riseon.analytics` tối thiểu 4.0.0, `com.riseon.firebase` tối thiểu 5.0.0, `com.riseon.consent` tối thiểu 5.0.0, `com.riseon.bootstrapper` tối thiểu 3.0.0.
-
+- FirebaseAnalyticsSdk.Boot is Background and Requires Core, Consent, and Firebase. Remove runtime gates/PopResultAsync; await allowing outcomes before dispatch.
+- Desktop/WebGL build without mobile configuration; each pack logs one startup error without prebuild blocking or native SDK calls.
+- Explicitly create settings under Assets/RiseOn/Analytics.Firebase/Resources/. Move older assets from Assets/RiseOn/Resources/ in Project, retaining .meta. Opening the page creates/moves nothing.
+- Minimum Analytics 4.0.0, Firebase 5.0.0, Consent 5.0.0, Bootstrapper 3.0.0.
 
 ## [3.0.0] - 2026-12-03
 
-### Đồng bộ chung
+### Shared alignment
 
-- Người dùng mở tài liệu package anh em qua liên kết GitHub đầy đủ khi đọc README trong tarball cài độc lập.
+- Sibling documentation uses full GitHub URLs in independently installed tarballs.
+- Launcher, checklist, and lint/release workflows share a SHA/digest-checked UPM revision. Run python tools/riseon.py check through CONTRIBUTING; tooling remains outside archives.
+- Package metadata identifies source and self-install examples match the manifest. Check C# worktree/blob/archive bytes; retain versions until release.
 
-- Người bảo trì dùng launcher, checklist và workflow lint/release cùng revision UPM có kiểm SHA/digest. Dev chạy `python tools/riseon.py check` theo CONTRIBUTING; repo nguồn giữ tooling ngoài archive package.
+### Changed
 
-- Người dùng tra repository nguồn từ metadata package và cài đúng version của manifest trong ví dụ README. Người bảo trì kiểm bytes C# trong worktree, Git blob và archive trước khi phát hành; version giữ nguyên tới bước phát hành.
+- Minimum Analytics/Firebase 3.0.0. Await Analytics APIs for failures; use the new sink contract without shims.
+- Android/iOS Players only. A Consent pre-request gate waits for successful Firebase startup before UMP without adding a reverse Consent dependency.
 
-### Đổi
+### Fixed
 
-- Dev nâng `com.riseon.analytics` và `com.riseon.firebase` lên tối thiểu 3.0.0, `await` API Analytics để xử lý lỗi; adapter dùng contract sink mới, không có shim.
-- Dev chỉ build Android/iOS. Adapter đăng ký Consent pre-request gate chờ Firebase khởi tạo thành công trước UMP, không thêm dependency ngược từ Consent tới Firebase.
-
-### Sửa
-
-- Người bảo trì đọc helper chỉ dùng bởi một hàm ngay cuối hàm đó dưới dạng `static local function`; helper dùng chung giữ ở cấp class.
-- Dev truyền default/null/trùng tham số được nhận lỗi dữ liệu qua `Check`, không gặp null dereference.
-- Dev đặt user property được kiểm thêm năm tên Firebase giữ chỗ; giá trị null vẫn xóa thuộc tính hợp lệ. Lỗi validation/native trả về caller thay vì chỉ log.
-- Bootstrap Firebase Analytics có `AlwaysLinkAssembly`; Alt+click Services truyền tới cây settings của adapter.
+- Single-use helpers become static locals; shared helpers remain at class scope.
+- Check reports default/null/duplicate parameters as data errors rather than null dereferences.
+- User properties check five additional Firebase-reserved names; null still deletes. Validation/native failures propagate instead of only logging.
+- Bootstrap uses AlwaysLinkAssembly; Alt+click Services expands the adapter settings tree.
 
 ## [2.1.0] - 2026-11-28
 
-### Thêm
+### Added
 
-- WebGL: game build được mà không phải gỡ pack. Bản build WebGL không có dịch vụ Firebase
-  Analytics, vì SDK Firebase cho Unity không có bản WebGL.
+- WebGL builds without removing the pack; Firebase Analytics remains unavailable because the vendor Unity SDK has no WebGL version.
 
-### Đổi
+### Changed
 
-- Phụ thuộc `com.riseon.firebase` 2.0.0, bản major: game gọi `FirebaseInit` cần xem
-  CHANGELOG của gói đó. Phụ thuộc `com.riseon.analytics` 2.1.0.
+- Firebase 2.0.0 is a major dependency; FirebaseInit callers must read its migration. Analytics dependency 2.1.0.
 
 ## [2.0.0] - 2026-11-26
 
-### Đổi
+### Changed
 
-- Giao dịch Android: pack giờ log `in_app_purchase` cho mỗi giao dịch, trừ khi ô mới
-  **Google Play Linked** (dòng Firebase Analytics ở mục Services của trang Analytics,
-  tắt sẵn) được bật; bản 1.0.2 không gửi gì trên Android. Game có project Firebase đã
-  liên kết Google Play (Firebase console > Project settings > Integrations) thì bật ô
-  này khi nâng cấp, không thì doanh thu bị đếm hai lần.
-- Ô đó lưu vào asset mới `Assets/RiseOn/Resources/RiseOnFirebaseAnalyticsSettings.asset`;
-  asset nằm ngoài thư mục `Resources` thì trang báo lỗi và build dừng.
-- Trên trang Analytics, dịch vụ tên là Firebase Analytics thay cho Google Analytics, theo
-  tên package, và cột của nó trong bảng Events, Standard Events có logo Firebase.
-- Phụ thuộc lên bản phát hành cùng đợt: `com.riseon.analytics` 2.0.0, `com.riseon.firebase`
-  1.0.3.
+- Android logs in_app_purchase unless Google Play Linked is enabled under Services > Firebase Analytics (default off); 1.0.2 logged nothing on Android. Enable it for projects linked through Firebase Console > Project settings > Integrations to avoid duplicate revenue.
+- Store the checkbox in Assets/RiseOn/Resources/RiseOnFirebaseAnalyticsSettings.asset. Assets outside Resources report settings errors and block builds.
+- Rename service from Google Analytics to Firebase Analytics, matching package naming; Events/Standard Events columns display the Firebase logo.
+- Release-wave dependencies Analytics 2.0.0 and Firebase 1.0.3.
 
 ## [1.0.2] - 2026-11-20
 
-### Đổi
+### Changed
 
-- Cần Unity 6000.3, bản đang dùng để phát triển, thay cho 6000.0 chưa từng được thử:
-  `package.json` ghi `unity`, nên Package Manager không cài pack vào project Unity cũ
-  hơn.
-- Phụ thuộc RiseOn lên bản phát hành cùng đợt: `com.riseon.analytics` 1.0.2,
-  `com.riseon.firebase` 1.0.2.
+- Unity minimum becomes tested 6000.3 instead of untested 6000.0; Package Manager rejects older projects through unity metadata.
+- Release-wave Analytics 1.0.2 and Firebase 1.0.2.
 
 ## [1.0.1] - 2026-11-20
 
-### Sửa
+### Fixed
 
-- Project chưa có Odin Inspector: mọi assembly của pack dùng Odin được bỏ qua, và chỉ còn một lỗi
-  nói pack cần Odin; trước đó project báo thêm hàng loạt lỗi compile khó hiểu.
+- Exclude Odin-dependent assemblies when missing; one Requirements error replaces cascading compiler errors.
 
 ## [1.0.0] - 2026-11-20
 
-Bản đầu tiên.
+Initial release.

@@ -1,164 +1,130 @@
-# Lịch sử thay đổi
+# Change log
 
-Mọi thay đổi đáng kể của `com.riseon.analytics` được ghi ở đây. Định dạng theo
-[Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), đánh số theo
-[Semantic Versioning](https://semver.org/lang/vi/).
+Significant changes to com.riseon.analytics follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
 ## [5.0.0] - 2026-12-08
 
+### Changed
 
-### Thay đổi
-
-- Dev cấu hình lịch boot theo profile của Bootstrapper 4.0.0; pack khai mặc định qua `CreateDefaults()` và giữ cấu hình nghiệp vụ riêng.
-- Consumer nhận lỗi rõ khi chờ trước kích hoạt hoặc khi profile tắt step; dependency RiseOn khớp các version đã kiểm trong sandbox local.
+- Configure Boot through Bootstrapper 4.0.0 profiles; the pack declares CreateDefaults() and keeps business settings separate.
+- Waiting before activation or on disabled steps fails explicitly; RiseOn dependencies match the local verified sandbox.
 
 ## [4.0.2] - 2026-12-08
 
-### Sửa
+### Fixed
 
-- Người bảo trì dùng Utils 6.0.0 cho helper test và điều phối rename dùng chung; không còn bản sao FileGuard hoặc compiler runner trong pack.
-
+- Utils 6.0.0 provides shared test helpers and rename orchestration, replacing copied FileGuard/compiler runners.
 
 ## [4.0.1] - 2026-12-07
 
-### Thay đổi
+### Changed
 
-- Developer cài Bootstrapper 3.0.1 và Utils 5.1.3 theo bảng README; Utils 5.1.3 chạy phân tích CodeRename của nút Apply event names trong thời hạn.
-- Developer có Boot Analytics Failed kèm Retry, hoặc một adapter báo Failed rồi Retry, thấy lỗi đó đúng một lần; doanh thu IAP/Ads đang chờ Core và người chờ `Ready` vẫn nhận exception.
+- Install Bootstrapper 3.0.1 and Utils 5.1.3 as listed in README. Utils 5.1.3 completes Apply event names CodeRename analysis within its budget.
+- Core/adapter Boot failures with Retry log once; queued IAP/Ads revenue and Ready observers still receive exceptions.
 
 ## [4.0.0] - 2026-12-06
 
-- Dev dùng bridge IAP/Ads mặc định để giữ doanh thu trong lúc Core/Consent hoặc adapter chưa sẵn sàng; mỗi adapter Started nhận một lần, lỗi/hủy có nguyên nhân và nội dung doanh thu. API game vẫn báo lỗi sớm; bridge không tự retry lời gọi lỗi hoặc lưu qua phiên.
-- Dev vẫn Revert/Discard tên event trùng, rỗng hoặc sai định dạng; Apply và refactor bị chặn riêng khi validation lỗi. Rời trang báo lỗi tên và cho Discard/Keep; Discard không sửa scripts hoặc standard-event settings.
-
-- Dev thay startup tự động và hàng đợi bằng `AnalyticsSdk.Boot` sau Consent và BootStep của từng adapter; API gọi trước readiness nhận lỗi ngay. Dev xử lý startup/recovery qua Bootstrapper.
-- Dev build desktop/WebGL mà không cấu hình mobile; mỗi pack ghi một lỗi tại khởi tạo, không chặn prebuild và không gọi SDK native.
-- Dev import asset giữ nguyên additionalfile và ID; dev mở trang để chọn Apply hoặc Refactor thay vì tự ghi catalog khi import.
-- Dev tạo settings bằng nút tại `Assets/RiseOn/Analytics/Resources/`; dev tự chuyển asset cũ từ `Assets/RiseOn/Resources/` bằng Project window, giữ `.meta`. Mở trang không tạo hoặc di chuyển asset.
-- Dev bấm Apply event names chỉ ghi tên/catalog; Preview xem usages và Refactor sửa source riêng. Revert event edits chỉ khôi phục authoring chưa Apply; rời trang có hộp Apply/Discard nói đúng phạm vi. Dev chuyển additionalfile cũ vào `Assets/RiseOn/Analytics/Generated/` trước khi Apply để không có hai catalog; tool không tự chuyển.
-- Dev cài `com.riseon.consent` tối thiểu 5.0.0, `com.riseon.utils` tối thiểu 5.1.1, `com.riseon.bootstrapper` tối thiểu 3.0.0.
-
+- Default IAP/Ads bridges retain revenue while Core/Consent/adapters start, deliver once to each Started adapter, and preserve error/cancellation causes and revenue content. Game APIs still fail early; bridges neither retry failed calls nor persist across sessions.
+- Revert/Discard accepts duplicate/empty/invalid authoring names; validation independently blocks Apply/refactor. Leaving the page explains name errors and offers Discard/Keep. Discard changes neither scripts nor standard-event settings.
+- Replace implicit startup/queuing with AnalyticsSdk.Boot after Consent and adapter-owned BootSteps. Before readiness, APIs fail explicitly; Bootstrapper owns recovery.
+- Desktop/WebGL build without mobile configuration; each pack logs one startup error without prebuild blocking or native SDK calls.
+- Asset import preserves additionalfile/IDs; choose Apply or Refactor on the page instead of automatic catalog writes.
+- Explicit settings creation under Assets/RiseOn/Analytics/Resources/. Move older assets from Assets/RiseOn/Resources/ in Project, retaining .meta. Opening the page creates/moves nothing.
+- Apply event names writes only names/catalog; Preview inspects usages and Refactor writes source separately. Revert restores unapplied authoring only; leave-page Apply/Discard describes that scope. Move older additionalfile to Assets/RiseOn/Analytics/Generated/ before Apply to avoid two catalogs; tools never move it automatically.
+- Minimum Consent 5.0.0, Utils 5.1.1, Bootstrapper 3.0.0.
 
 ## [3.0.2] - 2026-12-04
 
-### Bảo trì
+### Maintenance
 
-- Người bảo trì đọc helper `LoadApplied` ngay cuối `RevertProblem` dưới dạng static local; Revert vẫn tạo snapshot độc lập cho mỗi lần khôi phục.
-- Người bảo trì đọc `Sends` với thân khối và dùng tên hằng `Message`/`Least` theo PascalCase; định tuyến sự kiện và bố cục trang cài đặt giữ nguyên.
+- LoadApplied is static local inside RevertProblem, preserving independent snapshots for each restore.
+- Sends uses a block body and Message/Least constants use PascalCase; routing/layout remain unchanged.
 
 ## [3.0.1] - 2026-12-03
 
-### Sửa
+### Fixed
 
-- Dev dùng Revert nhiều lần để khôi phục cùng baseline của sự kiện, gồm ID, mô tả và định tuyến từng dịch vụ; sửa sau Revert và Undo/Redo giữ snapshot độc lập.
-- Dev bấm Edit ở lỗi cấu hình dịch vụ để mở cả mục Services khi mục này đang gập.
+- Repeated Revert restores the same baseline IDs/descriptions/service routing; edits and Undo/Redo retain independent snapshots.
+- Edit on service errors expands collapsed Services.
 
 ## [3.0.0] - 2026-12-03
 
-### Đồng bộ chung
+### Shared alignment
 
-- Người dùng mở tài liệu package anh em qua liên kết GitHub đầy đủ khi đọc README trong tarball cài độc lập.
+- Sibling documentation uses full GitHub URLs in independently installed tarballs.
+- Launcher, checklist, and lint/release workflows share a SHA/digest-checked UPM revision. Run python tools/riseon.py check through CONTRIBUTING; tooling remains outside archives.
+- Package metadata identifies source and self-install examples match the manifest. Check C# worktree/blob/archive bytes; retain versions until release.
 
-- Người bảo trì tạo script trong assembly tích hợp Ads/IAP với root namespace khớp tên assembly; namespace tường minh của API hiện có giữ nguyên.
+- Ads/IAP integration assemblies use matching root namespaces for new scripts; existing explicit API namespaces remain unchanged.
 
-- Người bảo trì dùng launcher, checklist và workflow lint/release cùng revision UPM có kiểm SHA/digest. Dev chạy `python tools/riseon.py check` theo CONTRIBUTING; repo nguồn giữ tooling ngoài archive package.
+### Changed
 
-- Người dùng tra repository nguồn từ metadata package và cài đúng version của manifest trong ví dụ README. Người bảo trì kiểm bytes C# trong worktree, Git blob và archive trước khi phát hành; version giữ nguyên tới bước phát hành.
+- Await Log/LogAdRevenue/LogPurchase/SetUserId/SetUserProperty to receive failures in every build. Startup-waiting calls retain parameter snapshots; the 1000-pending-call limit rejects new calls rather than discarding old ones.
+- Sink StartAsync returns UniTask<AnalyticsStartResult>; Started/ChildDirected represent success/policy and technical errors throw. Dispatch/ApplyConsent return UniTask; revenue structs pass by value without in.
+- WaitUntilStartedAsync(id) observes startup, propagating failure to observers/pending calls. Ads/IAP/consent bridge failures reach UniTaskScheduler.UnobservedTaskException for game monitoring.
+- Android/iOS Players only; other builds stop. Editor retains data checks and Console preview.
+- Minimum Utils/Consent 3.0.0; read both migrations. Version/documentationUrl remain unchanged until release.
+- Rename through Preview renames, Refactor AnalyticsEvent, then Apply. Apply/import writes only event output; no automatic caller edits. Symbol-based refactor checks preview freshness.
 
-### Đổi
+### Fixed
 
-- Dev gọi `await AnalyticsSdk.Log/LogAdRevenue/LogPurchase/SetUserId/SetUserProperty` để nhận lỗi ở mọi build. Lời gọi chờ startup giữ snapshot tham số; giới hạn 1000 lời gọi chưa hoàn tất từ chối lời gọi mới thay vì bỏ lời gọi cũ.
-- Dev viết sink đổi `StartAsync` sang `UniTask<AnalyticsStartResult>`; dùng `Started` hoặc chính sách `ChildDirected`, throw lỗi kỹ thuật. Mọi hàm dispatch và `ApplyConsent` trả `UniTask`; hai hàm revenue nhận struct theo giá trị, bỏ `in` ở implementation.
-- Dev theo dõi startup bằng `WaitUntilStartedAsync(id)`; lỗi đến task startup và các caller đang chờ. Cầu nối Ads/IAP và consent chuyển lỗi tới `UniTaskScheduler.UnobservedTaskException`; dev xử lý tại bộ giám sát lỗi của game.
-- Dev build player chỉ trên Android/iOS; target khác dừng build. Editor giữ kiểm dữ liệu và Console preview.
-- Dev nâng dependency `com.riseon.utils` và `com.riseon.consent` lên tối thiểu 3.0.0; xem migration của từng gói. Version package và documentationUrl giữ tới bước phát hành.
-- Dev đổi tên event bằng Preview renames → Refactor AnalyticsEvent → Apply; Apply/import chỉ ghi file event, không tự sửa caller. Refactor dùng symbol và kiểm source chưa đổi từ preview.
-
-### Sửa
-
-- Người bảo trì đọc `AnalyticsSettingsProvider.Find()` với thân khối thống nhất cùng các method bên cạnh.
-- Người bảo trì đọc helper chỉ dùng bởi một hàm ngay cuối hàm đó dưới dạng `static local function`; helper dùng chung giữ ở cấp class.
-- Dev chỉ gửi event tới một dịch vụ thì trang chỉ áp luật tên của dịch vụ đó; identifier C# vẫn luôn được kiểm.
-- Dev Alt+click Services hoặc dòng dịch vụ để đồng bộ cây con; adapter tùy biến truyền callback `expand` cho `AnalyticsEditor.RegisterService`.
-- Dev xóa event đang dùng được xem source/asset/scene usage và chọn xác nhận trước khi Undo của bảng xóa dòng.
-- Các assembly cầu nối Ads/IAP có `AlwaysLinkAssembly`; field dùng bởi Editor tham chiếu qua `nameof`, giữ nguyên serialized key.
+- AnalyticsSettingsProvider.Find uses a block body consistent with nearby methods.
+- Single-use helpers become static locals; shared helpers stay at class scope.
+- Validate only receiving services' naming rules; always validate C# identifiers.
+- Alt+click Services/service rows expands all children; custom adapters supply expand to AnalyticsEditor.RegisterService.
+- Removal previews source/asset/scene usages and requires confirmation before table Undo removes the row.
+- Ads/IAP bridge assemblies use AlwaysLinkAssembly; Editor nameof references preserve serialized keys.
 
 ## [2.1.0] - 2026-11-28
 
-### Thêm
+### Added
 
-- WebGL và bản build desktop: game build được mà không phải gỡ pack. Trên nền tảng ngoài
-  Android và iOS, mỗi dịch vụ ghi một lỗi lúc khởi động rồi bỏ mọi lời gọi tới nó, thay
-  vì khởi động dịch vụ.
+- WebGL/desktop builds without removing the pack. Each nonmobile service logs one startup error and discards calls instead of starting.
 
-### Đổi
+### Changed
 
-- Phụ thuộc `com.riseon.consent` 2.1.0, bản build được cho WebGL. Consent 2.0.0 là bản
-  major: game đang dùng Consent 1.x cần xem CHANGELOG của gói đó.
+- Consent 2.1.0 supports WebGL. Consent 2.0.0 is major; 1.x users must read its migration.
 
 ## [2.0.1] - 2026-11-27
 
-### Sửa
+### Fixed
 
-- Bảng **Standard Events** trên trang settings: khi tiêu đề cột đổi giữa nằm ngang và
-  nằm dọc, trang vẽ lại ngay thay vì đứng ở bố cục cũ tới khi di chuột.
-- Phụ thuộc `com.riseon.utils` 2.1.0.
+- Standard Events redraws immediately when column headings switch horizontal/vertical instead of waiting for pointer movement.
+- Utils dependency 2.1.0.
 
 ## [2.0.0] - 2026-11-26
 
-### Thêm
+### Added
 
-- `AnalyticsSdk.Log(event, name, value)` cho sự kiện một tham số, với giá trị chuỗi,
-  số nguyên hoặc số thực.
-- Bảng **Standard Events** trên trang settings: mỗi dịch vụ, và Console của Editor,
-  nhận event chuẩn Ad Revenue và Purchase hay không. Trước đó mọi dịch vụ luôn nhận.
-  Enum `AnalyticsStandardEvent` liệt kê các dòng.
-- Trang báo đỏ khi một sự kiện của game trùng tên event chuẩn của một dịch vụ đang
-  nhận dòng đó, và sự kiện đó gửi tới dịch vụ đó, vì sẽ bị đếm hai lần.
-- `AnalyticsEditor.RegisterService` nhận `standardEvents`, và `icon` làm đầu cột của dịch vụ
-  trong hai bảng; AppsFlyer và Firebase Analytics có sẵn logo.
-- Doanh thu quảng cáo tự gửi từ pack Ads mang `placement` của lần hiện (`AdImpression.Placement`):
-  placement game truyền cho ad full-screen tới các dịch vụ nhận nó, như AppsFlyer. Phần nối
-  với pack Ads chỉ bật với `com.riseon.ads` 3.0.0 trở lên; project còn Ads 2.0.0 thì doanh
-  thu quảng cáo không tự gửi tới khi nâng Ads.
+- Log(event, name, value) for one string/integer/floating-point parameter.
+- Standard Events controls Ad Revenue/Purchase per service and Editor Console; previously all services received them. AnalyticsStandardEvent enumerates rows.
+- Block custom events colliding with a standard name when the same receiving service has that standard row enabled, avoiding duplicates.
+- AnalyticsEditor.RegisterService accepts standardEvents and column icon; Firebase/AppsFlyer logos are supplied.
+- Ads bridge forwards AdImpression.Placement to receiving services such as AppsFlyer. It requires com.riseon.ads 3.0.0+; Ads 2.0.0 has no automatic revenue forwarding until upgraded.
 
-### Đổi
+### Changed
 
-- Lời gọi `Log` truyền hai tham số viết tắt, như `Log(e, new("a", 1), new("b", 2))`, không
-  còn compile (CS0121): viết `new AnalyticsParameter("a", 1)`. Một tham số, hay ba trở lên,
-  vẫn viết tắt được.
-- Mục **Events** thành bảng: mỗi dòng một sự kiện, mỗi cột một dịch vụ như bảng
-  Standard Events, tick ở ô nào thì dịch vụ đó nhận sự kiện đó. Ô **Events: All /
-  Selected** và list riêng trong từng dịch vụ ở mục Services bỏ. Asset cũ mất lựa chọn
-  đó (trường `sinkEvents`), nên mọi dịch vụ nhận mọi sự kiện cho tới khi bỏ tick lại
-  trong bảng.
-- Dòng Editor ở mục Services bỏ, cùng ô Log in Editor (trường `logInEditor`): Console in
-  dòng nào thì do ô cột Editor của dòng đó. Asset từng tắt Log in Editor thì Console in
-  lại, tới khi bỏ tick cột Editor.
-- Mục **Integrations** bỏ: hai ô Ad Revenue from Ads, Purchases from IAP chuyển vào bảng
-  Standard Events, sau các cột ở dòng Ad Revenue và Purchase, đổi tên thành **Link RiseOn
-  Ads** và **Link RiseOn Iap**. Giá trị đã lưu giữ nguyên.
-- Phụ thuộc RiseOn lên bản phát hành cùng đợt: `com.riseon.utils` 2.0.0.
+- Exactly two target-typed new parameters in Log now produce CS0121; use explicit new AnalyticsParameter. One or three-plus remain valid shorthand.
+- Events becomes a per-event/per-service table. Remove Events: All/Selected and separate service lists; older sinkEvents selections are lost, so all services receive all events until reconfigured.
+- Remove the Editor Services row and logInEditor. Console output now follows Editor table cells; previously disabled logs resume until those cells are unchecked.
+- Remove Integrations; move Ad Revenue from Ads/Purchases from IAP to Standard Events as Link RiseOn Ads/Link RiseOn Iap, retaining saved values.
+- Release-wave Utils dependency 2.0.0.
 
 ## [1.0.2] - 2026-11-20
 
-### Đổi
+### Changed
 
-- Cần Unity 6000.3, bản đang dùng để phát triển, thay cho 6000.0 chưa từng được thử:
-  `package.json` ghi `unity`, nên Package Manager không cài pack vào project Unity cũ
-  hơn.
-- Phụ thuộc RiseOn lên bản phát hành cùng đợt: `com.riseon.consent` 1.0.2,
-  `com.riseon.utils` 1.0.18.
+- Tested Unity 6000.3 replaces untested 6000.0 minimum; Package Manager rejects older projects.
+- Release-wave Consent 1.0.2 and Utils 1.0.18.
 
 ## [1.0.1] - 2026-11-20
 
-### Sửa
+### Fixed
 
-- Project chưa có Odin Inspector: mọi assembly của pack dùng Odin được bỏ qua, và chỉ còn một lỗi
-  nói pack cần Odin; trước đó project báo thêm hàng loạt lỗi compile khó hiểu.
+- Without Odin, exclude Odin-dependent assemblies and report one Requirements error instead of compiler cascades.
 
 ## [1.0.0] - 2026-11-20
 
-Bản đầu tiên.
+Initial release.

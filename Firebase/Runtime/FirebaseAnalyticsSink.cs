@@ -14,7 +14,7 @@ namespace RiseOn.Analytics.Firebase {
     /// <summary>
     /// Firebase Analytics, which Google calls Google Analytics.<br/>
     /// It starts with com.riseon.firebase's app.<br/>
-    /// Consent needs nothing here: Google's UMP updates Analytics' consent mode itself where EU rules apply, once consent mode is on in the AdMob console.
+    /// UMP owns Google's advertising consent mode. This sink applies the game's analytics collection policy after Consent.
     /// </summary>
     internal sealed class FirebaseAnalyticsSink : IAnalyticsSink {
         public const string SinkId = "firebase";
@@ -77,12 +77,23 @@ namespace RiseOn.Analytics.Firebase {
             }
         }
 
-        public UniTask<AnalyticsStartResult> StartAsync() {
+        public async UniTask<AnalyticsStartResult> StartAsync() {
             if (!FirebaseInit.IsReady) throw new InvalidOperationException("FirebaseInit.Boot must succeed before Firebase Analytics.");
-            return UniTask.FromResult(AnalyticsStartResult.Started);
+            var consent = ConsentFlow.State ?? throw new InvalidOperationException("ConsentSdk.Boot must succeed before Firebase Analytics.");
+            await ApplyConsent(consent);
+            return consent.ChildDirected ? AnalyticsStartResult.ChildDirected : AnalyticsStartResult.Started;
         }
 
-        public UniTask ApplyConsent(ConsentState consent) { return UniTask.CompletedTask; }
+        public UniTask ApplyConsent(ConsentState consent) {
+#if (UNITY_ANDROID || UNITY_IOS) && !UNITY_EDITOR
+            ApplyCollection(consent, FirebaseAnalytics.SetAnalyticsCollectionEnabled);
+#endif
+            return UniTask.CompletedTask;
+        }
+
+        internal static void ApplyCollection(ConsentState consent, Action<bool> setEnabled) {
+            setEnabled(!consent.ChildDirected && (!consent.GdprApplies || consent.HasUserConsent));
+        }
 
 #if UNITY_EDITOR || UNITY_ANDROID || UNITY_IOS || UNITY_STANDALONE
         public UniTask Log(string name, IReadOnlyList<AnalyticsParameter> parameters) {
