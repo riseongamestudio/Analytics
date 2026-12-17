@@ -1,8 +1,7 @@
 # Change log
 
 Significant changes to com.riseon.analytics.firebase follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
-
-## [Unreleased]
+## [6.0.0] - 2026-12-18
 
 - **Breaking:** Unity 6000.7.0f1 is now the minimum supported Editor version.
 
