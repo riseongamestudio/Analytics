@@ -1,6 +1,6 @@
 # RiseOn.Analytics
 
-Use static AnalyticsSdk to send events, revenue, and player properties to installed services. Bootstrapper starts Core/adapters through explicit BootStep prerequisites. Package com.riseon.analytics; namespace RiseOn.Analytics.
+Use static AnalyticsSdk to send events, revenue, and player properties to installed services. Bootstrap starts Core/adapters through explicit BootStep prerequisites. Package com.riseon.analytics; namespace RiseOn.Analytics.
 
 ## Contents
 
@@ -21,15 +21,20 @@ Use static AnalyticsSdk to send events, revenue, and player properties to instal
 
 | Dependency | Installation | Purpose |
 |---|---|---|
-| Unity 6000.3 | Unity Hub | Tested development version |
+| Unity 6000.7.0f1 minimum | Unity Hub | Current compiler/API baseline; earlier Editors are unsupported; native acceptance remains a release gate |
 | Odin Inspector | Asset Store | Settings controls |
-| com.riseon.bootstrapper 4.0.0 | package.json/RiseOn | Boot configuration/monitoring |
-| com.riseon.consent 6.0.0 | package.json/RiseOn | Services such as AppsFlyer wait for consent/ATT and receive later choice changes |
-| com.riseon.utils 6.0.0 | package.json/RiseOn | Editor controls |
+| com.riseon.bootstrap 6.0.2 | package.json/RiseOn | Boot configuration/monitoring |
+| com.riseon.consent 7.0.2 | package.json/RiseOn | Services such as AppsFlyer wait for consent/ATT and receive later choice changes |
+| com.riseon.core 8.0.0 | package.json/RiseOn | Editor controls |
 | com.cysharp.unitask 2.5.11 | package.json/OpenUPM | Async APIs |
 | At least one service | [Firebase](https://github.com/riseongamestudio/Analytics/blob/main/Firebase/README.md) or [AppsFlyer](https://github.com/riseongamestudio/Analytics/blob/main/AppsFlyer/README.md), via Install or manifest | Event destination |
 
 Package Manager resolves versions from Unity/configured registries even with Git installs. Install Odin first; it is not on UPM. Without it, RiseOn.Analytics.Requirements reports one error. Android/iOS dispatch analytics. Desktop/WebGL build without mobile settings; Core and each adapter log one startup error and do not send, Boot returns NotApplicable and sinks Unsupported, including Firebase WebGL. Editor validates and logs Console previews without native calls.
+
+Optional integrations:
+
+- With com.riseon.ads, every impression's revenue is bridged automatically. For manual LogAdRevenue, clear Link RiseOn Ads.
+- With com.riseon.iap, confirmed store purchases are bridged automatically. For manual LogPurchase, clear Link RiseOn Iap and log once after store confirmation.
 
 ## Installation
 
@@ -51,17 +56,17 @@ Configure RiseOn scope com.riseon and OpenUPM scopes com.cysharp/com.google for 
     }
   ],
   "dependencies": {
-    "com.riseon.analytics": "5.0.0"
+    "com.riseon.analytics": "6.0.0"
   }
 }
 ```
 <!-- /riseon:self-install -->
 
-Git dependencies still use registry versions: retain OpenUPM, and resolve Utils/Consent through RiseOn or install their Git URLs first in that order. Add `https://github.com/riseongamestudio/Analytics.git?path=/Core` in Package Manager. Local: `"com.riseon.analytics":"file:D:/path/to/Analytics/Core"`.
+Git dependencies still use registry versions: retain OpenUPM, and resolve Core/Consent through RiseOn or install their Git URLs first in that order. Add `https://github.com/riseongamestudio/Analytics.git?path=/Core` in Package Manager. Local: `"com.riseon.analytics":"file:D:/path/to/Analytics/Core"`.
 
 ## Overview
 
-AnalyticsSdk.Boot runs after ConsentSdk.Boot. Adapter namespaces expose FirebaseAnalyticsSdk.Boot and AppsFlyerAnalyticsSdk.Boot; Firebase also Requires FirebaseInit.Boot. Analytics steps default to Background. Await allowing outcomes before dispatch; calls before readiness fail instead of queuing. Configure stage/progress/recovery in Bootstrapper and events at Project Settings > RiseOn > Analytics.
+AnalyticsSdk.Boot runs after ConsentSdk.Boot. Adapter namespaces expose AnalyticsFirebaseSdk.Boot and AnalyticsAppsFlyerSdk.Boot; Firebase also Requires FirebaseSdk.Boot. Analytics steps default to Background. Await allowing outcomes before dispatch; calls before readiness fail instead of queuing. Configure stage/progress/recovery in Bootstrap and events at Project Settings > RiseOn > Analytics.
 
 ## Quick start
 
@@ -76,10 +81,9 @@ await AnalyticsSdk.SetUserProperty("cohort", "b");
 - Parameters are string/integer/floating point; numeric formatting uses InvariantCulture.
 - A single parameter accepts name/value directly. Exactly two parameters need explicit new AnalyticsParameter(...); target-typed new(...) is ambiguous (CS0121). Three or more permit shorthand.
 - Call on the Unity thread, inside async UniTask; await and handle failures. Log snapshots parameters before validation/dispatch so arrays may be reused.
-- Await Core/adapters' allowing outcomes. Failed uses Bootstrapper Retry. Vendor startup cannot be canceled, so wait for SDK completion instead of starting parallel attempts.
+- Await Core/adapters' allowing outcomes. Failed uses Bootstrap Retry. Vendor startup cannot be canceled, so wait for SDK completion instead of starting parallel attempts.
 - WaitUntilStartedAsync("appsflyer") or another service ID returns Started, ChildDirected, Disabled for missing AppsFlyer keys, Unsupported outside mobile, or EditorPreview. Technical failures fault.
-- With com.riseon.ads, every impression's revenue is bridged automatically. For manual LogAdRevenue, clear Link RiseOn Ads.
-- With com.riseon.iap, confirmed store purchases are bridged automatically. For manual LogPurchase, clear Link RiseOn Iap and log once after store confirmation.
+- Configure automatic impression and purchase bridging as described under [Requirements](#requirements).
 - Revenue/purchases use each checked service's native standard-event API.
 
 ## Project settings
@@ -160,13 +164,13 @@ Create Analytics settings is explicit and opening the page does not write. Event
 | [IAnalyticsSink](Runtime/IAnalyticsSink.cs) | Custom service implementation |
 | [Analytics settings](Editor/AnalyticsSettingsProvider.cs) | Configuration/event enum generation |
 
-This version was verified with Utils 6.0.0; release consumers use registry Utils according to dependencies. Tests use RiseOn.Utils.TestSupport to guard file/meta state and clean owned folders.
+Tests use RiseOn.Core.TestSupport to guard file/meta state and clean owned folders. Current release dependencies are declared in package.json.
 
 ## Boot profiles
 
-Configure enabled state, blocking/background execution, predecessors, weight, text, failure actions, and slow thresholds per profile at Project Settings > RiseOn > Bootstrapper. The pack declares CreateDefaults() and required dependencies; its business settings remain separate.
+Configure enabled state, blocking/background execution, predecessors, weight, text, failure actions, and slow thresholds per profile at Project Settings > RiseOn > Bootstrap. The pack declares CreateDefaults() and required dependencies; its business settings remain separate.
 
-Auto starts once from the first scene; unassigned scenes use Default. For explicit startup, disable Auto and call BootSdk.Start(BootProfiles.Gameplay) after Apply profile keys. It returns immediately and returns the same BootRun for the same profile. Await BootSdk.Completed for blocking steps or the pack BootStep.WhenReady() for its outcome. Waiting before activation or on disabled steps fails explicitly; changing profile after activation is rejected. Snapshot/Report includes background steps.
+Auto starts once from the first scene; unassigned scenes use Default. For explicit startup, disable Auto and call BootstrapSdk.Start(BootProfiles.Gameplay) after Apply profile keys. It returns immediately and returns the same BootRun for the same profile. Await BootstrapSdk.Completed for blocking steps or the pack BootStep.WhenReady() for its outcome. Waiting before activation or on disabled steps fails explicitly; changing profile after activation is rejected. Snapshot/Report includes background steps.
 
 ## Change log
 

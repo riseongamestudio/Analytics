@@ -3,7 +3,7 @@
   "references": [
     "RiseOn.Analytics",
     "RiseOn.Analytics.AppsFlyer",
-    "RiseOn.Bootstrapper",
+    "RiseOn.Bootstrap",
     "RiseOn.Consent",
     "UniTask"
   ],

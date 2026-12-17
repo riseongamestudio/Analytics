@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
-using RiseOn.Utils.Editor;
+using RiseOn.Core.Editor;
 using Sirenix.OdinInspector.Editor;
 using UnityEditor.SceneManagement;
 using UnityEngine.SceneManagement;
@@ -97,15 +97,15 @@ namespace RiseOn.Analytics.Editor {
                 var names = removing.Select(parameter => (From: Enum.GetName(typeof(AnalyticsEvent), parameter.Id), To: "__RiseOnRemoved_" + parameter.Id)).Where(rename => rename.From != null).ToArray();
                 foreach (var path in CodeRename.Preview(typeof(AnalyticsEvent), names).Paths) usages.Add(path);
                 var ids = new HashSet<int>(removing.Select(parameter => parameter.Id));
-                var loaded = new HashSet<int>();
+                var loaded = new HashSet<UnityEngine.SceneManagement.Scene>();
                 for (var i = 0; i < SceneManager.sceneCount; ++i) {
                     var scene = SceneManager.GetSceneAt(i);
                     if (!scene.isLoaded) continue;
-                    loaded.Add(scene.handle);
+                    loaded.Add(scene);
                     InspectScene(scene, scene.path, ids, usages);
                 }
                 var stage = PrefabStageUtility.GetCurrentPrefabStage();
-                if (stage != null && loaded.Add(stage.scene.handle)) InspectScene(stage.scene, stage.assetPath, ids, usages);
+                if (stage != null && loaded.Add(stage.scene)) InspectScene(stage.scene, stage.assetPath, ids, usages);
                 foreach (var guid in AssetDatabase.FindAssets("t:Prefab t:ScriptableObject t:Scene", new[] { "Assets" })) {
                     var path = AssetDatabase.GUIDToAssetPath(guid);
                     if (path.EndsWith(".unity", StringComparison.OrdinalIgnoreCase)) {
@@ -224,7 +224,7 @@ namespace RiseOn.Analytics.Editor {
             if (held) return;
             if (!imported.Any(path => Path.GetFileNameWithoutExtension(path) is AnalyticsSettings.ResourceName) && !deleted.Contains(FilePath)) return;
 
-            var settings = SettingsAssetUtils.Find<AnalyticsSettings>(AnalyticsSettings.ResourceName);
+            var settings = SettingsAssetUtility.Find<AnalyticsSettings>(AnalyticsSettings.ResourceName);
             if (settings && IsPending(settings)) Debug.LogWarning("Analytics: event changes are pending. Open Project Settings > RiseOn > Analytics to preview refactoring or Apply; importing never changes scripts or assigns numbers.");
         }
     }

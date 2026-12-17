@@ -3,10 +3,11 @@
   "references": [
     "RiseOn.Analytics",
     "RiseOn.Analytics.Editor",
+    "RiseOn.Core.Editor",
     "RiseOn.Consent",
-    "RiseOn.Bootstrapper",
+    "RiseOn.Bootstrap",
     "UniTask",
-    "RiseOn.Utils.TestSupport"
+    "RiseOn.Core.TestSupport"
   ],
   "includePlatforms": [
     "Editor"

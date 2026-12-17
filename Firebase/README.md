@@ -19,12 +19,12 @@ Firebase Analytics (Google calls it Google Analytics) is a service for [Analytic
 
 | Dependency | Version / installation | Purpose |
 |---|---|---|
-| Unity | 6000.3, Unity Hub | Development Editor and Players |
+| Unity | 6000.7.0f1 minimum, Unity Hub | Current compiler/API baseline; earlier Editors are unsupported |
 | Odin Inspector | Asset Store | Required uniformly by RiseOn, though this adapter does not use Odin directly |
-| com.riseon.consent | 6.0.1, package.json/RiseOn | Consent before startup |
-| com.riseon.bootstrapper | 4.0.2, package.json/RiseOn | Boot/recovery |
-| com.riseon.analytics | 5.0.0, package.json/RiseOn | Game API |
-| com.riseon.firebase | 6.1.0, package.json/RiseOn | Firebase startup; provide the game's Firebase configuration |
+| com.riseon.consent | 7.0.0, package.json/RiseOn | Consent before startup |
+| com.riseon.bootstrap | 6.0.0, package.json/RiseOn | Boot/recovery |
+| com.riseon.analytics | 6.0.0, package.json/RiseOn | Game API |
+| com.riseon.firebase | 8.0.0, package.json/RiseOn | Firebase startup; provide the game's Firebase configuration |
 | com.google.firebase.analytics | 13.17.0, package.json/RiseOn | Vendor SDK |
 | com.cysharp.unitask | 2.5.11, package.json/OpenUPM | Async |
 
@@ -50,7 +50,7 @@ Use the RiseOn registry for com.riseon/com.google.firebase and OpenUPM for com.c
     }
   ],
   "dependencies": {
-    "com.riseon.analytics.firebase": "5.0.1"
+    "com.riseon.analytics.firebase": "6.0.0"
   }
 }
 ```
@@ -60,14 +60,14 @@ Git: `https://github.com/riseongamestudio/Analytics.git?path=/Firebase`; retain 
 
 ## Overview
 
-AnalyticsSdk dispatches to this adapter. FirebaseAnalyticsSdk.Boot in RiseOn.Analytics.Firebase is Background and Requires Analytics Core, Consent, and Firebase.
+AnalyticsSdk dispatches to this adapter. AnalyticsFirebaseSdk.Boot in RiseOn.Analytics.Firebase is Background and Requires Analytics Core, Consent, and Firebase.
 
 ## Quick start
 
 1. Provide Android/iOS configuration following [Firebase Core](https://github.com/riseongamestudio/Firebase/blob/main/Core/README.md).
 2. Enable AdMob consent mode as described below.
 3. Select Firebase for events under RiseOn > Analytics and call the [Core APIs](https://github.com/riseongamestudio/Analytics/blob/main/Core/README.md#quick-start).
-4. Enable Google Play Linked only when Firebase is linked to Google Play. Handle startup through Firebase Core/Bootstrapper and dispatch failures through Analytics tasks.
+4. Enable Google Play Linked only when Firebase is linked to Google Play. Handle startup through Firebase Core/Bootstrap and dispatch failures through Analytics tasks.
 
 ## Sent data
 
@@ -80,7 +80,7 @@ AnalyticsSdk dispatches to this adapter. FirebaseAnalyticsSdk.Boot in RiseOn.Ana
 
 Ad/purchase standard events send only when Firebase is checked for that row in Standard Events. Google Play Linked is under Services > Firebase Analytics and saves to Assets/RiseOn/Analytics.Firebase/Resources/RiseOnFirebaseAnalyticsSettings.asset. Link the project under Firebase Console > Project settings > Integrations.
 
-Await FirebaseAnalyticsSdk.Boot.WhenReady() before dispatch. Failed retains the original exception and offers Retry; Editor follows the same step without native calls. Pre-readiness calls fail immediately.
+Await AnalyticsFirebaseSdk.Boot.WhenReady() before dispatch. Failed retains the original exception and offers Retry; Editor follows the same step without native calls. Pre-readiness calls fail immediately.
 
 ## Firebase naming rules
 
@@ -90,7 +90,7 @@ User properties require 1-24 characters starting with a letter, avoiding those p
 
 ## Consent
 
-Enable consent mode in AdMob before running. If Firebase must be ready before the first UMP request, configure Consent after Firebase in Bootstrapper. The adapter runs only after all three prerequisites; use Bootstrapper recovery rather than PopResultAsync or runtime gates.
+Enable consent mode in AdMob before running. If Firebase must be ready before the first UMP request, configure Consent after Firebase in Bootstrap. The adapter runs only after all three prerequisites; use Bootstrap recovery rather than PopResultAsync or runtime gates.
 
 UMP owns consent mode when enabled in AdMob. After Consent, Android/iOS collection follows the data-collection choice. In GDPR regions enable only when storage/read consent is granted; other regions default to allowed. Child-directed games disable collection. Reapply policy when choices change. ATT controls tracking independently of policy-compliant Analytics collection.
 
@@ -105,9 +105,9 @@ Click Create Firebase settings to edit Google Play Linked; opening the page crea
 
 ## Boot profiles
 
-Configure enabled state, blocking/background execution, predecessors, weight, text, failure actions, and slow thresholds per profile at Project Settings > RiseOn > Bootstrapper. The pack declares CreateDefaults() and required dependencies; its business settings remain separate.
+Configure enabled state, blocking/background execution, predecessors, weight, text, failure actions, and slow thresholds per profile at Project Settings > RiseOn > Bootstrap. The pack declares CreateDefaults() and required dependencies; its business settings remain separate.
 
-Auto starts once from the first scene; unassigned scenes use Default. For explicit startup, disable Auto and call BootSdk.Start(BootProfiles.Gameplay) after Apply profile keys. It returns immediately and returns the same BootRun for the same profile. Await BootSdk.Completed for blocking steps or the pack BootStep.WhenReady() for its outcome. Waiting before activation or on disabled steps fails explicitly; changing profile after activation is rejected. Snapshot/Report includes background steps.
+Auto starts once from the first scene; unassigned scenes use Default. For explicit startup, disable Auto and call BootstrapSdk.Start(BootProfiles.Gameplay) after Apply profile keys. It returns immediately and returns the same BootRun for the same profile. Await BootstrapSdk.Completed for blocking steps or the pack BootStep.WhenReady() for its outcome. Waiting before activation or on disabled steps fails explicitly; changing profile after activation is rejected. Snapshot/Report includes background steps.
 
 ## Change log
 

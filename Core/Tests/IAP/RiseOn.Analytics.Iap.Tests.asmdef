@@ -7,7 +7,7 @@
     "RiseOn.Consent",
     "UniTask",
     "Unity.Purchasing",
-    "RiseOn.Bootstrapper"
+    "RiseOn.Bootstrap"
   ],
   "includePlatforms": [
     "Editor"

@@ -1,12 +1,12 @@
 ﻿using System;
 using System.Threading;
 using System.Threading.Tasks;
-using RiseOn.Bootstrapper;
+using RiseOn.Bootstrap;
 using RiseOn.Consent;
 using UnityEngine;
 
 namespace RiseOn.Analytics.AppsFlyer {
-    public static class AppsFlyerAnalyticsSdk {
+    public static class AnalyticsAppsFlyerSdk {
         internal static readonly AppsFlyerAnalyticsBootStep boot = new();
         public static BootStep Boot => boot;
     }

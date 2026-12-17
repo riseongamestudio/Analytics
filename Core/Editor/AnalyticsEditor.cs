@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Reflection;
 using System.Runtime.CompilerServices;
-using RiseOn.Utils.Editor;
+using RiseOn.Core.Editor;
 using UnityEditor.PackageManager;
 using UnityEngine;
 

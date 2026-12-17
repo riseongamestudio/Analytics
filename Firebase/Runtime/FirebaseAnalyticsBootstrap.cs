@@ -1,13 +1,13 @@
 ﻿using System;
 using System.Threading;
 using System.Threading.Tasks;
-using RiseOn.Bootstrapper;
+using RiseOn.Bootstrap;
 using RiseOn.Consent;
 using UnityEngine;
 using RiseOn.Firebase;
 
 namespace RiseOn.Analytics.Firebase {
-    public static class FirebaseAnalyticsSdk {
+    public static class AnalyticsFirebaseSdk {
         internal static readonly FirebaseAnalyticsBootStep boot = new();
         public static BootStep Boot => boot;
     }
@@ -24,14 +24,14 @@ namespace RiseOn.Analytics.Firebase {
         public override void Declare(BootDeclaration declaration) {
             declaration.Requires(AnalyticsSdk.Boot);
             declaration.Requires(ConsentSdk.Boot);
-            declaration.Requires(FirebaseInit.Boot);
+            declaration.Requires(FirebaseSdk.Boot);
             declaration.Stages<Stage>();
         }
         public override async Task<BootResult> ExecuteAsync(BootContext context, CancellationToken token) {
             try {
                 context?.Begin(Stage.Initialize);
                 context?.Indeterminate();
-                if (Application.isEditor && !FirebaseInit.IsReady) throw new InvalidOperationException("FirebaseInit.Boot must succeed before Firebase Analytics.");
+                if (Application.isEditor && !FirebaseSdk.IsReady) throw new InvalidOperationException("FirebaseSdk.Boot must succeed before Firebase Analytics.");
                 var result = await AnalyticsSdk.StartAsync(FirebaseAnalyticsSink.SinkId, token);
                 return result switch {
                     AnalyticsStartResult.Unsupported => BootResult.NotApplicable("Firebase Analytics supports Android and iOS only.", true),

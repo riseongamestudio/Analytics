@@ -19,11 +19,11 @@ AppsFlyer is a service for [Analytics Core](https://github.com/riseongamestudio/
 
 | Dependency | Version / installation | Purpose |
 |---|---|---|
-| Unity | 6000.3, Unity Hub | Development |
+| Unity | 6000.7.0f1 minimum, Unity Hub | Current compiler/API baseline; earlier Editors are unsupported |
 | Odin Inspector | Asset Store | AppsFlyer settings controls |
-| com.riseon.consent | 6.0.0, package.json/RiseOn | Consent before startup |
-| com.riseon.bootstrapper | 4.0.0, package.json/RiseOn | Boot/recovery |
-| com.riseon.analytics | 5.0.0, package.json/RiseOn | Game API |
+| com.riseon.consent | 7.0.0, package.json/RiseOn | Consent before startup |
+| com.riseon.bootstrap | 6.0.0, package.json/RiseOn | Boot/recovery |
+| com.riseon.analytics | 6.0.0, package.json/RiseOn | Game API |
 | appsflyer-unity-plugin | 7.0.2, package.json/RiseOn | Vendor SDK |
 | com.cysharp.unitask | 2.5.11, package.json/OpenUPM | Async |
 
@@ -49,7 +49,7 @@ Use RiseOn scopes com.riseon/appsflyer-unity-plugin and OpenUPM scopes com.cysha
     }
   ],
   "dependencies": {
-    "com.riseon.analytics.appsflyer": "4.0.0"
+    "com.riseon.analytics.appsflyer": "5.0.0"
   }
 }
 ```
@@ -59,7 +59,7 @@ Git: `https://github.com/riseongamestudio/Analytics.git?path=/AppsFlyer`; keep r
 
 ## Overview
 
-AnalyticsSdk sends events/revenue to AppsFlyer. AppsFlyerAnalyticsSdk.Boot in RiseOn.Analytics.AppsFlyer is Background and Requires Core and Consent. Configure Dev Key and App Store ID on the Analytics page.
+AnalyticsSdk sends events/revenue to AppsFlyer. AnalyticsAppsFlyerSdk.Boot in RiseOn.Analytics.AppsFlyer is Background and Requires Core and Consent. Configure Dev Key and App Store ID on the Analytics page.
 
 ## Quick start
 
@@ -84,7 +84,7 @@ Enabled iOS builds reject External Dependency Manager 1.2.187+ Swift Package Man
 
 Missing settings/Dev Key yields Disabled on both targets; missing App Store ID disables only iOS. Whitespace is normalized. The step after Consent logs an informational reason without calling SDK; other services continue. Editor still previews names/routing.
 
-With valid keys, await AppsFlyerAnalyticsSdk.Boot.WhenReady(). After Core and Consent, the adapter calls init, enableTCFDataCollection(true), then start. In EU regions the SDK reads form-written TCF data; iOS ATT has already been answered, so the first session has both. Child Directed prevents startup and WaitUntilStartedAsync returns ChildDirected.
+With valid keys, await AnalyticsAppsFlyerSdk.Boot.WhenReady(). After Core and Consent, the adapter calls init, enableTCFDataCollection(true), then start. In EU regions the SDK reads form-written TCF data; iOS ATT has already been answered, so the first session has both. Child Directed prevents startup and WaitUntilStartedAsync returns ChildDirected.
 
 Await Analytics APIs for native bridge/dispatch failures. Bridge completion does not prove server receipt. Core Check rejects null/default/duplicate parameters before dictionary creation.
 
@@ -109,9 +109,9 @@ Standard revenue/purchase events require AppsFlyer checked in Standard Events. G
 
 ## Boot profiles
 
-Configure enabled state, blocking/background execution, predecessors, weight, text, failure actions, and slow thresholds per profile at Project Settings > RiseOn > Bootstrapper. The pack declares CreateDefaults() and required dependencies; its business settings remain separate.
+Configure enabled state, blocking/background execution, predecessors, weight, text, failure actions, and slow thresholds per profile at Project Settings > RiseOn > Bootstrap. The pack declares CreateDefaults() and required dependencies; its business settings remain separate.
 
-Auto starts once from the first scene; unassigned scenes use Default. For explicit startup, disable Auto and call BootSdk.Start(BootProfiles.Gameplay) after Apply profile keys. It returns immediately and returns the same BootRun for the same profile. Await BootSdk.Completed for blocking steps or the pack BootStep.WhenReady() for its outcome. Waiting before activation or on disabled steps fails explicitly; changing profile after activation is rejected. Snapshot/Report includes background steps.
+Auto starts once from the first scene; unassigned scenes use Default. For explicit startup, disable Auto and call BootstrapSdk.Start(BootProfiles.Gameplay) after Apply profile keys. It returns immediately and returns the same BootRun for the same profile. Await BootstrapSdk.Completed for blocking steps or the pack BootStep.WhenReady() for its outcome. Waiting before activation or on disabled steps fails explicitly; changing profile after activation is rejected. Snapshot/Report includes background steps.
 
 ## Change log
 

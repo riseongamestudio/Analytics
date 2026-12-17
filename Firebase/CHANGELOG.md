@@ -4,6 +4,17 @@ Significant changes to com.riseon.analytics.firebase follow [Keep a Changelog](h
 
 ## [Unreleased]
 
+- **Breaking:** Unity 6000.7.0f1 is now the minimum supported Editor version.
+
+### Changed
+
+- Migration for `com.riseon.analytics.firebase@6.0.0`: the package ID remains `com.riseon.analytics.firebase`. Use namespace `RiseOn.Analytics.Firebase` and `AnalyticsFirebaseSdk`. Update assembly references and singular RiseOn settings/resource paths together. No compatibility aliases are provided.
+
+
+### Fixed
+
+- Reject trailing line breaks in event, parameter and user-property names before native dispatch.
+
 ## [5.0.1] - 2026-12-12
 
 - Apply Consent's data-collection policy on Firebase Analytics startup and whenever player choices change (reviewed in the 10 December draft).
