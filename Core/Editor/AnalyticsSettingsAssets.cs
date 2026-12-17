@@ -1,12 +1,12 @@
 ﻿using System.IO;
-using RiseOn.Utils.Editor;
+using RiseOn.Core.Editor;
 using UnityEditor;
 using UnityEngine;
 
 namespace RiseOn.Analytics.Editor {
     internal static class AnalyticsSettingsAssets {
         internal static T Create<T>(string pack, string name) where T : ScriptableObject {
-            var found = SettingsAssetUtils.Find<T>(name);
+            var found = SettingsAssetUtility.Find<T>(name);
             if (found) return found;
             var path = $"Assets/RiseOn/{pack}/Resources/{name}.asset";
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
@@ -18,7 +18,7 @@ namespace RiseOn.Analytics.Editor {
         }
 
         internal static void Move<T>(string pack, string name) where T : ScriptableObject {
-            var from = SettingsAssetUtils.FindPath<T>(name);
+            var from = SettingsAssetUtility.FindPath<T>(name);
             if (from == null) return;
             var path = $"Assets/RiseOn/{pack}/Resources/{name}.asset";
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);

@@ -7,7 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Cysharp.Threading.Tasks;
 using NUnit.Framework;
-using RiseOn.Bootstrapper;
+using RiseOn.Bootstrap;
 using RiseOn.Consent;
 using UnityEngine.TestTools;
 

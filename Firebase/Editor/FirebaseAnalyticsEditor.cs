@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 using RiseOn.Analytics.Editor;
-using RiseOn.Utils.Editor;
+using RiseOn.Core.Editor;
 using UnityEditor;
 using UnityEngine;
 
@@ -21,9 +21,9 @@ namespace RiseOn.Analytics.Firebase.Editor {
                 () => AssetDatabase.LoadAssetAtPath<UnityEngine.Texture>("Packages/com.riseon.analytics.firebase/Editor/Firebase.png"), expand: open => expanded = open);
 
             static void DrawSettings() {
-                var settings = SettingsAssetUtils.Find<FirebaseAnalyticsSettings>(FirebaseAnalyticsSettings.ResourceName);
+                var settings = SettingsAssetUtility.Find<FirebaseAnalyticsSettings>(FirebaseAnalyticsSettings.ResourceName);
                 if (!settings) {
-                    if (HelpBoxUtils.Draw("Create Firebase settings to configure this adapter.", MessageType.Info, new GUIContent("Create Firebase settings"))) AnalyticsSettingsAssets.Create<FirebaseAnalyticsSettings>("Analytics.Firebase", FirebaseAnalyticsSettings.ResourceName);
+                    if (HelpBoxUtility.Draw("Create Firebase settings to configure this adapter.", MessageType.Info, new GUIContent("Create Firebase settings"))) AnalyticsSettingsAssets.Create<FirebaseAnalyticsSettings>("Analytics.Firebase", FirebaseAnalyticsSettings.ResourceName);
                     return;
                 }
                 var root = tree.Begin(settings);
@@ -36,9 +36,10 @@ namespace RiseOn.Analytics.Firebase.Editor {
             }
 
             static IEnumerable<SettingsIssue> Issues() {
-                if (SettingsAssetUtils.OutsideResources<FirebaseAnalyticsSettings>(FirebaseAnalyticsSettings.ResourceName) is { } path) {
+                if (SettingsAssetUtility.OutsideResources<FirebaseAnalyticsSettings>(FirebaseAnalyticsSettings.ResourceName) is { } path) {
                     yield return new SettingsIssue(BuildTarget.NoTarget, true, $"{path} is outside a Resources folder, so the game cannot load Firebase Analytics' settings.", "Move it",
-                                                    () => AnalyticsSettingsAssets.Move<FirebaseAnalyticsSettings>("Analytics.Firebase", FirebaseAnalyticsSettings.ResourceName));
+                                                    () => AnalyticsSettingsAssets.Move<FirebaseAnalyticsSettings>("Analytics.Firebase", FirebaseAnalyticsSettings.ResourceName))
+                        .WithIdentity("firebase.settings.resources", "firebase", "Firebase Analytics settings are outside Resources; move them using the Analytics settings page.");
                 }
             }
         }

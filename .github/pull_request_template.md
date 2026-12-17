@@ -1,12 +1,12 @@
-## Thay đổi
+## Changes
 
-Tác giả nêu hành vi, người dùng bị ảnh hưởng và mức semver.
+Describe the behavior, affected users and SemVer impact.
 
-## Kiểm
+## Review
 
-- [ ] Tác giả ghi `[Unreleased]` và migration API/data khi cần; không giữ shim.
-- [ ] Reviewer kiểm luật code, lỗi SDK, accessibility và điểm mở rộng theo CONTRIBUTING.
-- [ ] Tác giả kiểm BOM/CRLF/EOF, asmdef/Odin, GUID, dependency và docs bằng tooling đã pin.
-- [ ] Tác giả lưu log no-Odin và Odin Editor/Android/iOS; ghi rõ kiểm còn thiếu.
-- [ ] Người sửa UI có ảnh/thao tác ở 300–360px và khoảng 700px; người sửa native có kiểm đúng thiết bị/build.
-- [ ] Người tạo commit chỉ stage file thuộc phần việc; người phát hành kiểm pin đã có trên remote trước tag.
+- [ ] Record the change in [Unreleased]; this major wave has no legacy migration or compatibility shims.
+- [ ] Review code rules, SDK failures, accessibility and extension points against CONTRIBUTING.
+- [ ] Check BOM/CRLF/EOF, assembly/Odin constraints, GUIDs, dependencies and documentation with the pinned tooling.
+- [ ] Retain no-Odin and Odin Editor/Android/iOS evidence; identify missing checks explicitly. Unity 6000.7.0f1 is the minimum.
+- [ ] For UI changes, include rendered behavior and interaction at 300-360 px and about 700 px. For native changes, retain the relevant build/device evidence.
+- [ ] Stage only owned files; verify the public tooling pin before any separately authorized tag or publication.

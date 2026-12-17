@@ -10,25 +10,27 @@ RiseOn analytics packages for Unity. Each directory is an independently installe
 
 ## Dependencies
 
+Unity 6000.7.0f1 is the minimum supported Editor. Use the exact package.json versions below. The three modules share the read-only `analytics` AI diagnostics provider; collecting issues never starts services or applies authoring edits.
+
 Install licensed Odin Inspector from Asset Store before any package; it is unavailable through UPM. Each child README lists exact direct dependencies matching its package.json. Publishers wait for dependencies in the same wave to be served before adapters.
 
-| Package | Direct dependency | Minimum version | Purpose |
-|---|---|---|---|
-| Core | com.riseon.consent | 6.0.0 | Consent decisions |
-| Core | com.riseon.utils | 6.0.0 | Settings/refactoring |
-| Core | com.cysharp.unitask | 2.5.11 | Unity async |
-| Core | com.riseon.bootstrapper | 4.0.0 | Boot/recovery |
-| Firebase | com.riseon.analytics | 5.0.0 | Core APIs/readiness |
-| Firebase | com.riseon.firebase | 6.1.0 | Firebase startup |
-| Firebase | com.google.firebase.analytics | 13.17.0 | Vendor SDK |
-| Firebase | com.cysharp.unitask | 2.5.11 | Unity async |
-| Firebase | com.riseon.consent | 6.0.1 | Consent decisions |
-| Firebase | com.riseon.bootstrapper | 4.0.2 | Boot/recovery |
-| AppsFlyer | com.riseon.analytics | 5.0.0 | Core APIs/readiness |
-| AppsFlyer | appsflyer-unity-plugin | 7.0.2 | Vendor SDK |
-| AppsFlyer | com.cysharp.unitask | 2.5.11 | Unity async |
-| AppsFlyer | com.riseon.consent | 6.0.0 | Consent decisions |
-| AppsFlyer | com.riseon.bootstrapper | 4.0.0 | Boot/recovery |
+| Package | Direct dependency | Exact version |
+|---|---|---|
+| Core | com.riseon.consent | 7.0.0 |
+| Core | com.riseon.core | 8.0.0 |
+| Core | com.cysharp.unitask | 2.5.11 |
+| Core | com.riseon.bootstrap | 6.0.0 |
+| Firebase | com.riseon.analytics | 6.0.0 |
+| Firebase | com.riseon.firebase | 8.0.0 |
+| Firebase | com.google.firebase.analytics | 13.17.0 |
+| Firebase | com.cysharp.unitask | 2.5.11 |
+| Firebase | com.riseon.consent | 7.0.0 |
+| Firebase | com.riseon.bootstrap | 6.0.0 |
+| AppsFlyer | com.riseon.analytics | 6.0.0 |
+| AppsFlyer | appsflyer-unity-plugin | 7.0.2 |
+| AppsFlyer | com.cysharp.unitask | 2.5.11 |
+| AppsFlyer | com.riseon.consent | 7.0.0 |
+| AppsFlyer | com.riseon.bootstrap | 6.0.0 |
 
 UPM installs direct dependencies from package.json. Registry scopes:
 

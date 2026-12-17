@@ -4,6 +4,20 @@ Significant changes to com.riseon.analytics follow [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+- **Breaking:** Unity 6000.7.0f1 is now the minimum supported Editor version.
+
+### Changed
+
+- Migration for `com.riseon.analytics@6.0.0`: the package ID remains `com.riseon.analytics`. Use namespace `RiseOn.Analytics` and `AnalyticsSdk`. Update assembly references and singular RiseOn settings/resource paths together. No compatibility aliases are provided.
+
+
+### Fixed
+
+- Reject line breaks at the end of authored event names before generating C#; retain safe structural issue identities and distinct repeated service diagnostics.
+- Restore the owner's label-width cleanup when a service settings drawer throws.
+- Diagnose duplicate event names, duplicate IDs and enum-reserved names in merged generated catalogs before emitting invalid C#.
+- Rebuild the source generator offline with Unity 6.7's compiler layout and isolated temporary .NET caches.
+
 ## [5.0.0] - 2026-12-08
 
 ### Changed

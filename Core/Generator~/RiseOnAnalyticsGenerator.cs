@@ -1,5 +1,7 @@
 ﻿using System.IO;
 using System.Linq;
+using System;
+using System.Collections.Generic;
 using System.Security;
 using System.Text;
 using Microsoft.CodeAnalysis;
@@ -23,11 +25,17 @@ namespace RiseOn.Analytics.Generator {
 
         public void Initialize(GeneratorInitializationContext context) { }
 
+        private static readonly DiagnosticDescriptor conflict = new(
+            "RISEONAN002", "Conflicting event declaration", "{0} line {1}: {2}; open Project Settings > RiseOn > Analytics to resolve the event catalog",
+            "RiseOn.Analytics", DiagnosticSeverity.Error, true);
+
         public void Execute(GeneratorExecutionContext context) {
             if (context.Compilation.AssemblyName is not PackAssembly) return;
 
             var members = new StringBuilder();
             var names   = new StringBuilder();
+            var ids = new HashSet<int>();
+            var symbols = new HashSet<string>(StringComparer.Ordinal);
             foreach (var file in context.AdditionalFiles.Where(file => file.Path.EndsWith(EventsFile))) {
                 var lines = file.GetText(context.CancellationToken)?.Lines;
                 if (lines == null) continue;
@@ -41,6 +49,19 @@ namespace RiseOn.Analytics.Generator {
                         context.ReportDiagnostic(Diagnostic.Create(badLine, Location.None, Path.GetFileName(file.Path), i + 1));
                         continue;
                     }
+
+                    var symbol = SyntaxFactory.ParseToken(parts[1]).ValueText;
+                    var problem = symbol == "value__" ? "value__ is reserved by the enum"
+                        : symbols.Contains(symbol) ? "the event name is already declared"
+                        : ids.Contains(id) ? "the event id is already declared" : null;
+                    if (problem != null) {
+                        var location = Location.Create(file.Path, lines[i].Span,
+                            new LinePositionSpan(new LinePosition(i, 0), new LinePosition(i, line.Length)));
+                        context.ReportDiagnostic(Diagnostic.Create(conflict, location, Path.GetFileName(file.Path), i + 1, problem));
+                        continue;
+                    }
+                    ids.Add(id);
+                    symbols.Add(symbol);
 
                     if (parts[2].Length > 0) members.Append($"        /// <summary>{SecurityElement.Escape(parts[2])}</summary>\n");
                     var member = SyntaxFacts.GetKeywordKind(parts[1]) is SyntaxKind.None ? parts[1] : "@" + parts[1];

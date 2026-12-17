@@ -3,7 +3,7 @@ using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using NUnit.Framework;
-using RiseOn.Bootstrapper;
+using RiseOn.Bootstrap;
 using RiseOn.Consent;
 
 namespace RiseOn.Analytics.AppsFlyer.Tests {
@@ -14,15 +14,15 @@ namespace RiseOn.Analytics.AppsFlyer.Tests {
             foreach (var entry in catalog.Values) {
                 var factory = entry.GetType().GetField("factory", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(entry) as System.Func<BootStep>;
                 var step = factory();
-                if (step.GetType() != AppsFlyerAnalyticsSdk.Boot.GetType()) continue;
-                Assert.That(step, Is.SameAs(AppsFlyerAnalyticsSdk.Boot), "Requires edges must reference the registered instance.");
+                if (step.GetType() != AnalyticsAppsFlyerSdk.Boot.GetType()) continue;
+                Assert.That(step, Is.SameAs(AnalyticsAppsFlyerSdk.Boot), "Requires edges must reference the registered instance.");
                 found = true;
             }
             Assert.That(found, Is.True, "The production catalog must include this pack step.");
         }
 
         [Test] public void DeclaresRealPrerequisitesAndBackground() {
-            var step = AppsFlyerAnalyticsSdk.Boot;
+            var step = AnalyticsAppsFlyerSdk.Boot;
             var declaration = new BootDeclaration();
             step.Declare(declaration);
             var required = (List<BootStep>)typeof(BootDeclaration).GetField("required", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(declaration);
@@ -32,7 +32,7 @@ namespace RiseOn.Analytics.AppsFlyer.Tests {
         }
         [Test] public async Task MissingCoreCannotMasqueradeAsSuccess() {
             typeof(AnalyticsSdk).GetMethod("ResetStatics", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, null);
-            var result = await AppsFlyerAnalyticsSdk.Boot.ExecuteAsync(null, default);
+            var result = await AnalyticsAppsFlyerSdk.Boot.ExecuteAsync(null, default);
             Assert.That(result.Outcome, Is.EqualTo(BootOutcome.Failed));
             Assert.That(result.Failure.Exception, Is.Not.Null);
         }

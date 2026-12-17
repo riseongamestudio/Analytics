@@ -20,9 +20,9 @@ namespace RiseOn.Analytics.Firebase {
         public const string SinkId = "firebase";
 
         // FirebaseAnalytics.logEvent's rules: firebase.google.com/docs/reference/android/com/google/firebase/analytics/FirebaseAnalytics.Event
-        private static readonly Regex namePattern = new("^[A-Za-z][A-Za-z0-9_]{0,39}$");
+        private static readonly Regex namePattern = new(@"^[A-Za-z][A-Za-z0-9_]{0,39}\z");
 
-        private static readonly Regex userPropertyNamePattern = new("^[A-Za-z][A-Za-z0-9_]{0,23}$");
+        private static readonly Regex userPropertyNamePattern = new(@"^[A-Za-z][A-Za-z0-9_]{0,23}\z");
 
         private static readonly string[] reservedPrefixes = { "firebase_", "google_", "ga_" };
 
@@ -78,7 +78,7 @@ namespace RiseOn.Analytics.Firebase {
         }
 
         public async UniTask<AnalyticsStartResult> StartAsync() {
-            if (!FirebaseInit.IsReady) throw new InvalidOperationException("FirebaseInit.Boot must succeed before Firebase Analytics.");
+            if (!FirebaseSdk.IsReady) throw new InvalidOperationException("FirebaseSdk.Boot must succeed before Firebase Analytics.");
             var consent = ConsentFlow.State ?? throw new InvalidOperationException("ConsentSdk.Boot must succeed before Firebase Analytics.");
             await ApplyConsent(consent);
             return consent.ChildDirected ? AnalyticsStartResult.ChildDirected : AnalyticsStartResult.Started;

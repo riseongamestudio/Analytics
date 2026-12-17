@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
-using RiseOn.Utils.Editor;
+using RiseOn.Core.Editor;
 using Sirenix.OdinInspector;
 using Sirenix.OdinInspector.Editor;
 using Sirenix.Utilities.Editor;
@@ -38,7 +38,7 @@ namespace RiseOn.Analytics.Editor {
                                                           , new PackAdapter("AppsFlyer", "com.riseon.analytics.appsflyer", "AppsFlyer")
                                                           , new PackAdapter("Firebase Analytics", "com.riseon.analytics.firebase", "Firebase"));
 
-        [MenuItem("RiseOn/Analytics")]
+        [MenuItem("RiseOn/Analytics", priority = 1000)]
         internal static void Open() {
             SettingsService.OpenProjectSettings(PagePath);
         }
@@ -53,9 +53,9 @@ namespace RiseOn.Analytics.Editor {
                     using var page = SettingsPage.Begin();
                     AnalyticsEventsFile.held = true;
                     drawn = true;
-                    var settings = SettingsAssetUtils.Find<AnalyticsSettings>(AnalyticsSettings.ResourceName);
+                    var settings = SettingsAssetUtility.Find<AnalyticsSettings>(AnalyticsSettings.ResourceName);
                     if (settings) Draw(settings);
-                    else if (HelpBoxUtils.Draw("Create Analytics settings to edit events and services. Boot uses the defaults until then.", MessageType.Info, new GUIContent("Create Analytics settings"))) LoadOrCreate();
+                    else if (HelpBoxUtility.Draw("Create Analytics settings to edit events and services. Boot uses the defaults until then.", MessageType.Info, new GUIContent("Create Analytics settings"))) LoadOrCreate();
                 }
               , deactivateHandler = () => {
                     // Leaving or closing the window asks once, for every edit made here: one write and one recompile, or none.
@@ -96,6 +96,12 @@ namespace RiseOn.Analytics.Editor {
         /// <summary>The whole page for one settings asset.</summary>
         internal static void Draw(AnalyticsSettings settings) {
             SettingsIssue.Draw(Issues());
+            using (var section = Section.Foldout("RiseOn.Analytics.Boot", "Bootstrap", "Configure startup order, progress and recovery in Bootstrap.", open: false)) {
+                if (section.Open) {
+                    EditorGUILayout.HelpBox("AnalyticsSdk.Boot prepares the installed services. Configure its order, progress and recovery in Bootstrap.", MessageType.Info);
+                    if (GUILayout.Button("Open Bootstrap")) { SettingsService.OpenProjectSettings("Project/RiseOn/Bootstrap"); GUIUtility.ExitGUI(); }
+                }
+            }
             DrawRenames(settings);
             DrawApply(settings);
 
@@ -105,22 +111,23 @@ namespace RiseOn.Analytics.Editor {
             DrawEventList(settings, root.Children[nameof(AnalyticsSettings.events)]);
             tree.End();
 
+
             // As the Ads page's mediations: one section, a row each, the version and its buttons in the value column, Update All on the bar.
             static void DrawServices() {
                 services.Load();
                 if (SettingsFocus.Asset is { } target && AnalyticsEditor.services.Any(service => service.Issues?.Invoke().Any(issue => issue.FieldAsset == target) == true)) SessionState.SetBool(ServicesKey, true);
+                var shown = ServiceRows();
                 using var section = Section.Foldout(ServicesKey, "Services", "Where the events go: each analytics service, with its package; the Editor's Console needs none.", buttons: 1, padded: false, barValue: true, onFold: (open, alt) => {
                     if (!alt) return;
                     foreach (var service in AnalyticsEditor.services) {
                         SessionState.SetBool($"{ServicesKey}.{service.Id}", open);
                         service.Expand?.Invoke(open);
                     }
-                });
+                }, showArrow: shown.Count > 0);
                 using (new EditorGUI.DisabledScope(services.IsLoading)) {
                     if (section.Button(0, SdfIconType.ArrowClockwise, "Read the services' versions again")) services.Reload();
                 }
 
-                var shown = ServiceRows();
                 services.DrawUpdateAll(section.BarValue, shown.Where(row => row.Adapter != null && row.Id != null).Select(row => (row.Adapter.Value, row.Package)));
                 if (!section.Open) return;
 
@@ -168,13 +175,16 @@ namespace RiseOn.Analytics.Editor {
                     if (Section.BeginFade(key, open)) {
                         var width = EditorGUIUtility.labelWidth;
                         EditorGUIUtility.labelWidth = width - Section.Indent;
-                        EditorGUILayout.BeginHorizontal();
-                        GUILayout.Space(Section.Indent);
-                        EditorGUILayout.BeginVertical();
-                        row.Service.Draw();
-                        EditorGUILayout.EndVertical();
-                        EditorGUILayout.EndHorizontal();
-                        EditorGUIUtility.labelWidth = width;
+                        try {
+                            EditorGUILayout.BeginHorizontal();
+                            GUILayout.Space(Section.Indent);
+                            EditorGUILayout.BeginVertical();
+                            row.Service.Draw();
+                            EditorGUILayout.EndVertical();
+                            EditorGUILayout.EndHorizontal();
+                        } finally {
+                            EditorGUIUtility.labelWidth = width;
+                        }
                     }
 
                     Section.EndFade();
@@ -193,7 +203,7 @@ namespace RiseOn.Analytics.Editor {
                 var renames = AnalyticsEventsFile.Renames(settings);
                 var renamed = renames.Count == 0 ? "" : " Preview and refactor caller renames explicitly before Apply; Apply writes only the events file.";
                 var revert  = AnalyticsEventsFile.RevertProblem();
-                var picked  = HelpBoxUtils.Draw($"{AnalyticsEventsFile.FilePath} does not list the events yet, so AnalyticsEvent is out of date and builds stop. Fix validation errors before Apply. Apply writes it; Revert takes the events back to the last time they matched it.{renamed}", MessageType.Warning,
+                var picked  = HelpBoxUtility.Draw($"{AnalyticsEventsFile.FilePath} does not list the events yet, so AnalyticsEvent is out of date and builds stop. Fix validation errors before Apply. Apply writes it; Revert takes the events back to the last time they matched it.{renamed}", MessageType.Warning,
                     // Revert then Apply, as Unity's import settings order them.
                     (new GUIContent("Revert event edits", revert ?? "Takes the events back to the last time they matched the events file"), revert == null), (new GUIContent("Apply event names", "Writes the events file; Unity recompiles AnalyticsEvent"), canApply));
                 if (picked == 1) AnalyticsEventsFile.Sync(settings);
@@ -207,7 +217,7 @@ namespace RiseOn.Analytics.Editor {
                 if (renameRevision != JsonUtility.ToJson(settings)) renamePlan = null;
                 var renames = AnalyticsEventsFile.Renames(settings);
                 if (!AnalyticsEventsFile.CanApply(settings) || renames.Count == 0) return;
-                if (HelpBoxUtils.Draw("Preview event usages before Apply. Refactor changes only the reviewed scripts; Apply writes only event names and descriptions.", MessageType.Info, new GUIContent("Preview event usages"))) {
+                if (HelpBoxUtility.Draw("Preview event usages before Apply. Refactor changes only the reviewed scripts; Apply writes only event names and descriptions.", MessageType.Info, new GUIContent("Preview event usages"))) {
                     try {
                         renamePlan = CodeRename.Preview(typeof(AnalyticsEvent), renames);
                         renameRevision = JsonUtility.ToJson(settings);
@@ -218,10 +228,10 @@ namespace RiseOn.Analytics.Editor {
                 }
                 if (renamePlan == null) return;
                 if (renamePlan.Paths.Count == 0) {
-                    HelpBoxUtils.Draw("The rename preview found no source references to change.", MessageType.Info);
+                    HelpBoxUtility.Draw("The rename preview found no source references to change.", MessageType.Info);
                     return;
                 }
-                if (!HelpBoxUtils.Draw($"AnalyticsEvent references:\n{string.Join("\n", renamePlan.Paths)}", MessageType.Warning, new GUIContent("Refactor event usages"))) return;
+                if (!HelpBoxUtility.Draw($"AnalyticsEvent references:\n{string.Join("\n", renamePlan.Paths)}", MessageType.Warning, new GUIContent("Refactor event usages"))) return;
                 try {
                     CodeRename.Apply(renamePlan);
                 } catch (System.Exception error) {
@@ -293,7 +303,7 @@ namespace RiseOn.Analytics.Editor {
 
                 var columns  = Columns();
                 var resolver = (IOrderedCollectionResolver) events.ChildResolver;
-                using var section = Section.Foldout(events, "Events", "What the game logs with AnalyticsSdk.Log, as AnalyticsEvent members once applied, and the services each goes to; user data goes to every service.", buttons: 1, padded: false);
+                using var section = Section.Foldout(events, "Events", "What the game logs with AnalyticsSdk.Log, as AnalyticsEvent members once applied, and the services each goes to; user data goes to every service.", buttons: 1, padded: false, showArrow: events.Children.Count > 0);
                 if (section.Button(0, SdfIconType.Plus, "Add an event")) {
                     resolver.QueueAdd(new object[] { new AnalyticsEventEntry { Id = AnalyticsEventsFile.NewId(settings), Name = UnusedName(settings) } });
                     // The new row shows, on a folded section too.
@@ -467,7 +477,7 @@ namespace RiseOn.Analytics.Editor {
             // A guess that laid the headers the wrong way lays the window out again.
             if (Event.current.type is EventType.Repaint) {
                 lastTable = (header.width, view);
-                if (need <= header.width != flat) RepaintUtils.Request();
+                if (need <= header.width != flat) RepaintUtility.Request();
             }
 
             // A list's handle and x stand where a padded row's insets are, and a square wider.
@@ -478,7 +488,7 @@ namespace RiseOn.Analytics.Editor {
                 lefts.Add(x);
                 if (columns[i].Icon) {
                     var icon = new Rect(x + (cell - line) / 2, header.yMax - line, line, line);
-                    GUI.DrawTexture(PixelUtils.Snap(icon), columns[i].Icon, ScaleMode.ScaleToFit);
+                    GUI.DrawTexture(PixelUtility.Snap(icon), columns[i].Icon, ScaleMode.ScaleToFit);
                     GUI.Label(icon, new GUIContent("", columns[i].Title.tooltip));
                 } else if (flat) {
                     GUI.Label(new Rect(x + (cell - widths[i]) / 2, header.yMax - line, widths[i], line), columns[i].Title);
@@ -521,8 +531,9 @@ namespace RiseOn.Analytics.Editor {
 
         /// <summary>Everything the installed services lack, for the page and the build.</summary>
         internal static IEnumerable<SettingsIssue> Issues() {
-            if (SettingsAssetUtils.OutsideResources<AnalyticsSettings>(AnalyticsSettings.ResourceName) is { } path) {
-                yield return new SettingsIssue(BuildTarget.NoTarget, true, $"{path} is outside a Resources folder, so the game cannot load it and sends every event everywhere.", "Move it", () => AnalyticsSettingsAssets.Move<AnalyticsSettings>("Analytics", AnalyticsSettings.ResourceName));
+            if (SettingsAssetUtility.OutsideResources<AnalyticsSettings>(AnalyticsSettings.ResourceName) is { } path) {
+                yield return new SettingsIssue(BuildTarget.NoTarget, true, $"{path} is outside a Resources folder, so the game cannot load it and sends every event everywhere.", "Move it", () => AnalyticsSettingsAssets.Move<AnalyticsSettings>("Analytics", AnalyticsSettings.ResourceName))
+                    .WithIdentity("settings.resources", "analytics", "Analytics settings are outside Resources; move them using the Analytics settings page.");
             }
 
             if (Find() is { } settings) {
@@ -537,7 +548,7 @@ namespace RiseOn.Analytics.Editor {
 
         /// <summary>The project's settings asset wherever the project keeps it; null when it has none.</summary>
         internal static AnalyticsSettings Find() {
-            return SettingsAssetUtils.Find<AnalyticsSettings>(AnalyticsSettings.ResourceName);
+            return SettingsAssetUtility.Find<AnalyticsSettings>(AnalyticsSettings.ResourceName);
         }
     }
 

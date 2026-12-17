@@ -1,6 +1,6 @@
 ﻿using Sirenix.OdinInspector;
 using UnityEngine;
-using RiseOn.Bootstrapper;
+using RiseOn.Bootstrap;
 
 namespace RiseOn.Analytics.Firebase {
     /// <summary>Firebase Analytics' own settings for this game, edited in Project Settings > RiseOn > Analytics and kept in a Resources asset the build carries.</summary>

@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
-using RiseOn.Bootstrapper;
+using RiseOn.Bootstrap;
 using Cysharp.Threading.Tasks;
 using RiseOn.Consent;
 using UnityEngine;
@@ -206,13 +206,17 @@ namespace RiseOn.Analytics {
             public readonly IAnalyticsSink Target;
             private UniTaskCompletionSource<AnalyticsStartResult> ready = new();
             private bool starting;
+            private bool canceled;
             public bool HasStarted { get; private set; }
             public bool IsReady => ready.Task.Status is UniTaskStatus.Succeeded;
             public UniTask<AnalyticsStartResult> Ready => ready.Task;
 
             public Sink(IAnalyticsSink target) { Target = target; }
 
-            public async UniTask<AnalyticsStartResult> StartAsync(CancellationToken token) {
+            public UniTask<AnalyticsStartResult> StartAsync(CancellationToken token) => StartAsync(token, Application.isEditor, Application.platform);
+
+            // Capture the platform policy once; the attempt owns its outcome across the native await.
+            private async UniTask<AnalyticsStartResult> StartAsync(CancellationToken token, bool isEditor, RuntimePlatform platform) {
                 token.ThrowIfCancellationRequested();
                 if (starting) return await ready.Task;
                 starting = true;
@@ -221,12 +225,13 @@ namespace RiseOn.Analytics {
                 try {
                     token.ThrowIfCancellationRequested();
                     AnalyticsStartResult result;
-                    if (!Application.isEditor && Application.platform is not RuntimePlatform.Android and not RuntimePlatform.IPhonePlayer) {
-                        Debug.LogError($"Analytics {Target.Id}: {Application.platform} is unsupported; the native SDK does not start.");
+                    if (!isEditor && platform is not RuntimePlatform.Android and not RuntimePlatform.IPhonePlayer) {
+                        Debug.LogError($"Analytics {Target.Id}: {platform} is unsupported; the native SDK does not start.");
                         result = AnalyticsStartResult.Unsupported;
-                    } else if (Application.isEditor) result = AnalyticsStartResult.EditorPreview;
+                    } else if (isEditor) result = AnalyticsStartResult.EditorPreview;
                     // Native startup has no cancellation API; keep one attempt until it finishes.
                     else result = await Target.StartAsync();
+                    if (canceled) throw new OperationCanceledException("The analytics session ended during startup.");
                     if (result is not (AnalyticsStartResult.Started or AnalyticsStartResult.ChildDirected or AnalyticsStartResult.Disabled or AnalyticsStartResult.Unsupported or AnalyticsStartResult.EditorPreview))
                         throw new InvalidOperationException($"{Target.Id} returned an invalid startup result: {result}.");
                     ready.TrySetResult(result);
@@ -254,7 +259,7 @@ namespace RiseOn.Analytics {
                 if (result is AnalyticsStartResult.Started) await call(Target);
             }
 
-            public void Cancel() { ready.TrySetCanceled(); }
+            public void Cancel() { canceled = true; ready.TrySetCanceled(); }
         }
     }
 }

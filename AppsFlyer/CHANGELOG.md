@@ -4,6 +4,13 @@ Significant changes to com.riseon.analytics.appsflyer follow [Keep a Changelog](
 
 ## [Unreleased]
 
+- **Breaking:** Unity 6000.7.0f1 is now the minimum supported Editor version.
+
+### Changed
+
+- Migration for `com.riseon.analytics.appsflyer@5.0.0`: the package ID remains `com.riseon.analytics.appsflyer`. Use namespace `RiseOn.Analytics.AppsFlyer` and `AnalyticsAppsFlyerSdk`. Update assembly references and singular RiseOn settings/resource paths together. No compatibility aliases are provided.
+
+
 ## [4.0.0] - 2026-12-08
 
 ### Changed
