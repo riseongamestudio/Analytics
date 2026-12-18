@@ -14,7 +14,7 @@
   "autoReferenced": true,
   "defineConstraints": [
     "ANALYTICS_SUPPORT_ADS",
-    "ODIN_INSPECTOR_4_1_4_1"
+    "ODIN_INSPECTOR_4_1"
   ],
   "versionDefines": [
     {
