@@ -3,10 +3,11 @@
   "references": [
     "RiseOn.Analytics",
     "RiseOn.Analytics.Editor",
+    "RiseOn.Core.Editor",
     "RiseOn.Consent",
-    "RiseOn.Bootstrapper",
+    "RiseOn.Bootstrap",
     "UniTask",
-    "RiseOn.Utils.TestSupport"
+    "RiseOn.Core.TestSupport"
   ],
   "includePlatforms": [
     "Editor"
@@ -16,6 +17,8 @@
   ],
   "defineConstraints": [
     "ODIN_INSPECTOR",
+    "ODIN_INSPECTOR_4",
+    "ODIN_INSPECTOR_4_0"
     "UNITY_INCLUDE_TESTS"
   ],
   "autoReferenced": false,

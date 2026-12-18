@@ -1,22 +1,22 @@
 {
-    "name": "RiseOn.Analytics.Firebase",
-    "rootNamespace": "RiseOn.Analytics.Firebase",
-    "references": [
-        "RiseOn.Analytics",
-        "RiseOn.Firebase",
-        "RiseOn.Consent",
-        "UniTask",
-        "RiseOn.Bootstrapper"
-    ],
-    "includePlatforms": [],
-    "excludePlatforms": [],
-    "allowUnsafeCode": false,
-    "overrideReferences": false,
-    "precompiledReferences": [],
-    "autoReferenced": true,
-    "defineConstraints": [
-        "ODIN_INSPECTOR"
-    ],
-    "versionDefines": [],
-    "noEngineReferences": false
+  "name": "RiseOn.Analytics.Firebase",
+  "rootNamespace": "RiseOn.Analytics.Firebase",
+  "references": [
+    "RiseOn.Analytics",
+    "RiseOn.Firebase",
+    "RiseOn.Consent",
+    "UniTask",
+    "RiseOn.Bootstrap"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [
+    "ODIN_INSPECTOR_4"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
 }

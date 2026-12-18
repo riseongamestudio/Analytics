@@ -1,27 +1,27 @@
 {
-    "name": "RiseOn.Analytics.Iap",
-    "rootNamespace": "RiseOn.Analytics.Iap",
-    "references": [
-        "RiseOn.Analytics",
-        "RiseOn.Iap",
-        "UniTask"
-    ],
-    "includePlatforms": [],
-    "excludePlatforms": [],
-    "allowUnsafeCode": false,
-    "overrideReferences": false,
-    "precompiledReferences": [],
-    "autoReferenced": true,
-    "defineConstraints": [
-        "ANALYTICS_SUPPORT_IAP",
-        "ODIN_INSPECTOR"
-    ],
-    "versionDefines": [
-        {
-            "name": "com.riseon.iap",
-            "expression": "0.0.1",
-            "define": "ANALYTICS_SUPPORT_IAP"
-        }
-    ],
-    "noEngineReferences": false
+  "name": "RiseOn.Analytics.Iap",
+  "rootNamespace": "RiseOn.Analytics.Iap",
+  "references": [
+    "RiseOn.Analytics",
+    "RiseOn.Iap",
+    "UniTask"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [
+    "ANALYTICS_SUPPORT_IAP",
+    "ODIN_INSPECTOR_4"
+  ],
+  "versionDefines": [
+    {
+      "name": "com.riseon.iap",
+      "expression": "0.0.1",
+      "define": "ANALYTICS_SUPPORT_IAP"
+    }
+  ],
+  "noEngineReferences": false
 }

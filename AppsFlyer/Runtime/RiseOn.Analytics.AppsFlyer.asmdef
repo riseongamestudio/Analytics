@@ -1,22 +1,22 @@
 {
-    "name": "RiseOn.Analytics.AppsFlyer",
-    "rootNamespace": "RiseOn.Analytics.AppsFlyer",
-    "references": [
-        "RiseOn.Analytics",
-        "RiseOn.Consent",
-        "UniTask",
-        "AppsFlyer",
-        "RiseOn.Bootstrapper"
-    ],
-    "includePlatforms": [],
-    "excludePlatforms": [],
-    "allowUnsafeCode": false,
-    "overrideReferences": false,
-    "precompiledReferences": [],
-    "autoReferenced": true,
-    "defineConstraints": [
-        "ODIN_INSPECTOR"
-    ],
-    "versionDefines": [],
-    "noEngineReferences": false
+  "name": "RiseOn.Analytics.AppsFlyer",
+  "rootNamespace": "RiseOn.Analytics.AppsFlyer",
+  "references": [
+    "RiseOn.Analytics",
+    "RiseOn.Consent",
+    "UniTask",
+    "AppsFlyer",
+    "RiseOn.Bootstrap"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [
+    "ODIN_INSPECTOR_4"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
 }

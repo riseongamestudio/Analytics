@@ -1,29 +1,29 @@
 {
-    "name": "RiseOn.Analytics.AppsFlyer.Editor",
-    "rootNamespace": "RiseOn.Analytics.AppsFlyer.Editor",
-    "references": [
-        "RiseOn.Analytics",
-        "RiseOn.Analytics.Editor",
-        "RiseOn.Analytics.AppsFlyer",
-        "RiseOn.Utils.Editor"
-    ],
-    "includePlatforms": [
-        "Editor"
-    ],
-    "excludePlatforms": [],
-    "allowUnsafeCode": false,
-    "overrideReferences": false,
-    "precompiledReferences": [],
-    "autoReferenced": true,
-    "defineConstraints": [
-        "ODIN_INSPECTOR"
-    ],
-    "versionDefines": [
-        {
-            "name": "com.google.external-dependency-manager",
-            "expression": "1.2.187",
-            "define": "ANALYTICS_APPSFLYER_SUPPORT_EDM_SPM"
-        }
-    ],
-    "noEngineReferences": false
+  "name": "RiseOn.Analytics.AppsFlyer.Editor",
+  "rootNamespace": "RiseOn.Analytics.AppsFlyer.Editor",
+  "references": [
+    "RiseOn.Analytics",
+    "RiseOn.Analytics.Editor",
+    "RiseOn.Analytics.AppsFlyer",
+    "RiseOn.Core.Editor"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [
+    "ODIN_INSPECTOR_4"
+  ],
+  "versionDefines": [
+    {
+      "name": "com.google.external-dependency-manager",
+      "expression": "1.2.187",
+      "define": "ANALYTICS_APPSFLYER_SUPPORT_EDM_SPM"
+    }
+  ],
+  "noEngineReferences": false
 }

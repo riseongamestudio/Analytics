@@ -1,27 +1,27 @@
 {
-    "name": "RiseOn.Analytics.Ads",
-    "rootNamespace": "RiseOn.Analytics.Ads",
-    "references": [
-        "RiseOn.Analytics",
-        "RiseOn.Ads",
-        "UniTask"
-    ],
-    "includePlatforms": [],
-    "excludePlatforms": [],
-    "allowUnsafeCode": false,
-    "overrideReferences": false,
-    "precompiledReferences": [],
-    "autoReferenced": true,
-    "defineConstraints": [
-        "ANALYTICS_SUPPORT_ADS",
-        "ODIN_INSPECTOR"
-    ],
-    "versionDefines": [
-        {
-            "name": "com.riseon.ads",
-            "expression": "3.0.0",
-            "define": "ANALYTICS_SUPPORT_ADS"
-        }
-    ],
-    "noEngineReferences": false
+  "name": "RiseOn.Analytics.Ads",
+  "rootNamespace": "RiseOn.Analytics.Ads",
+  "references": [
+    "RiseOn.Analytics",
+    "RiseOn.Ads",
+    "UniTask"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [
+    "ANALYTICS_SUPPORT_ADS",
+    "ODIN_INSPECTOR_4"
+  ],
+  "versionDefines": [
+    {
+      "name": "com.riseon.ads",
+      "expression": "3.0.0",
+      "define": "ANALYTICS_SUPPORT_ADS"
+    }
+  ],
+  "noEngineReferences": false
 }
