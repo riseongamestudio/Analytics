@@ -16,10 +16,10 @@
     "TestAssemblies"
   ],
   "defineConstraints": [
-    "ODIN_INSPECTOR_4_1",
-    "UNITY_INCLUDE_TESTS",
-    "ANALYTICS_SUPPORT_IAP"
-  ],
+  "ODIN_INSPECTOR_4_1",
+  "UNITY_INCLUDE_TESTS",
+  "ANALYTICS_SUPPORT_IAP"
+],
   "versionDefines": [
     {
       "name": "com.riseon.iap",

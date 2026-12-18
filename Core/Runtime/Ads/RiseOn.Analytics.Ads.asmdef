@@ -13,9 +13,9 @@
   "precompiledReferences": [],
   "autoReferenced": true,
   "defineConstraints": [
-    "ANALYTICS_SUPPORT_ADS",
-    "ODIN_INSPECTOR_4_1"
-  ],
+  "ANALYTICS_SUPPORT_ADS",
+  "ODIN_INSPECTOR_4_1"
+],
   "versionDefines": [
     {
       "name": "com.riseon.ads",
