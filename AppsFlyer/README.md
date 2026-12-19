@@ -49,7 +49,7 @@ Use RiseOn scopes com.riseon/appsflyer-unity-plugin and OpenUPM scopes com.cysha
     }
   ],
   "dependencies": {
-    "com.riseon.analytics.appsflyer": "6.0.2"
+    "com.riseon.analytics.appsflyer": "6.0.3"
   }
 }
 ```

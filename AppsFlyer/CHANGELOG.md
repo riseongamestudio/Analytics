@@ -1,5 +1,9 @@
 # Change log
 
+## [6.0.3] - 2026-12-19
+
+- Publish AppsFlyer after the Analytics Core 6.0.1 registry index is live.
+
 ## [6.0.2] - 2026-12-19
 
 - Publish AppsFlyer after the Analytics Core 6.0.1 registry release.
