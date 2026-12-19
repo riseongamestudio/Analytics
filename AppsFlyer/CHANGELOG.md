@@ -1,5 +1,9 @@
 # Change log
 
+## [6.0.2] - 2026-12-19
+
+- Publish AppsFlyer after the Analytics Core 6.0.1 registry release.
+
 ## [6.0.1] - 2026-12-19
 
 - Publish the Odin Inspector 4.1 gate with the Unity 6000.7 dependency closure.
