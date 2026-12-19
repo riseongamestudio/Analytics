@@ -56,7 +56,7 @@ Configure RiseOn scope com.riseon and OpenUPM scopes com.cysharp/com.google for 
     }
   ],
   "dependencies": {
-    "com.riseon.analytics": "6.0.0"
+    "com.riseon.analytics": "6.0.1"
   }
 }
 ```

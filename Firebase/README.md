@@ -50,7 +50,7 @@ Use the RiseOn registry for com.riseon/com.google.firebase and OpenUPM for com.c
     }
   ],
   "dependencies": {
-    "com.riseon.analytics.firebase": "6.0.0"
+    "com.riseon.analytics.firebase": "6.0.1"
   }
 }
 ```

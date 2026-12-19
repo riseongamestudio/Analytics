@@ -1,5 +1,9 @@
 # Change log
 
+## [6.0.1] - 2026-12-19
+
+- Publish the Odin Inspector 4.1 gate with the Unity 6000.7 dependency closure.
+
 Significant changes to com.riseon.analytics.appsflyer follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 ## [6.0.0] - 2026-12-18
 
