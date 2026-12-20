@@ -1,5 +1,11 @@
 # Change log
 
+## [6.0.2] - 2026-12-20
+
+- Add typed headless Analytics settings creation, event catalog preview/Apply, and local setup validation actions through the Core AI CLI.
+- Bind previews to unsaved authoring, generated files, metadata and the local checkpoint; refuse member renames/removals before interactive analysis.
+- Preserve empty unknown output hashes across JsonUtility plans and read actual production output hashes after writing.
+
 ## [6.0.1] - 2026-12-19
 
 - Publish the Odin Inspector 4.1 gate with the Unity 6000.7 dependency closure.

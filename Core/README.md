@@ -56,7 +56,7 @@ Configure RiseOn scope com.riseon and OpenUPM scopes com.cysharp/com.google for 
     }
   ],
   "dependencies": {
-    "com.riseon.analytics": "6.0.1"
+    "com.riseon.analytics": "6.0.2"
   }
 }
 ```
@@ -179,3 +179,22 @@ See [CHANGELOG.md](CHANGELOG.md).
 ## License
 
 MIT; see [LICENSE.md](LICENSE.md).
+
+## Headless Core AI CLI
+
+The `analytics` provider registers typed actions taking only `{}`. Discover them through Core's action API, preview the selected action and execute the unchanged plan with its reviewed revision. Mutations also require a request ID.
+
+| Action | Result |
+| --- | --- |
+| `analytics.settings.create` | Calls the production settings creator; existing settings return `noOp`, occupied paths are refused. |
+| `analytics.catalog.preview` | Lists event catalog Apply output paths without writing, assigning IDs or requesting compilation. |
+| `analytics.catalog.apply` | Calls `AnalyticsEventsFile.Sync`, saves authored IDs/unsaved settings when necessary and reads actual output hashes. |
+| `analytics.validation.check` | Returns safe local settings/service/catalog diagnostics in `issuesAfter`; `validated`, `needsInput` or `validationUnavailable`, with no writes. |
+
+No action starts Analytics, boots native services, emits test/live events, contacts a dashboard or opens a modal. Validation invokes only the same local registered-service validators as Project Settings. A missing settings asset is reported as information because runtime defaults are supported. An installed third-party service with unprojected blocking issues is represented by a generic safe blocker, never mistaken for a successful validation.
+
+Plans guard the project revision, unsaved settings, service declarations, local validation state, current catalog/checkpoint bytes and metadata. Changed or forged inputs require a new preview. Stop Play for mutations; reads remain available. Creation, unchanged valid catalogs and checkpoint-only changes do not request compilation. Unknown serialized asset hashes are `""`, never `null`, so JsonUtility CLI round trips retain plan identity; execution supplies hashes read from disk and fails if an advertised output is missing.
+
+The output allowlist contains only the authored Resources settings when saved, `Assets/RiseOn/Analytics/Generated/Events.RiseOnAnalyticsGenerator.additionalfile`, `Library/RiseOn/AnalyticsEventsApplied.json` and Unity metadata for written Assets paths. Generated input is written only through the official catalog writer. Existing event IDs/names are preserved. Rename/removal or malformed existing catalog input is refused before caller scanning; complete the production refactor workflow in Project Settings first. The headless CLI does not edit caller scripts or discard authoring.
+
+EditMode filters: `RiseOn.Analytics.Tests.AnalyticsSetupActionTests;RiseOn.Analytics.Tests.AnalyticsSetupBackendTests;RiseOn.Analytics.Tests.AiProviderTests;RiseOn.Analytics.Tests.CatalogEditsTests`. Backend/readback and JsonUtility tests need actual Unity; offline lint/generator checks do not establish their execution.
