@@ -7,7 +7,14 @@ using UnityEditor;
 namespace RiseOn.Analytics.Editor {
     [InitializeOnLoad]
     internal static class AnalyticsIssueProviderRegistration {
-        static AnalyticsIssueProviderRegistration() { ProviderRegistry.Register(new AnalyticsIssueProvider()); }
+        static AnalyticsIssueProviderRegistration() {
+            var actions = new List<ICoreAction>();
+            ProviderRegistry.Register<EmptyActionInput>(new AnalyticsSetupAction(AnalyticsSetupAction.Create), actions);
+            ProviderRegistry.Register<EmptyActionInput>(new AnalyticsSetupAction(AnalyticsSetupAction.PreviewCatalog), actions);
+            ProviderRegistry.Register<EmptyActionInput>(new AnalyticsSetupAction(AnalyticsSetupAction.ApplyCatalog), actions);
+            ProviderRegistry.Register<EmptyActionInput>(new AnalyticsSetupAction(AnalyticsSetupAction.Validate), actions);
+            ProviderRegistry.Register(new AnalyticsIssueProvider(), actions.ToArray());
+        }
     }
 
     /// <summary>One read-only owner for Analytics and all registered services. The existing validator is the only policy.</summary>

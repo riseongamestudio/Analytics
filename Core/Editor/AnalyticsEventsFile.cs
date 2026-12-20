@@ -24,7 +24,7 @@ namespace RiseOn.Analytics.Editor {
         internal static bool held;
 
         // The events as they were the last time the page saw them match the file, for Revert. In Library, as only this machine kept them.
-        private const string AppliedPath = "Library/RiseOn/AnalyticsEventsApplied.json";
+        internal const string AppliedPath = "Library/RiseOn/AnalyticsEventsApplied.json";
 
         private static string  appliedJson;
         private static Applied applied;
@@ -42,6 +42,25 @@ namespace RiseOn.Analytics.Editor {
         internal static bool IsPending(AnalyticsSettings settings) => !IsCurrent(settings) || !CanApply(settings) || RevertProblem() == null && Snapshot(settings) != LoadAppliedJson();
 
         internal static bool CanApply(AnalyticsSettings settings) => !AnalyticsEventRules.Issues(settings).Any();
+
+        internal static bool IsSnapshotCurrent(AnalyticsSettings settings) => File.Exists(AppliedPath) && Snapshot(settings) == File.ReadAllText(AppliedPath);
+        internal static void ReloadCheckpoint() { appliedJson = null; applied = null; }
+        internal static string HeadlessMutationProblem(AnalyticsSettings settings) {
+            var baseline = FileText();
+            if (string.IsNullOrWhiteSpace(baseline) && File.Exists(AppliedPath)) {
+                try { baseline = JsonUtility.FromJson<Applied>(File.ReadAllText(AppliedPath))?.file ?? throw new InvalidOperationException("The Analytics applied snapshot is malformed."); }
+                catch (ArgumentException) { throw new InvalidOperationException("The Analytics applied snapshot is malformed."); }
+            }
+            var written = new Dictionary<int, string>();
+            foreach (var line in baseline.Split('\n')) {
+                if (string.IsNullOrWhiteSpace(line)) continue;
+                var parts = line.TrimEnd('\r').Split('\t');
+                if (parts.Length != 3 || !int.TryParse(parts[0], out var id) || id <= 0 || !written.TryAdd(id, parts[1])) return "The Analytics generated catalog is malformed.";
+            }
+            var current = settings.Events.Where(entry => entry.Id > 0).ToDictionary(entry => entry.Id, entry => entry.Name);
+            return written.Any(pair => !current.TryGetValue(pair.Key, out var name) || name != pair.Value)
+                ? "Analytics event renames and removals require the production refactor workflow." : null;
+        }
 
         /// <summary>The events whose name changed since the file was written, by id, as code names them.</summary>
         internal static List<(string From, string To)> Renames(AnalyticsSettings settings) {
@@ -62,11 +81,15 @@ namespace RiseOn.Analytics.Editor {
             Number(settings);
             if (!IsPending(settings)) return;
 
-            Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
-            File.WriteAllText(FilePath, Text(settings), new UTF8Encoding(false));
+            var contents = Text(settings);
+            var catalogChanged = FileText() != contents;
+            if (catalogChanged) {
+                Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
+                File.WriteAllText(FilePath, contents, new UTF8Encoding(false));
+            }
             Remember(settings);
-            // Refresh the generated enum after the explicit write.
-            AssetDatabase.Refresh();
+            // Routing/checkpoint-only edits do not rewrite source or request a refresh.
+            if (catalogChanged) AssetDatabase.Refresh();
 
             /// <summary>Gives an id to the events a hand edit left without one; the page gives the ones its + button adds.</summary>
             static void Number(AnalyticsSettings settings) {
