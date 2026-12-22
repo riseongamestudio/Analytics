@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Threading;
-using System.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using RiseOn.Bootstrap;
 using RiseOn.Consent;
 using UnityEngine;
@@ -25,7 +25,7 @@ namespace RiseOn.Analytics.AppsFlyer {
             declaration.Requires(ConsentSdk.Boot);
             declaration.Stages<Stage>();
         }
-        public override async Task<BootResult> ExecuteAsync(BootContext context, CancellationToken token) {
+        public override async UniTask<BootResult> ExecuteAsync(BootContext context, CancellationToken token) {
             try {
                 context?.Begin(Stage.Initialize);
                 context?.Indeterminate();
@@ -43,7 +43,7 @@ namespace RiseOn.Analytics.AppsFlyer {
                 return BootResult.Failed(new BootFailure("RiseOn.Analytics.AppsFlyer", error.GetType().Name, "Initialize", "AppsFlyer Analytics startup failed", string.IsNullOrWhiteSpace(error.Message) ? "The SDK did not finish startup (" + error.GetType().Name + ")." : error.Message, new[] { BootAction.Retry }, exception: error));
             }
         }
-        public override Task<BootResult> RecoverAsync(BootAction action, BootContext context, CancellationToken token) {
+        public override UniTask<BootResult> RecoverAsync(BootAction action, BootContext context, CancellationToken token) {
             if (action is not BootAction.Retry) throw new InvalidOperationException("This analytics step supports Retry only.");
             return ExecuteAsync(context, token);
         }
