@@ -1,5 +1,9 @@
 # Change log
 
+## [Unreleased]
+
+- **Breaking:** needs RiseOn.Bootstrap 7, RiseOn.Consent 8 and RiseOn.Analytics 7; its boot step returns `UniTask`.
+
 ## [6.0.1] - 2026-12-19
 
 - Publish the Odin Inspector 4.1 gate with the Unity 6000.7 dependency closure.
