@@ -1,5 +1,9 @@
 # Change log
 
+## [Unreleased]
+
+- A NaN or infinite parameter value throws `ArgumentException`.
+
 ## [6.0.2] - 2026-12-20
 
 - Add typed headless Analytics settings creation, event catalog preview/Apply, and local setup validation actions through the Core AI CLI.

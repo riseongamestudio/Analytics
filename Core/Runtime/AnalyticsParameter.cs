@@ -32,6 +32,7 @@ namespace RiseOn.Analytics {
         }
 
         public AnalyticsParameter(string name, double value) {
+            if (double.IsNaN(value) || double.IsInfinity(value)) throw new System.ArgumentException("The value must be finite.", nameof(value));
             Name    = name;
             Kind    = AnalyticsValueKind.Number;
             Text    = null;
