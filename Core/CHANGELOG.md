@@ -1,6 +1,6 @@
 # Change log
 
-## [Unreleased]
+## [7.0.0] - 2026-12-23
 
 - **Breaking:** needs RiseOn.Bootstrap 7, whose boot steps return `UniTask`.
 - **Breaking:** `Log`, `LogAdRevenue`, `LogPurchase`, `SetUserId` and `SetUserProperty` return `void`. Calls made before a service started are kept and sent when it does (256 per service; revenue and purchases are never dropped), and errors are logged instead of thrown.

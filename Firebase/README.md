@@ -44,7 +44,7 @@ Install Odin Inspector first. Then add this to `Packages/manifest.json`. Keep th
     { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.google", "com.cysharp", "com.annulusgames"] }
   ],
   "dependencies": {
-    "com.riseon.analytics.firebase": "6.0.1"
+    "com.riseon.analytics.firebase": "7.0.0"
   }
 }
 ```

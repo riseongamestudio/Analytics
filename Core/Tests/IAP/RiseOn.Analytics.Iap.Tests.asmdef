@@ -23,7 +23,7 @@
   "versionDefines": [
     {
       "name": "com.riseon.iap",
-      "expression": "0.0.1",
+      "expression": "9.0.0",
       "define": "ANALYTICS_SUPPORT_IAP"
     }
   ],

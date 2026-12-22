@@ -1,6 +1,6 @@
 # Change log
 
-## [Unreleased]
+## [7.0.0] - 2026-12-23
 
 - **Breaking:** needs RiseOn.Bootstrap 7, RiseOn.Consent 8 and RiseOn.Analytics 7; its boot step returns `UniTask`.
 
