@@ -67,6 +67,8 @@ AnalyticsSdk dispatches to this adapter. AnalyticsFirebaseSdk.Boot in RiseOn.Ana
 3. Select Firebase for events under RiseOn > Analytics and call the [Core APIs](https://github.com/riseongamestudio/Analytics/blob/main/Core/README.md#quick-start).
 4. Enable Google Play Linked only when Firebase is linked to Google Play. Handle startup through Firebase Core/Bootstrap and dispatch failures through Analytics tasks.
 
+This adapter needs no code of its own. To check that it works, run on a device, log an event with `AnalyticsSdk.Log` and look for it in Firebase DebugView.
+
 ## Sent data
 
 | Call | Firebase receives |

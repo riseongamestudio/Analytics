@@ -64,6 +64,8 @@ AnalyticsSdk sends events/revenue to AppsFlyer. AnalyticsAppsFlyerSdk.Boot in Ri
 3. Declare events, Apply event names, and call AnalyticsSdk.Log(...) following [Core](https://github.com/riseongamestudio/Analytics/blob/main/Core/README.md#quick-start).
 4. Read the outcome with await AnalyticsAppsFlyerSdk.Boot.WhenReady(). Disabled means empty keys; ChildDirected means the service deliberately does not start for children.
 
+This adapter needs no code of its own. To check that it works, set the Dev Key, run on a device and check that `await AnalyticsAppsFlyerSdk.Boot.WhenReady()` succeeds, then look for the events in the AppsFlyer dashboard.
+
 ## Project settings
 
 Services > AppsFlyer saves Assets/RiseOn/Analytics.AppsFlyer/Resources/RiseOnAppsFlyerSettings.asset; its Inspector only opens the settings page.

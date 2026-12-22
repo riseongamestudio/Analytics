@@ -62,10 +62,18 @@ AnalyticsSdk.Boot runs after ConsentSdk.Boot. Adapter namespaces expose Analytic
 ## Quick start
 
 ```csharp
-AnalyticsSdk.Log(AnalyticsEvent.level_complete);
-AnalyticsSdk.Log(AnalyticsEvent.level_fail, "level_id", "w1_l3");
-AnalyticsSdk.Log(AnalyticsEvent.level_start, new AnalyticsParameter("level_id", "w1_l3"), new AnalyticsParameter("retry", 2));
-AnalyticsSdk.SetUserProperty("cohort", "b");
+using RiseOn.Analytics;
+using UnityEngine;
+
+public sealed class LevelEvents : MonoBehaviour {
+    // The members of AnalyticsEvent are the events you define and apply on the Analytics page.
+    private void Start() {
+        AnalyticsSdk.Log(AnalyticsEvent.level_complete);
+        AnalyticsSdk.Log(AnalyticsEvent.level_fail, "level_id", "w1_l3");
+        AnalyticsSdk.Log(AnalyticsEvent.level_start, new AnalyticsParameter("level_id", "w1_l3"), new AnalyticsParameter("retry", 2));
+        AnalyticsSdk.SetUserProperty("cohort", "b");
+    }
+}
 ```
 
 - Define Events and Apply event names to create AnalyticsEvent members.
@@ -137,8 +145,27 @@ Read original Boot exceptions; technical failures never become child policy. Fir
 Implement IAnalyticsSink, register before the first scene, and define an adapter BootStep requiring AnalyticsSdk.Boot plus the real SDK. It calls AnalyticsSdk.StartAsync(id); registration does not start the SDK.
 
 ```csharp
-[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-private static void Register() => AnalyticsSdk.Register(new MySink());
+using System.Collections.Generic;
+using Cysharp.Threading.Tasks;
+using RiseOn.Analytics;
+using RiseOn.Consent;
+using UnityEngine;
+
+public sealed class MySink : IAnalyticsSink {
+    public string Id => "my_service";   // the name of the service in the project settings
+
+    public IEnumerable<string> Check(string name, IReadOnlyList<AnalyticsParameter> parameters) { yield break; }
+    public UniTask<AnalyticsStartResult> StartAsync() => UniTask.FromResult(AnalyticsStartResult.Started);
+    public UniTask ApplyConsent(ConsentState consent) => UniTask.CompletedTask;
+    public UniTask Log(string name, IReadOnlyList<AnalyticsParameter> parameters) => UniTask.CompletedTask;
+    public UniTask LogAdRevenue(AdRevenue revenue) => UniTask.CompletedTask;
+    public UniTask LogPurchase(PurchaseRevenue purchase) => UniTask.CompletedTask;
+    public UniTask SetUserId(string id) => UniTask.CompletedTask;
+    public UniTask SetUserProperty(string name, string value) => UniTask.CompletedTask;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void Register() => AnalyticsSdk.Register(new MySink());
+}
 ```
 
 StartAsync returns UniTask<AnalyticsStartResult>: throw technical errors, reserve ChildDirected for policy, and Disabled for explicit configuration. Core returns Unsupported before sink startup outside mobile. A sink method returns a UniTask that completes when the vendor SDK accepts the call, without server-receipt guarantees; a faulted one is logged. Revenue/purchase structs are passed by value.
