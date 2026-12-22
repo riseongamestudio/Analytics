@@ -10,29 +10,11 @@ RiseOn analytics packages for Unity. Each directory is an independently installe
 
 ## Dependencies
 
-Unity 6000.7.0f1 is the minimum supported Editor. Use the exact package.json versions below. The three modules share the read-only `analytics` AI diagnostics provider; collecting issues never starts services or applies authoring edits.
+Unity 6000.7.0f1 is the minimum supported Editor. The three modules share the read-only `analytics` AI diagnostics provider; collecting issues never starts services or applies authoring edits.
 
-Install licensed Odin Inspector from Asset Store before any package; it is unavailable through UPM. Each child README lists exact direct dependencies matching its package.json. Publishers wait for dependencies in the same wave to be served before adapters.
+Install licensed Odin Inspector from Asset Store before any package; it is unavailable through UPM. Each child README lists its dependencies. Publishers wait for dependencies in the same wave to be served before adapters.
 
-| Package | Direct dependency | Exact version |
-|---|---|---|
-| Core | com.riseon.consent | 7.0.0 |
-| Core | com.riseon.core | 8.0.0 |
-| Core | com.cysharp.unitask | 2.5.11 |
-| Core | com.riseon.bootstrap | 6.0.0 |
-| Firebase | com.riseon.analytics | 6.0.0 |
-| Firebase | com.riseon.firebase | 8.0.0 |
-| Firebase | com.google.firebase.analytics | 13.17.0 |
-| Firebase | com.cysharp.unitask | 2.5.11 |
-| Firebase | com.riseon.consent | 7.0.0 |
-| Firebase | com.riseon.bootstrap | 6.0.0 |
-| AppsFlyer | com.riseon.analytics | 6.0.0 |
-| AppsFlyer | appsflyer-unity-plugin | 7.0.2 |
-| AppsFlyer | com.cysharp.unitask | 2.5.11 |
-| AppsFlyer | com.riseon.consent | 7.0.0 |
-| AppsFlyer | com.riseon.bootstrap | 6.0.0 |
-
-UPM installs direct dependencies from package.json. Registry scopes:
+UPM installs the dependencies listed in each `package.json`. Registry scopes:
 
 | Registry | URL | Scopes |
 |---|---|---|

@@ -17,36 +17,28 @@ AppsFlyer is a service for [Analytics Core](https://github.com/riseongamestudio/
 
 ## Requirements
 
-| Dependency | Version / installation | Purpose |
+| Dependency | Installation | Purpose |
 |---|---|---|
-| Unity | 6000.7.0f1 minimum, Unity Hub | Current compiler/API baseline; earlier Editors are unsupported |
-| Odin Inspector | Asset Store | AppsFlyer settings controls |
-| com.riseon.consent | 7.0.0, package.json/RiseOn | Consent before startup |
-| com.riseon.bootstrap | 6.0.0, package.json/RiseOn | Boot/recovery |
-| com.riseon.analytics | 6.0.0, package.json/RiseOn | Game API |
-| appsflyer-unity-plugin | 7.0.2, package.json/RiseOn | Vendor SDK |
-| com.cysharp.unitask | 2.5.11, package.json/OpenUPM | Async |
+| Unity 6000.7.0f1 or newer | Unity Hub | Editor and builds |
+| [Odin Inspector](https://odininspector.com) 4.1 | By hand from the Asset Store, before this package | Editor controls; every RiseOn package requires it |
+| `com.riseon.analytics` | Automatic, RiseOn registry | Game API |
+| `appsflyer-unity-plugin` | Automatic, RiseOn registry | AppsFlyer SDK |
+| `com.cysharp.unitask` | Automatic, OpenUPM registry | Async API |
+| `com.riseon.consent` | Automatic, RiseOn registry | Consent before the SDK starts |
+| `com.riseon.bootstrap` | Automatic, RiseOn registry | Boot steps and startup order |
 
-Package Manager resolves dependencies through configured registries even with Git installs. Install Odin first; otherwise RiseOn.Analytics.AppsFlyer.Requirements reports its absence. Android/iOS use the SDK; Editor validates/previews. Desktop/WebGL build without mobile keys, log one startup error, return Unsupported, and never call the SDK.
+Android and iOS use the SDK. The Editor validates and previews. Desktop and WebGL builds log one error at startup and never call the SDK.
 
 ## Installation
 
-Use RiseOn scopes com.riseon/appsflyer-unity-plugin and OpenUPM scopes com.cysharp/com.google. The Analytics page also offers Install.
+Install Odin Inspector first. Then add this to `Packages/manifest.json`. Keep the registries and packages the project already has.
 
 <!-- riseon:self-install -->
 ```json
 {
   "scopedRegistries": [
-    {
-      "name": "RiseOn",
-      "url": "https://upm.riseongamestudio.com",
-      "scopes": ["com.riseon", "appsflyer-unity-plugin"]
-    },
-    {
-      "name": "OpenUPM",
-      "url": "https://package.openupm.com",
-      "scopes": ["com.cysharp", "com.google"]
-    }
+    { "name": "RiseOn", "url": "https://upm.riseongamestudio.com", "scopes": ["com.riseon", "appsflyer-unity-plugin"] },
+    { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.google", "com.cysharp", "com.annulusgames"] }
   ],
   "dependencies": {
     "com.riseon.analytics.appsflyer": "6.0.3"
@@ -55,7 +47,11 @@ Use RiseOn scopes com.riseon/appsflyer-unity-plugin and OpenUPM scopes com.cysha
 ```
 <!-- /riseon:self-install -->
 
-Git: `https://github.com/riseongamestudio/Analytics.git?path=/AppsFlyer`; keep registries because the vendor SDK is served by RiseOn. Local: `"com.riseon.analytics.appsflyer":"file:D:/path/to/Analytics/AppsFlyer"`.
+Git: in Package Manager, choose **Add package from git URL** and enter `https://github.com/riseongamestudio/Analytics.git?path=/AppsFlyer`. Keep the registries above: the dependencies come from them.
+
+Local: set the dependency to a `file:` path, `"com.riseon.analytics.appsflyer": "file:D:/path/to/Analytics/AppsFlyer"`. Keep the registries above: the dependencies come from them.
+
+The Analytics page can also install this adapter with its **Install** button.
 
 ## Overview
 

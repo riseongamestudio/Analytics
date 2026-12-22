@@ -17,37 +17,31 @@ Firebase Analytics (Google calls it Google Analytics) is a service for [Analytic
 
 ## Requirements
 
-| Dependency | Version / installation | Purpose |
+| Dependency | Installation | Purpose |
 |---|---|---|
-| Unity | 6000.7.0f1 minimum, Unity Hub | Current compiler/API baseline; earlier Editors are unsupported |
-| Odin Inspector | Asset Store | Required uniformly by RiseOn, though this adapter does not use Odin directly |
-| com.riseon.consent | 7.0.0, package.json/RiseOn | Consent before startup |
-| com.riseon.bootstrap | 6.0.0, package.json/RiseOn | Boot/recovery |
-| com.riseon.analytics | 6.0.0, package.json/RiseOn | Game API |
-| com.riseon.firebase | 8.0.0, package.json/RiseOn | Firebase startup; provide the game's Firebase configuration |
-| com.google.firebase.analytics | 13.17.0, package.json/RiseOn | Vendor SDK |
-| com.cysharp.unitask | 2.5.11, package.json/OpenUPM | Async |
+| Unity 6000.7.0f1 or newer | Unity Hub | Editor and builds |
+| [Odin Inspector](https://odininspector.com) 4.1 | By hand from the Asset Store, before this package | Editor controls; every RiseOn package requires it |
+| `com.riseon.analytics` | Automatic, RiseOn registry | Game API |
+| `com.riseon.firebase` | Automatic, RiseOn registry | Starts Firebase with the game's configuration files |
+| `com.google.firebase.analytics` | Automatic, RiseOn registry | Firebase Analytics SDK |
+| `com.cysharp.unitask` | Automatic, OpenUPM registry | Async API |
+| `com.riseon.consent` | Automatic, RiseOn registry | Consent before the SDK starts |
+| `com.riseon.bootstrap` | Automatic, RiseOn registry | Boot steps and startup order |
 
-Package Manager resolves versions from Unity and configured registries even for Git installation. Install Odin first; otherwise only RiseOn.Analytics.Firebase.Requirements reports its absence. Android/iOS use the SDK; Editor validates/previews. Desktop/WebGL build without mobile keys/configuration, log one startup error, return NotApplicable from Boot and Unsupported from the sink, and never reference/call the native SDK on those target branches. Enable consent mode under AdMob > Privacy & messaging for UMP.
+Android and iOS use the SDK. The Editor validates and previews. Desktop and WebGL builds log one error at startup and never call the SDK.
+
+For UMP, enable consent mode in AdMob under **Privacy & messaging**.
 
 ## Installation
 
-Use the RiseOn registry for com.riseon/com.google.firebase and OpenUPM for com.cysharp/com.google. The specific Firebase scope wins over com.google. The Analytics page also offers Install.
+Install Odin Inspector first. Then add this to `Packages/manifest.json`. Keep the registries and packages the project already has.
 
 <!-- riseon:self-install -->
 ```json
 {
   "scopedRegistries": [
-    {
-      "name": "RiseOn",
-      "url": "https://upm.riseongamestudio.com",
-      "scopes": ["com.riseon", "com.google.firebase"]
-    },
-    {
-      "name": "OpenUPM",
-      "url": "https://package.openupm.com",
-      "scopes": ["com.cysharp", "com.google"]
-    }
+    { "name": "RiseOn", "url": "https://upm.riseongamestudio.com", "scopes": ["com.riseon", "com.google.firebase"] },
+    { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.google", "com.cysharp", "com.annulusgames"] }
   ],
   "dependencies": {
     "com.riseon.analytics.firebase": "6.0.1"
@@ -56,7 +50,11 @@ Use the RiseOn registry for com.riseon/com.google.firebase and OpenUPM for com.c
 ```
 <!-- /riseon:self-install -->
 
-Git: `https://github.com/riseongamestudio/Analytics.git?path=/Firebase`; retain all registries because the Firebase SDK is served by RiseOn. Local: `"com.riseon.analytics.firebase":"file:D:/path/to/Analytics/Firebase"`.
+Git: in Package Manager, choose **Add package from git URL** and enter `https://github.com/riseongamestudio/Analytics.git?path=/Firebase`. Keep the registries above: the dependencies come from them.
+
+Local: set the dependency to a `file:` path, `"com.riseon.analytics.firebase": "file:D:/path/to/Analytics/Firebase"`. Keep the registries above: the dependencies come from them.
+
+The Analytics page can also install this adapter with its **Install** button.
 
 ## Overview
 

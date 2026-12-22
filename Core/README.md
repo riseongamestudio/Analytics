@@ -21,39 +21,28 @@ Use static AnalyticsSdk to send events, revenue, and player properties to instal
 
 | Dependency | Installation | Purpose |
 |---|---|---|
-| Unity 6000.7.0f1 minimum | Unity Hub | Current compiler/API baseline; earlier Editors are unsupported; native acceptance remains a release gate |
-| Odin Inspector | Asset Store | Settings controls |
-| com.riseon.bootstrap 6.0.2 | package.json/RiseOn | Boot configuration/monitoring |
-| com.riseon.consent 7.0.2 | package.json/RiseOn | Services such as AppsFlyer wait for consent/ATT and receive later choice changes |
-| com.riseon.core 8.0.0 | package.json/RiseOn | Editor controls |
-| com.cysharp.unitask 2.5.11 | package.json/OpenUPM | Async APIs |
-| At least one service | [Firebase](https://github.com/riseongamestudio/Analytics/blob/main/Firebase/README.md) or [AppsFlyer](https://github.com/riseongamestudio/Analytics/blob/main/AppsFlyer/README.md), via Install or manifest | Event destination |
+| Unity 6000.7.0f1 or newer | Unity Hub | Editor and builds |
+| [Odin Inspector](https://odininspector.com) 4.1 | By hand from the Asset Store, before this package | Editor controls; every RiseOn package requires it |
+| `com.riseon.consent` | Automatic, RiseOn registry | Services wait for consent and ATT |
+| `com.riseon.core` | Automatic, RiseOn registry | Editor controls |
+| `com.cysharp.unitask` | Automatic, OpenUPM registry | Async API |
+| `com.riseon.bootstrap` | Automatic, RiseOn registry | Boot settings and monitoring |
+| At least one service: [Firebase](https://github.com/riseongamestudio/Analytics/blob/main/Firebase/README.md) or [AppsFlyer](https://github.com/riseongamestudio/Analytics/blob/main/AppsFlyer/README.md) | **Install** on the Analytics page, or the manifest | Where events go |
 
-Package Manager resolves versions from Unity/configured registries even with Git installs. Install Odin first; it is not on UPM. Without it, RiseOn.Analytics.Requirements reports one error. Android/iOS dispatch analytics. Desktop/WebGL build without mobile settings; Core and each adapter log one startup error and do not send, Boot returns NotApplicable and sinks Unsupported, including Firebase WebGL. Editor validates and logs Console previews without native calls.
+Android and iOS send events. The Editor checks them and prints previews in the Console. Desktop and WebGL builds log one error at startup and send nothing.
 
-Optional integrations:
-
-- With com.riseon.ads, every impression's revenue is bridged automatically. For manual LogAdRevenue, clear Link RiseOn Ads.
-- With com.riseon.iap, confirmed store purchases are bridged automatically. For manual LogPurchase, clear Link RiseOn Iap and log once after store confirmation.
+With `com.riseon.ads` installed, ad revenue is logged automatically. With `com.riseon.iap` installed, confirmed purchases are logged automatically. To log them yourself, clear **Link RiseOn Ads** or **Link RiseOn Iap**.
 
 ## Installation
 
-Configure RiseOn scope com.riseon and OpenUPM scopes com.cysharp/com.google for UniTask and Consent's External Dependency Manager.
+Install Odin Inspector first. Then add this to `Packages/manifest.json`. Keep the registries and packages the project already has.
 
 <!-- riseon:self-install -->
 ```json
 {
   "scopedRegistries": [
-    {
-      "name": "RiseOn",
-      "url": "https://upm.riseongamestudio.com",
-      "scopes": ["com.riseon"]
-    },
-    {
-      "name": "OpenUPM",
-      "url": "https://package.openupm.com",
-      "scopes": ["com.cysharp", "com.google"]
-    }
+    { "name": "RiseOn", "url": "https://upm.riseongamestudio.com", "scopes": ["com.riseon"] },
+    { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.google", "com.cysharp", "com.annulusgames"] }
   ],
   "dependencies": {
     "com.riseon.analytics": "6.0.2"
@@ -62,7 +51,9 @@ Configure RiseOn scope com.riseon and OpenUPM scopes com.cysharp/com.google for 
 ```
 <!-- /riseon:self-install -->
 
-Git dependencies still use registry versions: retain OpenUPM, and resolve Core/Consent through RiseOn or install their Git URLs first in that order. Add `https://github.com/riseongamestudio/Analytics.git?path=/Core` in Package Manager. Local: `"com.riseon.analytics":"file:D:/path/to/Analytics/Core"`.
+Git: in Package Manager, choose **Add package from git URL** and enter `https://github.com/riseongamestudio/Analytics.git?path=/Core`. Keep the registries above: the dependencies come from them.
+
+Local: set the dependency to a `file:` path, `"com.riseon.analytics": "file:D:/path/to/Analytics/Core"`. Keep the registries above: the dependencies come from them.
 
 ## Overview
 
