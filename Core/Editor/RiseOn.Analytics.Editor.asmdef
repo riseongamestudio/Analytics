@@ -2,6 +2,8 @@
   "name": "RiseOn.Analytics.Editor",
   "rootNamespace": "RiseOn.Analytics.Editor",
   "references": [
+    "RiseOn.Bootstrap",
+    "RiseOn.Bootstrap.Editor",
     "RiseOn.Analytics",
     "RiseOn.Core.Editor"
   ],
