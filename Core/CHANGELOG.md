@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 - A NaN or infinite parameter value throws `ArgumentException`.
+- The link to Bootstrap is the shared one, in the same place on every settings page.
 
 ## [6.0.2] - 2026-12-20
 

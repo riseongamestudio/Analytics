@@ -96,12 +96,7 @@ namespace RiseOn.Analytics.Editor {
         /// <summary>The whole page for one settings asset.</summary>
         internal static void Draw(AnalyticsSettings settings) {
             SettingsIssue.Draw(Issues());
-            using (var section = Section.Foldout("RiseOn.Analytics.Boot", "Bootstrap", "Configure startup order, progress and recovery in Bootstrap.", open: false)) {
-                if (section.Open) {
-                    EditorGUILayout.HelpBox("AnalyticsSdk.Boot prepares the installed services. Configure its order, progress and recovery in Bootstrap.", MessageType.Info);
-                    if (GUILayout.Button("Open Bootstrap")) { SettingsService.OpenProjectSettings("Project/RiseOn/Bootstrap"); GUIUtility.ExitGUI(); }
-                }
-            }
+            RiseOn.Bootstrap.Editor.BootSettingsNavigation.DrawLink(AnalyticsSdk.Boot);
             DrawRenames(settings);
             DrawApply(settings);
 
