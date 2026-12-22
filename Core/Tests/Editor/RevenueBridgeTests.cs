@@ -108,6 +108,8 @@ namespace RiseOn.Analytics.Tests {
         }
 
         private static void Revenue(bool ad) {
+            // The Editor service prints every revenue call.
+            LogAssert.Expect(LogType.Log, new Regex(ad ? "ad revenue" : "purchase p"));
             if (ad) AnalyticsSdk.LogAdRevenue(new AdRevenue("m", "n", "f", "u", 1, "USD", "p"));
             else AnalyticsSdk.LogPurchase(new PurchaseRevenue("p", 1, "USD", "confirmed"));
         }
