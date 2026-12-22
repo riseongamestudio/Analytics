@@ -79,7 +79,7 @@ namespace RiseOn.Analytics.Firebase {
 
         public async UniTask<AnalyticsStartResult> StartAsync() {
             if (!FirebaseSdk.IsReady) throw new InvalidOperationException("FirebaseSdk.Boot must succeed before Firebase Analytics.");
-            var consent = ConsentFlow.State ?? throw new InvalidOperationException("ConsentSdk.Boot must succeed before Firebase Analytics.");
+            var consent = ConsentSdk.State ?? throw new InvalidOperationException("ConsentSdk.Boot must succeed before Firebase Analytics.");
             await ApplyConsent(consent);
             return consent.ChildDirected ? AnalyticsStartResult.ChildDirected : AnalyticsStartResult.Started;
         }

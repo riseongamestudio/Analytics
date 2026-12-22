@@ -14,7 +14,7 @@ using UnityEngine;
 namespace RiseOn.Analytics.Tests {
     internal sealed class LifecycleStartupTests {
         private ConsentState? previous;
-        private static readonly PropertyInfo consent = typeof(ConsentFlow).GetProperty(nameof(ConsentFlow.State));
+        private static readonly PropertyInfo consent = typeof(ConsentSdk).GetProperty(nameof(ConsentSdk.State));
         private static readonly FieldInfo entries = typeof(AnalyticsSdk).GetField("sinks", BindingFlags.Static | BindingFlags.NonPublic);
 
         [OneTimeSetUp] public void BindProductionAssemblies() {
@@ -28,7 +28,7 @@ namespace RiseOn.Analytics.Tests {
         }
 
         [SetUp] public void SetUp() {
-            previous = ConsentFlow.State;
+            previous = ConsentSdk.State;
             AnalyticsSdk.ResetStatics();
             consent.SetValue(null, new ConsentState());
             AnalyticsSdk.Initialize();
@@ -47,7 +47,7 @@ namespace RiseOn.Analytics.Tests {
             var old = new Probe();
             AnalyticsSdk.Register(old);
             var oldStart = StartNative(old.Id);
-            var oldReady = AnalyticsSdk.WaitUntilStartedAsync(old.Id).AsTask();
+            var oldReady = Readiness(old.Id);
             Assert.That(oldStart.IsCompleted, Is.False);
             Assert.That(old.calls, Is.EqualTo(1));
             AnalyticsSdk.ResetStatics();
@@ -68,7 +68,7 @@ namespace RiseOn.Analytics.Tests {
                 Assert.That(replacementStart.IsCompleted, Is.False, "Old completion must not publish replacement readiness.");
                 replacement.pending.TrySetResult(AnalyticsStartResult.Started);
                 Assert.That(replacementStart.GetAwaiter().GetResult(), Is.EqualTo(AnalyticsStartResult.Started));
-                Assert.That(AnalyticsSdk.WaitUntilStartedAsync(replacement.Id).GetAwaiter().GetResult(), Is.EqualTo(AnalyticsStartResult.Started));
+                Assert.That(Readiness(replacement.Id).GetAwaiter().GetResult(), Is.EqualTo(AnalyticsStartResult.Started));
                 Assert.That(replacement.calls, Is.EqualTo(1));
             }
             Assert.That(staleError, Is.InstanceOf<OperationCanceledException>(), "A retired startup caller must not receive a successful result from its old session.");
@@ -87,7 +87,7 @@ namespace RiseOn.Analytics.Tests {
             AnalyticsSdk.Register(sink);
             var first = StartNative(sink.Id);
             var second = StartNative(sink.Id);
-            var ready = AnalyticsSdk.WaitUntilStartedAsync(sink.Id).AsTask();
+            var ready = Readiness(sink.Id);
             Assert.That(sink.calls, Is.EqualTo(1));
             sink.pending.TrySetResult(AnalyticsStartResult.Started);
             Assert.That(first.GetAwaiter().GetResult(), Is.EqualTo(AnalyticsStartResult.Started));
@@ -102,7 +102,7 @@ namespace RiseOn.Analytics.Tests {
             var failure = new InvalidOperationException("controlled native failure");
             sink.pending.TrySetException(failure);
             Assert.That(ReadError(startup), Is.SameAs(failure));
-            Assert.That(ReadError(AnalyticsSdk.WaitUntilStartedAsync(sink.Id).AsTask()), Is.SameAs(failure));
+            Assert.That(ReadError(Readiness(sink.Id)), Is.SameAs(failure));
             sink.pending = new UniTaskCompletionSource<AnalyticsStartResult>();
             startup = StartNative(sink.Id);
             sink.pending.TrySetResult(AnalyticsStartResult.Started);
@@ -117,8 +117,16 @@ namespace RiseOn.Analytics.Tests {
             Assert.That(sink.calls, Is.Zero);
         }
 
+        private static object Entry(string id) => ((IEnumerable)entries.GetValue(null)).Cast<object>().Single(value => ((IAnalyticsSink)value.GetType().GetField("Target").GetValue(value)).Id == id);
+
+        // What every caller of the running attempt waits on.
+        private static Task<AnalyticsStartResult> Readiness(string id) {
+            var sink = Entry(id);
+            return ((UniTaskCompletionSource<AnalyticsStartResult>)sink.GetType().GetField("ready", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(sink)).Task.AsTask();
+        }
+
         private static Task<AnalyticsStartResult> StartNative(string id) {
-            var sink = ((IEnumerable)entries.GetValue(null)).Cast<object>().Single(value => ((IAnalyticsSink)value.GetType().GetField("Target").GetValue(value)).Id == id);
+            var sink = Entry(id);
             // The Editor's public route intentionally previews. Exercise the same production
             // state machine with captured Android policy, never a native SDK implementation.
             var start = sink.GetType().GetMethod("StartAsync", BindingFlags.Instance | BindingFlags.NonPublic, null,

@@ -21,19 +21,17 @@ namespace RiseOn.Analytics {
         }
         public override UniTask<BootResult> ExecuteAsync(BootContext context, CancellationToken token) {
             try {
-                AnalyticsSdk.BeginBoot();
                 token.ThrowIfCancellationRequested();
                 context?.Begin(Stage.Initialize);
                 AnalyticsSdk.Initialize();
                 return UniTask.FromResult(Application.isEditor || Application.platform is RuntimePlatform.Android or RuntimePlatform.IPhonePlayer
                     ? BootResult.Succeeded(Application.isEditor ? "Editor preview" : "Consent decision")
                     : BootResult.NotApplicable("Analytics supports Android and iOS only.", true));
-            } catch (OperationCanceledException error) {
-                AnalyticsSdk.FailBridges(error);
+            } catch (OperationCanceledException) {
                 return UniTask.FromResult(BootResult.Canceled("Analytics startup canceled."));
             }
             catch (Exception error) {
-                AnalyticsSdk.FailBridges(error);
+                AnalyticsSdk.ReportFailedBoot(error);
                 return UniTask.FromResult(BootResult.Failed(new BootFailure("RiseOn.Analytics", error.GetType().Name, "Initialize", "Analytics startup failed", string.IsNullOrWhiteSpace(error.Message) ? "The SDK did not finish startup (" + error.GetType().Name + ")." : error.Message, new[] { BootAction.Retry }, exception: error)));
             }
         }

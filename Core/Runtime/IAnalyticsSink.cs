@@ -5,13 +5,13 @@ using RiseOn.Consent;
 namespace RiseOn.Analytics {
     /// <summary>
     /// One analytics service.<br/>
-    /// Its package registers it before the first scene and starts it through its BootStep; calls before readiness fail immediately.
+    /// Its package registers it before the first scene and starts it through its BootStep; calls made before it started are sent to it then.
     /// </summary>
     public interface IAnalyticsSink {
         /// <summary>The name the project settings know it by, e.g. firebase.</summary>
         string Id { get; }
 
-        /// <summary>What this service would refuse or cut in the event; every Log call faults before dispatch when any receiving service reports a problem.</summary>
+        /// <summary>What this service would refuse or cut in the event; an event is not sent, and one error names it, when any receiving service reports a problem.</summary>
         IEnumerable<string> Check(string name, IReadOnlyList<AnalyticsParameter> parameters);
 
         /// <summary>

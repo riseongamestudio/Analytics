@@ -14,8 +14,8 @@ namespace RiseOn.Analytics.Iap.Tests {
         private const BindingFlags Flags = BindingFlags.Static | BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
         [TestCase(0)] [TestCase(1)] [TestCase(2)]
         public async Task ConfirmedPurchaseSurvivesEveryBackgroundStartupWindow(int window) {
-            var consent = typeof(ConsentFlow).GetProperty(nameof(ConsentFlow.State));
-            var previous = ConsentFlow.State;
+            var consent = typeof(ConsentSdk).GetProperty(nameof(ConsentSdk.State));
+            var previous = ConsentSdk.State;
             AnalyticsSdk.ResetStatics();
             typeof(IapSdk).GetMethod("ResetStatics", Flags).Invoke(null, null);
             try {

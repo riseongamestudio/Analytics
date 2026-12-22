@@ -45,7 +45,7 @@ namespace RiseOn.Analytics.AppsFlyer {
                 return AnalyticsStartResult.Disabled;
             }
 
-            var consent = ConsentFlow.State ?? throw new InvalidOperationException("ConsentSdk.Boot must complete before AppsFlyer.");
+            var consent = ConsentSdk.State ?? throw new InvalidOperationException("ConsentSdk.Boot must complete before AppsFlyer.");
 
             // Attribution identifies the device for ad networks, which a game for children must not do.
             if (consent.ChildDirected) {

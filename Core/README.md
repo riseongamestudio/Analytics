@@ -66,23 +66,24 @@ Git dependencies still use registry versions: retain OpenUPM, and resolve Core/C
 
 ## Overview
 
-AnalyticsSdk.Boot runs after ConsentSdk.Boot. Adapter namespaces expose AnalyticsFirebaseSdk.Boot and AnalyticsAppsFlyerSdk.Boot; Firebase also Requires FirebaseSdk.Boot. Analytics steps default to Background. Await allowing outcomes before dispatch; calls before readiness fail instead of queuing. Configure stage/progress/recovery in Bootstrap and events at Project Settings > RiseOn > Analytics.
+AnalyticsSdk.Boot runs after ConsentSdk.Boot. Adapter namespaces expose AnalyticsFirebaseSdk.Boot and AnalyticsAppsFlyerSdk.Boot; Firebase also Requires FirebaseSdk.Boot. Analytics steps default to Background. Game calls never wait: one made before a service started is kept in call order and sent when it does. Configure stage/progress/recovery in Bootstrap and events at Project Settings > RiseOn > Analytics.
 
 ## Quick start
 
 ```csharp
-await AnalyticsSdk.Log(AnalyticsEvent.level_complete);
-await AnalyticsSdk.Log(AnalyticsEvent.level_fail, "level_id", "w1_l3");
-await AnalyticsSdk.Log(AnalyticsEvent.level_start, new AnalyticsParameter("level_id", "w1_l3"), new AnalyticsParameter("retry", 2));
-await AnalyticsSdk.SetUserProperty("cohort", "b");
+AnalyticsSdk.Log(AnalyticsEvent.level_complete);
+AnalyticsSdk.Log(AnalyticsEvent.level_fail, "level_id", "w1_l3");
+AnalyticsSdk.Log(AnalyticsEvent.level_start, new AnalyticsParameter("level_id", "w1_l3"), new AnalyticsParameter("retry", 2));
+AnalyticsSdk.SetUserProperty("cohort", "b");
 ```
 
 - Define Events and Apply event names to create AnalyticsEvent members.
 - Parameters are string/integer/floating point; numeric formatting uses InvariantCulture.
 - A single parameter accepts name/value directly. Exactly two parameters need explicit new AnalyticsParameter(...); target-typed new(...) is ambiguous (CS0121). Three or more permit shorthand.
-- Call on the Unity thread, inside async UniTask; await and handle failures. Log snapshots parameters before validation/dispatch so arrays may be reused.
+- Call on the Unity thread. No call is awaited or throws: a wrong event or parameter and a failed delivery are logged as errors. Log snapshots parameters so arrays may be reused.
+- Before a service starts it keeps up to 256 calls; later ones are dropped with a warning, revenue and purchases excepted.
 - Await Core/adapters' allowing outcomes. Failed uses Bootstrap Retry. Vendor startup cannot be canceled, so wait for SDK completion instead of starting parallel attempts.
-- WaitUntilStartedAsync("appsflyer") or another service ID returns Started, ChildDirected, Disabled for missing AppsFlyer keys, Unsupported outside mobile, or EditorPreview. Technical failures fault.
+- A service that ends ChildDirected, Disabled for missing AppsFlyer keys, Unsupported outside mobile, or EditorPreview drops its waiting calls silently. Its outcome is on its adapter's BootStep.
 - Configure automatic impression and purchase bridging as described under [Requirements](#requirements).
 - Revenue/purchases use each checked service's native standard-event API.
 
@@ -96,7 +97,7 @@ Services lists installed and known uninstalled packages alphabetically. Package 
 
 Ad Revenue and Purchase rows map to vendor standard APIs/reports. Columns represent installed services and Editor, with service logos/tooltips. All cells default enabled, including future rows. Editor only logs to Console; uncheck a cell to suppress it.
 
-Link RiseOn Ads and Link RiseOn Iap default enabled after their respective rows, and are disabled when the package is absent. Clear them for manual logging. The bridge retains session revenue until Core/Consent and each adapter finish startup; IAP granting/confirmation never waits for Analytics. Delivery goes once to each Started adapter, failed/canceled calls preserve cause/content, and nothing retries automatically or persists across sessions.
+Link RiseOn Ads and Link RiseOn Iap default enabled after their respective rows, and are disabled when the package is absent. Clear them for manual logging. Bridged revenue waits like every call until each adapter starts; IAP granting/confirmation never waits for Analytics. Delivery goes once to each Started adapter, a failed delivery logs its cause and content, and nothing retries it or persists it across sessions.
 
 To send a standard event as a custom event, uncheck that vendor's standard row before calling Log; otherwise duplicate-name validation turns red and blocks builds.
 
@@ -129,17 +130,16 @@ Removal searches source, open/unsaved scenes, prefabs, and ScriptableObjects und
 
 | Case | Result |
 |---|---|
-| Receiving-service validation failure | Log faults with all problems before any service dispatch, in every build |
-| Service startup failure | Boot Failed retains original exception and Retry; never becomes Disabled |
-| AppsFlyer child-directed policy | ChildDirected; calls finish without native dispatch |
-| SDK call throws | Task faults; other already-started service calls may finish, so avoid blind global retries |
-| Log receives a non-enum number | ArgumentException |
-| Before Boot/adapter readiness | InvalidOperationException; await step outcome |
+| Wrong or unknown event or parameter | One error names the event and every problem; nothing is sent |
+| Service startup failure | Boot Failed keeps the exception and offers Retry; one error counts the waiting calls, which are sent if the Retry succeeds |
+| AppsFlyer child-directed policy | ChildDirected; calls are dropped silently |
+| SDK call throws | One error names the service and the call; other services continue |
+| Call before the service started | Kept in order, sent when it starts |
 | Missing required mobile settings | Build stops until enabled-service configuration is repaired |
 | Desktop/WebGL | Build passes; Core/adapters log one startup error, registered services return Unsupported, no dispatch |
 | Empty AppsFlyer Dev Key / iOS App Store ID | Disabled after Consent, no dispatch; other services continue |
 
-Ads/IAP bridges and consent updates use Forget(); errors reach UniTaskScheduler.UnobservedTaskException. Monitor it in game error handling, or disable the bridge and await manually. Read original Boot exceptions; technical failures never become child policy. Firebase requires Core, Consent, and real Firebase; configure Consent after Firebase if UMP needs Firebase first.
+Read original Boot exceptions; technical failures never become child policy. Firebase requires Core, Consent, and real Firebase; configure Consent after Firebase if UMP needs Firebase first.
 
 ## Writing a service
 
@@ -150,7 +150,7 @@ Implement IAnalyticsSink, register before the first scene, and define an adapter
 private static void Register() => AnalyticsSdk.Register(new MySink());
 ```
 
-StartAsync returns UniTask<AnalyticsStartResult>: throw technical errors, reserve ChildDirected for policy, and Disabled for explicit configuration. Core returns Unsupported before sink startup outside mobile. Dispatch returns UniTask when the bridge accepts the call, without server-receipt guarantees. Revenue/purchase structs are passed by value.
+StartAsync returns UniTask<AnalyticsStartResult>: throw technical errors, reserve ChildDirected for policy, and Disabled for explicit configuration. Core returns Unsupported before sink startup outside mobile. A sink method returns a UniTask that completes when the vendor SDK accepts the call, without server-receipt guarantees; a faulted one is logged. Revenue/purchase structs are passed by value.
 
 Editor adapters call AnalyticsEditor.RegisterService in InitializeOnLoadMethod to appear in Services and validate builds. eventProblems validates per-service event names; standardEvents declares named vendor standard events to prevent custom duplicates. icon labels Events/Standard Events columns, otherwise service names appear. An expand callback synchronizes all nested settings, including collapsed trees, on Alt+click of Services/service rows.
 

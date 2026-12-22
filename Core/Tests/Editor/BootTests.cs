@@ -27,9 +27,9 @@ namespace RiseOn.Analytics.Tests {
         }
 
         private ConsentState? previous;
-        private static readonly PropertyInfo consent = typeof(ConsentFlow).GetProperty(nameof(ConsentFlow.State));
+        private static readonly PropertyInfo consent = typeof(ConsentSdk).GetProperty(nameof(ConsentSdk.State));
         [SetUp] public void SetUp() {
-            previous = ConsentFlow.State;
+            previous = ConsentSdk.State;
             consent.SetValue(null, null);
             AnalyticsSdk.ResetStatics();
         }
@@ -37,12 +37,13 @@ namespace RiseOn.Analytics.Tests {
             AnalyticsSdk.ResetStatics();
             consent.SetValue(null, previous);
         }
-        [Test] public void RegistrationDoesNotStartOrQueueCalls() {
+        [Test] public void RegistrationDoesNotStartTheServiceAndEarlyCallsDoNotThrow() {
             var sink = new Probe();
             AnalyticsSdk.Register(sink);
+            AnalyticsSdk.SetUserId("test");
             Assert.That(sink.calls, Is.Zero);
-            Assert.Throws<InvalidOperationException>(() => AnalyticsSdk.SetUserId("test"));
-            Assert.Throws<InvalidOperationException>(() => AnalyticsSdk.WaitUntilStartedAsync(sink.Id));
+            Assert.That(AnalyticsSdk.IsReady, Is.False);
+            Assert.Throws<InvalidOperationException>(() => AnalyticsSdk.StartAsync(sink.Id));
         }
         [Test] public async Task MissingConsentIsARealFailureAndRetryPreservesReason() {
             var result = await AnalyticsSdk.Boot.ExecuteAsync(null, default);
@@ -56,19 +57,17 @@ namespace RiseOn.Analytics.Tests {
         [Test] public async Task CanceledAttemptDoesNotMakeCoreReady() {
             var result = await AnalyticsSdk.Boot.ExecuteAsync(null, new CancellationToken(true));
             Assert.That(result.Outcome, Is.EqualTo(BootOutcome.Canceled));
-            Assert.Throws<InvalidOperationException>(() => AnalyticsSdk.SetUserProperty("cohort", "a"));
+            Assert.That(AnalyticsSdk.IsReady, Is.False);
         }
         [Test] public async Task EditorPreviewUsesStepWithoutNativeCallsAndAllowsMultipleObservers() {
             consent.SetValue(null, new ConsentState());
             await AnalyticsSdk.Boot.ExecuteAsync(null, default);
             var sink = new Probe();
             AnalyticsSdk.Register(sink);
-            Assert.Throws<InvalidOperationException>(() => AnalyticsSdk.SetUserId("test"));
-            await AssertFault(AnalyticsSdk.WaitUntilStartedAsync(sink.Id));
+            AnalyticsSdk.SetUserId("waiting");
             Assert.That(await AnalyticsSdk.StartAsync(sink.Id), Is.EqualTo(AnalyticsStartResult.EditorPreview));
-            Assert.That(await AnalyticsSdk.WaitUntilStartedAsync(sink.Id), Is.EqualTo(AnalyticsStartResult.EditorPreview));
-            Assert.That(await AnalyticsSdk.WaitUntilStartedAsync(sink.Id), Is.EqualTo(AnalyticsStartResult.EditorPreview));
-            await AnalyticsSdk.SetUserId("test");
+            Assert.That(await AnalyticsSdk.StartAsync(sink.Id), Is.EqualTo(AnalyticsStartResult.EditorPreview));
+            AnalyticsSdk.SetUserId("test");
             Assert.That(sink.calls, Is.Zero);
         }
         [Test] public void CoreDeclaresConsentAndDefaultsToBackground() {
@@ -117,10 +116,6 @@ namespace RiseOn.Analytics.Tests {
                 GC.WaitForPendingFinalizers();
                 yield return null;
             }
-        }
-        private static async Task AssertFault(UniTask<AnalyticsStartResult> task) {
-            try { await task; Assert.Fail("An unstarted adapter must not wait indefinitely."); }
-            catch (InvalidOperationException) { }
         }
         private sealed class Probe : IAnalyticsSink {
             public int calls;

@@ -3,7 +3,10 @@
 ## [Unreleased]
 
 - **Breaking:** needs RiseOn.Bootstrap 7, whose boot steps return `UniTask`.
-- A NaN or infinite parameter value throws `ArgumentException`.
+- **Breaking:** `Log`, `LogAdRevenue`, `LogPurchase`, `SetUserId` and `SetUserProperty` return `void`. Calls made before a service started are kept and sent when it does (256 per service; revenue and purchases are never dropped), and errors are logged instead of thrown.
+- **Breaking:** `WaitUntilStartedAsync` is removed; `IsReady` says whether Boot succeeded. `Register` and `StartAsync` are for adapters and hidden from completion.
+- **Breaking:** needs the RiseOn.Consent with `ConsentSdk`.
+- An event with a NaN or infinite parameter is not sent, and one error names it.
 - The link to Bootstrap is the shared one, in the same place on every settings page.
 
 ## [6.0.2] - 2026-12-20

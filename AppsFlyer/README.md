@@ -65,8 +65,8 @@ AnalyticsSdk sends events/revenue to AppsFlyer. AnalyticsAppsFlyerSdk.Boot in Ri
 
 1. Install Core and this adapter, then open Project Settings > RiseOn > Analytics.
 2. Set Services > AppsFlyer > Dev Key for Android; also provide App Store ID for iOS. Leave the corresponding key empty when unused on that target.
-3. Declare events, Apply event names, and await AnalyticsSdk.Log(...) following [Core](https://github.com/riseongamestudio/Analytics/blob/main/Core/README.md#quick-start).
-4. Await AnalyticsSdk.WaitUntilStartedAsync("appsflyer") and handle task failures. Disabled means empty keys; ChildDirected means the service deliberately does not start for children.
+3. Declare events, Apply event names, and call AnalyticsSdk.Log(...) following [Core](https://github.com/riseongamestudio/Analytics/blob/main/Core/README.md#quick-start).
+4. Read the outcome with await AnalyticsAppsFlyerSdk.Boot.WhenReady(). Disabled means empty keys; ChildDirected means the service deliberately does not start for children.
 
 ## Project settings
 
@@ -84,7 +84,7 @@ Enabled iOS builds reject External Dependency Manager 1.2.187+ Swift Package Man
 
 Missing settings/Dev Key yields Disabled on both targets; missing App Store ID disables only iOS. Whitespace is normalized. The step after Consent logs an informational reason without calling SDK; other services continue. Editor still previews names/routing.
 
-With valid keys, await AnalyticsAppsFlyerSdk.Boot.WhenReady(). After Core and Consent, the adapter calls init, enableTCFDataCollection(true), then start. In EU regions the SDK reads form-written TCF data; iOS ATT has already been answered, so the first session has both. Child Directed prevents startup and WaitUntilStartedAsync returns ChildDirected.
+With valid keys, await AnalyticsAppsFlyerSdk.Boot.WhenReady(). After Core and Consent, the adapter calls init, enableTCFDataCollection(true), then start. In EU regions the SDK reads form-written TCF data; iOS ATT has already been answered, so the first session has both. Child Directed prevents startup; the BootStep reports it as skipped.
 
 Await Analytics APIs for native bridge/dispatch failures. Bridge completion does not prove server receipt. Core Check rejects null/default/duplicate parameters before dictionary creation.
 
