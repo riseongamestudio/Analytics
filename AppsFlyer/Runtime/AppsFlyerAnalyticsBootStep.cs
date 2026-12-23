@@ -14,7 +14,7 @@ namespace RiseOn.Analytics.AppsFlyer {
     internal sealed class AppsFlyerAnalyticsBootStep : BootStep {
         internal enum Stage { Initialize }
         public override BootStepSettings CreateDefaults() {
-            var result = new BootStepSettings { Background = true };
+            var result = new BootStepSettings { Background = true, Options = new BootFailureOptions() };
             result.Stages.Add(new("Initialize", "Preparing analytics"));
             return result;
         }
@@ -40,12 +40,8 @@ namespace RiseOn.Analytics.AppsFlyer {
                 };
             } catch (OperationCanceledException) { return BootResult.Canceled("AppsFlyer Analytics startup canceled."); }
             catch (Exception error) {
-                return BootResult.Failed(new BootFailure("RiseOn.Analytics.AppsFlyer", error.GetType().Name, "Initialize", "AppsFlyer Analytics startup failed", string.IsNullOrWhiteSpace(error.Message) ? "The SDK did not finish startup (" + error.GetType().Name + ")." : error.Message, new[] { BootAction.Retry }, exception: error));
+                return BootResult.Failed(new BootFailure("RiseOn.Analytics.AppsFlyer", error.GetType().Name, "Initialize", "AppsFlyer Analytics startup failed", string.IsNullOrWhiteSpace(error.Message) ? "The SDK did not finish startup (" + error.GetType().Name + ")." : error.Message, exception: error));
             }
-        }
-        public override UniTask<BootResult> RecoverAsync(BootAction action, BootContext context, CancellationToken token) {
-            if (action is not BootAction.Retry) throw new InvalidOperationException("This analytics step supports Retry only.");
-            return ExecuteAsync(context, token);
         }
     }
 }

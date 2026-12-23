@@ -44,7 +44,7 @@ Install Odin Inspector first. Then add this to `Packages/manifest.json`. Keep th
     { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.google", "com.cysharp", "com.annulusgames"] }
   ],
   "dependencies": {
-    "com.riseon.analytics.firebase": "7.0.0"
+    "com.riseon.analytics.firebase": "8.0.0"
   }
 }
 ```
@@ -80,7 +80,7 @@ This adapter needs no code of its own. To check that it works, run on a device, 
 
 Ad/purchase standard events send only when Firebase is checked for that row in Standard Events. Google Play Linked is under Services > Firebase Analytics and saves to Assets/RiseOn/Analytics.Firebase/Resources/RiseOnFirebaseAnalyticsSettings.asset. Link the project under Firebase Console > Project settings > Integrations.
 
-Await AnalyticsFirebaseSdk.Boot.WhenReady() before dispatch. Failed retains the original exception and offers Retry; Editor follows the same step without native calls. Pre-readiness calls fail immediately.
+Await AnalyticsFirebaseSdk.Boot.WhenReady() before dispatch. Failed retains the original exception; Editor follows the same step without native calls. Pre-readiness calls fail immediately.
 
 ## Firebase naming rules
 

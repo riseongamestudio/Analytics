@@ -45,7 +45,7 @@ Install Odin Inspector first. Then add this to `Packages/manifest.json`. Keep th
     { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.google", "com.cysharp", "com.annulusgames"] }
   ],
   "dependencies": {
-    "com.riseon.analytics": "7.0.0"
+    "com.riseon.analytics": "8.0.0"
   }
 }
 ```
@@ -81,7 +81,7 @@ public sealed class LevelEvents : MonoBehaviour {
 - A single parameter accepts name/value directly. Exactly two parameters need explicit new AnalyticsParameter(...); target-typed new(...) is ambiguous (CS0121). Three or more permit shorthand.
 - Call on the Unity thread. No call is awaited or throws: a wrong event or parameter and a failed delivery are logged as errors. Log snapshots parameters so arrays may be reused.
 - Before a service starts it keeps up to 256 calls; later ones are dropped with a warning, revenue and purchases excepted.
-- Await Core/adapters' allowing outcomes. Failed uses Bootstrap Retry. Vendor startup cannot be canceled, so wait for SDK completion instead of starting parallel attempts.
+- Await Core/adapters' allowing outcomes. **On failure** in the step on the Bootstrap page decides what follows a failure; the default is to continue. Vendor startup cannot be canceled, so wait for SDK completion instead of starting parallel attempts.
 - A service that ends ChildDirected, Disabled for missing AppsFlyer keys, Unsupported outside mobile, or EditorPreview drops its waiting calls silently. Its outcome is on its adapter's BootStep.
 - Configure automatic impression and purchase bridging as described under [Requirements](#requirements).
 - Revenue/purchases use each checked service's native standard-event API.
@@ -130,7 +130,7 @@ Removal searches source, open/unsaved scenes, prefabs, and ScriptableObjects und
 | Case | Result |
 |---|---|
 | Wrong or unknown event or parameter | One error names the event and every problem; nothing is sent |
-| Service startup failure | Boot Failed keeps the exception and offers Retry; one error counts the waiting calls, which are sent if the Retry succeeds |
+| Service startup failure | Boot keeps the exception and the game continues; one error counts the waiting calls, which are sent if a later attempt succeeds |
 | AppsFlyer child-directed policy | ChildDirected; calls are dropped silently |
 | SDK call throws | One error names the service and the call; other services continue |
 | Call before the service started | Kept in order, sent when it starts |

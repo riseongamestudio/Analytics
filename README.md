@@ -23,7 +23,7 @@ UPM installs the dependencies listed in each `package.json`. Registry scopes:
 
 ## Publishing
 
-Use package-prefixed tags, for example com.riseon.analytics/1.0.0, com.riseon.analytics.firebase/1.0.0, and com.riseon.analytics.appsflyer/1.0.0.
+Use package-prefixed tags, for example com.riseon.analytics/8.0.0, com.riseon.analytics.firebase/8.0.0, and com.riseon.analytics.appsflyer/8.0.0.
 
 ## License
 

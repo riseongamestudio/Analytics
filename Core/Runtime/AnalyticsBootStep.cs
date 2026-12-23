@@ -9,7 +9,7 @@ namespace RiseOn.Analytics {
     internal sealed class AnalyticsBootStep : BootStep {
         internal enum Stage { Initialize }
         public override BootStepSettings CreateDefaults() {
-            var result = new BootStepSettings { Background = true };
+            var result = new BootStepSettings { Background = true, Options = new BootFailureOptions() };
             result.Stages.Add(new("Initialize", "Preparing analytics"));
             return result;
         }
@@ -32,12 +32,8 @@ namespace RiseOn.Analytics {
             }
             catch (Exception error) {
                 AnalyticsSdk.ReportFailedBoot(error);
-                return UniTask.FromResult(BootResult.Failed(new BootFailure("RiseOn.Analytics", error.GetType().Name, "Initialize", "Analytics startup failed", string.IsNullOrWhiteSpace(error.Message) ? "The SDK did not finish startup (" + error.GetType().Name + ")." : error.Message, new[] { BootAction.Retry }, exception: error)));
+                return UniTask.FromResult(BootResult.Failed(new BootFailure("RiseOn.Analytics", error.GetType().Name, "Initialize", "Analytics startup failed", string.IsNullOrWhiteSpace(error.Message) ? "The SDK did not finish startup (" + error.GetType().Name + ")." : error.Message, exception: error)));
             }
-        }
-        public override UniTask<BootResult> RecoverAsync(BootAction action, BootContext context, CancellationToken token) {
-            if (action is not BootAction.Retry) throw new InvalidOperationException("Analytics supports Retry only.");
-            return ExecuteAsync(context, token);
         }
     }
 }

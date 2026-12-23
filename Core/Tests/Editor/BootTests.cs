@@ -51,7 +51,7 @@ namespace RiseOn.Analytics.Tests {
             Assert.That(result.Failure.Exception, Is.TypeOf<InvalidOperationException>());
             Assert.That(result.Failure.Message, Does.Contain("ConsentSdk.Boot"));
             consent.SetValue(null, new ConsentState());
-            result = await AnalyticsSdk.Boot.RecoverAsync(BootAction.Retry, null, default);
+            result = await AnalyticsSdk.Boot.ExecuteAsync(null, default);
             Assert.That(result.Outcome, Is.EqualTo(BootOutcome.Succeeded));
         }
         [Test] public async Task CanceledAttemptDoesNotMakeCoreReady() {
@@ -88,7 +88,7 @@ namespace RiseOn.Analytics.Tests {
                 var result = await AnalyticsSdk.Boot.ExecuteAsync(null, default);
                 Assert.That(result.Outcome, Is.EqualTo(BootOutcome.Failed));
                 consent.SetValue(null, new ConsentState());
-                result = await AnalyticsSdk.Boot.RecoverAsync(BootAction.Retry, null, default);
+                result = await AnalyticsSdk.Boot.ExecuteAsync(null, default);
                 Assert.That(result.Outcome, Is.EqualTo(BootOutcome.Succeeded));
             }
         }
