@@ -21,11 +21,11 @@ AppsFlyer is a service for [Analytics Core](https://github.com/riseongamestudio/
 |---|---|---|
 | Unity | 6000.7.0f1 minimum, Unity Hub | Current compiler/API baseline; earlier Editors are unsupported |
 | Odin Inspector | Asset Store | AppsFlyer settings controls |
-| com.riseon.consent | 7.0.0, package.json/RiseOn | Consent before startup |
-| com.riseon.bootstrap | 6.0.0, package.json/RiseOn | Boot/recovery |
-| com.riseon.analytics | 6.0.0, package.json/RiseOn | Game API |
-| appsflyer-unity-plugin | 7.0.2, package.json/RiseOn | Vendor SDK |
-| com.cysharp.unitask | 2.5.11, package.json/OpenUPM | Async |
+| com.riseon.consent | Automatic, RiseOn registry | Consent before startup |
+| com.riseon.bootstrap | Automatic, RiseOn registry | Boot/recovery |
+| com.riseon.analytics | Automatic, RiseOn registry | Game API |
+| appsflyer-unity-plugin | Automatic, RiseOn registry | Vendor SDK |
+| com.cysharp.unitask | Automatic, OpenUPM registry | Async |
 
 Package Manager resolves dependencies through configured registries even with Git installs. Install Odin first; otherwise RiseOn.Analytics.AppsFlyer.Requirements reports its absence. Android/iOS use the SDK; Editor validates/previews. Desktop/WebGL build without mobile keys, log one startup error, return Unsupported, and never call the SDK.
 
