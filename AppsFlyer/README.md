@@ -41,7 +41,7 @@ Install Odin Inspector first. Then add this to `Packages/manifest.json`. Keep th
     { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.google", "com.cysharp", "com.annulusgames"] }
   ],
   "dependencies": {
-    "com.riseon.analytics.appsflyer": "7.0.0"
+    "com.riseon.analytics.appsflyer": "7.0.1"
   }
 }
 ```
@@ -82,7 +82,7 @@ Enabled iOS builds reject External Dependency Manager 1.2.187+ Swift Package Man
 
 Missing settings/Dev Key yields Disabled on both targets; missing App Store ID disables only iOS. Whitespace is normalized. The step after Consent logs an informational reason without calling SDK; other services continue. Editor still previews names/routing.
 
-With valid keys, await AnalyticsAppsFlyerSdk.Boot.WhenReady(). After Core and Consent, the adapter calls init, enableTCFDataCollection(true), then start. In EU regions the SDK reads form-written TCF data; iOS ATT has already been answered, so the first session has both. Child Directed prevents startup; the BootStep reports it as skipped.
+With valid keys, await AnalyticsAppsFlyerSdk.Boot.WhenReady(). After Core and Consent, the adapter calls init, enableTCFDataCollection(true), then registerSessionReadyListener. The SDK reports each foreground as ready and the adapter answers with start, so the cold start and every return to the app send a session. In EU regions the SDK reads form-written TCF data; iOS ATT has already been answered, so the first session has both. Child Directed prevents startup; the BootStep reports it as skipped.
 
 Await Analytics APIs for native bridge/dispatch failures. Bridge completion does not prove server receipt. Core Check rejects null/default/duplicate parameters before dictionary creation.
 

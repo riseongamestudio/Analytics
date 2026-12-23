@@ -1,6 +1,7 @@
 {
   "name": "RiseOn.Analytics.AppsFlyer.Tests",
   "references": [
+    "AppsFlyer",
     "RiseOn.Analytics",
     "RiseOn.Analytics.AppsFlyer",
     "RiseOn.Bootstrap",

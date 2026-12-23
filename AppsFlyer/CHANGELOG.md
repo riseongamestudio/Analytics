@@ -1,5 +1,9 @@
 # Change log
 
+## [7.0.1] - 2026-12-23
+
+- **Fixed:** no session reached AppsFlyer, so installs and launches were missing. The SDK 7 session-ready listener is now registered and every foreground starts its session.
+
 ## [7.0.0] - 2026-12-23
 
 - **Breaking:** needs RiseOn.Bootstrap 7, RiseOn.Consent 8 and RiseOn.Analytics 7; its boot step returns `UniTask`.
