@@ -1,5 +1,9 @@
 # Change log
 
+## [6.0.4] - 2026-12-23
+
+- **Fixed:** no session reached AppsFlyer, so installs and launches were missing. The SDK 7 session-ready listener is now registered and every foreground starts its session.
+
 ## [6.0.3] - 2026-12-19
 
 - Publish AppsFlyer after the Analytics Core 6.0.1 registry index is live.

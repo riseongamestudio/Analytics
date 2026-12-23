@@ -15,6 +15,8 @@ namespace RiseOn.Analytics.AppsFlyer {
     internal sealed class AppsFlyerSink : IAnalyticsSink {
         public const string SinkId = "appsflyer";
 
+        private static SDK receiver;
+
         public string Id => SinkId;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -53,15 +55,36 @@ namespace RiseOn.Analytics.AppsFlyer {
                 return AnalyticsStartResult.ChildDirected;
             }
 
-            await SDK.init(settings.DevKey, ios ? settings.AppleAppId : null);
+            await StartSdk(settings.DevKey, ios ? settings.AppleAppId : null, settings.DebugLog && Debug.isDebugBuild);
+            return AnalyticsStartResult.Started;
+        }
+
+        // SDK 7 sends no session by itself: it reports each foreground as ready, and only start() called after that report opens the session.
+        private static async UniTask StartSdk(string devKey, string appleAppId, bool debug) {
+            // Native events reach C# only through a GameObject that carries the AppsFlyer component.
+            if (receiver == null) {
+                receiver = new GameObject("RiseOn.Analytics.AppsFlyer").AddComponent<SDK>();
+                if (Application.isPlaying) UnityEngine.Object.DontDestroyOnLoad(receiver.gameObject);
+            }
+
+            SDK.OnSessionReady -= StartSession;
+            SDK.OnSessionReady += StartSession;
+            await SDK.init(devKey, appleAppId, receiver);
             if (!SDK.isRPCBridgeAvailable()) {
                 throw new InvalidOperationException("AppsFlyer's native bridge is missing from the build.");
             }
 
-            if (settings.DebugLog && Debug.isDebugBuild) await SDK.enableDebug(true);
+            if (debug) await SDK.enableDebug(true);
             await SDK.enableTCFDataCollection(true);
-            await SDK.start();
-            return AnalyticsStartResult.Started;
+            await SDK.registerSessionReadyListener();
+        }
+
+        private static async void StartSession(object sender, EventArgs args) {
+            try {
+                await SDK.start();
+            } catch (Exception error) {
+                Debug.LogError($"Analytics AppsFlyer: the session did not start. {error}");
+            }
         }
 
         public UniTask ApplyConsent(ConsentState consent) { return UniTask.CompletedTask; }
