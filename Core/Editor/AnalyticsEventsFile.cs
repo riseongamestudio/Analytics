@@ -213,7 +213,7 @@ namespace RiseOn.Analytics.Editor {
         }
 
         private static string FileText() {
-            return File.Exists(FilePath) ? File.ReadAllText(FilePath) : "";
+            return GeneratedText.Read(FilePath);
         }
 
         private static string LoadAppliedJson() {
