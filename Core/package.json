@@ -1,11 +1,11 @@
 {
   "name": "com.riseon.analytics",
-  "version": "8.0.0",
+  "version": "8.0.1",
   "displayName": "RiseOn Analytics",
   "description": "One static API for the game's analytics: events, ad revenue, purchases and user properties go to every installed service, each started through its BootStep after declared prerequisites and taking only the events the project settings send it",
   "unity": "6000.7",
   "unityRelease": "0f1",
-  "documentationUrl": "https://github.com/riseongamestudio/Analytics/blob/com.riseon.analytics/8.0.0/Core/README.md",
+  "documentationUrl": "https://github.com/riseongamestudio/Analytics/blob/com.riseon.analytics/8.0.1/Core/README.md",
   "author": {
     "name": "RiseOn"
   },

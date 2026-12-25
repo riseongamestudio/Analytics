@@ -14,7 +14,7 @@ namespace RiseOn.Analytics.AppsFlyer {
     internal sealed class AppsFlyerAnalyticsBootStep : BootStep {
         internal enum Stage { Initialize }
         public override BootStepSettings CreateDefaults() {
-            var result = new BootStepSettings { Background = true, Options = new BootFailureOptions() };
+            var result = new BootStepSettings { Background = true, Options = new BootFailureOptions { Title = "Can't start a game service", Message = "Try again, or play without it.", ContinueFromAttempt = 1 } };
             result.Stages.Add(new("Initialize", "Preparing analytics"));
             return result;
         }
