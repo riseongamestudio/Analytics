@@ -61,7 +61,7 @@ Settings are saved in `Assets/RiseOn/Analytics.Adjust/Resources/RiseOnAdjustSett
 | Analytics call | Adjust behavior |
 |---|---|
 | `Log` | Platform event token and callback parameters |
-| `LogAdRevenue` | AdMob/MAX source, or `publisher_sdk` for other mediations; network, unit, placement, currency and value |
+| `LogAdRevenue` | AdMob, MAX or LevelPlay source, or `publisher_sdk` for other mediations; network, unit, placement, currency and value |
 | `LogPurchase` | Purchase event token, currency and paid amount; store order/transaction ID for deduplication; product and quantity |
 | `SetUserId` | External user ID; null/empty removes it |
 | `SetUserProperty` | No operation; Adjust has no equivalent property table |
