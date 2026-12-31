@@ -2,6 +2,7 @@
 
 ## [8.1.0] - 2026-12-31
 
+- Show dashboard code fields only while their event is enabled for that service; offer project-wide SPM enablement from settings and CLI.
 - Add optional per-service, per-platform dashboard event codes to custom events and standard purchases without changing logical event names or existing routing.
 - Show code fields only for installed services that declare them; show blank codes as skipped and report malformed or duplicate codes as issues.
 - Add the typed `analytics.event-code.set` action, reusable provider settings creation and the Adjust install row.

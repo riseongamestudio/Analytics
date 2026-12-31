@@ -259,7 +259,7 @@ namespace RiseOn.Analytics.Editor {
                     }
 
                     DrawFromPack(Rect.MinMaxRect(table.End, row.y, row.xMax, row.yMax), standard, root);
-                    foreach (var service in AnalyticsEditor.services.Where(service => service.EventCodes?.Standards.Contains(standard) == true)) {
+                    foreach (var service in AnalyticsEditor.services.Where(service => service.EventCodes?.Standards.Contains(standard) == true && settings.Takes(service.Id, standard))) {
                         var entry = settings.standardEventCodes.FirstOrDefault(entry => entry.standardEvent == standard);
                         DrawCodes(settings, service, entry?.codes, () => {
                             entry = new AnalyticsStandardEventCode { standardEvent = standard };
@@ -361,7 +361,7 @@ namespace RiseOn.Analytics.Editor {
                         EditorUtility.SetDirty(settings);
                     }
 
-                    foreach (var service in AnalyticsEditor.services.Where(service => service.EventCodes != null)) DrawCodes(settings, service, entry.codes, () => entry.codes, property.UnityPropertyPath + ".codes");
+                    foreach (var service in AnalyticsEditor.services.Where(service => service.EventCodes != null && entry.Sends(service.Id))) DrawCodes(settings, service, entry.codes, () => entry.codes, property.UnityPropertyPath + ".codes");
 
                     var descriptionField = Rect.MinMaxRect(table.End, value.y, value.xMax, value.yMax);
                     if (descriptionField.width <= 0) return;

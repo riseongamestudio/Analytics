@@ -35,7 +35,7 @@ namespace RiseOn.Analytics.Adjust {
             if (StartPolicy(settings, IOS, state) is { } skipped) return UniTask.FromResult(skipped);
             var consent = state.Value;
             ApplyPrivacy(consent);
-            SDK.InitSdk(Configuration(settings, IOS, Application.isEditor || Debug.isDebugBuild, consent.ChildDirected));
+            SDK.InitSdk(Configuration(settings, IOS, Application.isEditor || Debug.isDebugBuild));
             started = true;
             return UniTask.FromResult(AnalyticsStartResult.Started);
         }
@@ -47,23 +47,20 @@ namespace RiseOn.Analytics.Adjust {
             return consent.Value.ChildDirected ? AnalyticsStartResult.ChildDirected : null;
         }
 
-        internal static AdjustConfig Configuration(AdjustSettings settings, bool ios, bool debug, bool childDirected) {
+        internal static AdjustConfig Configuration(AdjustSettings settings, bool ios, bool debug) {
             return new AdjustConfig(settings.AppToken(ios), settings.Environment(debug), true) {
                 LogLevel = settings.LogLevel(debug),
-                IsCoppaComplianceEnabled = childDirected,
-                IsPlayStoreKidsComplianceEnabled = childDirected && !ios,
-                IsAppTrackingTransparencyUsageEnabled = false,
                 IsDeferredDeeplinkOpeningEnabled = false
             };
         }
 
         internal static bool MeasurementAllowed(ConsentState consent) => !consent.ChildDirected && (!consent.GdprApplies || consent.HasUserConsent);
         internal static AdjustThirdPartySharing Sharing(ConsentState consent) {
-            var allowed = !consent.GdprApplies && MeasurementAllowed(consent) && !consent.DoNotSell && consent.TrackingAuthorized;
+            var allowed = consent.AdUserData && !consent.DoNotSell && !consent.ChildDirected;
             var sharing = new AdjustThirdPartySharing(allowed);
             sharing.AddGranularOption("google_dma", "eea", consent.GdprApplies ? "1" : "0");
-            sharing.AddGranularOption("google_dma", "ad_user_data", allowed ? "1" : "0");
-            sharing.AddGranularOption("google_dma", "ad_personalization", allowed ? "1" : "0");
+            sharing.AddGranularOption("google_dma", "ad_user_data", consent.AdUserData ? "1" : "0");
+            sharing.AddGranularOption("google_dma", "ad_personalization", consent.AdPersonalization ? "1" : "0");
             return sharing;
         }
 
@@ -89,7 +86,7 @@ namespace RiseOn.Analytics.Adjust {
         }
 
         internal static AdjustAdRevenue AdData(AdRevenue revenue) {
-            var source = revenue.Mediation switch { "admob" => "admob_sdk", "max" => "applovin_max_sdk", "levelplay" => "ironsource_sdk", _ => throw new ArgumentException("Unknown ad revenue mediation: " + revenue.Mediation) };
+            var source = revenue.Mediation switch { "admob" => "admob_sdk", "max" => "applovin_max_sdk", "levelplay" => "ironsource_sdk", _ => "publisher_sdk" };
             var data = new AdjustAdRevenue(source) { AdRevenueNetwork = revenue.Network, AdRevenueUnit = revenue.UnitId, AdRevenuePlacement = revenue.Placement };
             data.SetRevenue(revenue.Value, revenue.Currency);
             if (!string.IsNullOrEmpty(revenue.Format)) data.AddCallbackParameter("ad_format", revenue.Format);

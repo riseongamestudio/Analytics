@@ -224,3 +224,5 @@ Installed services that identify events by dashboard codes add Android and iOS f
 CLI/AI: preview and apply `analytics.event-code.set` with `service`, a stable `eventId`, `platform` (`Android` or `IOS`) and `code`. For a standard purchase pass `standard:true` and `standardEvent:"Purchase"`. An empty code clears it. Use `analytics.validation.check` or the `analytics` issue provider for the same diagnostics as the page. Settings remain inspectable and editable through `core.settings.set`.
 
 Adapter authors call `AnalyticsEditor.ConfigureService` after `RegisterService` to declare an `AnalyticsEventCodeRule` and optional per-target enablement. Read codes through `AnalyticsEventCodes.ForEvent` / `ForStandardEvent`. Missing codes must not be returned as event-name validation failures: that would stop delivery to other services. Callbacks are still service-owned; Core stores no provider-specific token rules.
+
+The disabled iOS SPM issue offers **Enable Swift Package Manager**, also available through `analytics.ios.spm.enable` with `{}`. This changes iOS dependency resolution for the whole project.

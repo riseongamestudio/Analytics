@@ -15,7 +15,7 @@ namespace RiseOn.Analytics.Adjust.Editor {
             ProviderRegistry.Register<EmptyActionInput>(new AnalyticsServiceSettingsAction<AdjustSettings>("analytics.adjust.settings.move", "Analytics.Adjust", AdjustSettings.ResourceName, move: true));
             ProviderRegistry.Register<AdjustSettingsInput>(new AdjustSettingsAction());
             AnalyticsEditor.RegisterService(AdjustSink.SinkId, "Adjust", draw: Draw, issues: Issues,
-                icon: () => EditorGUIUtility.IconContent("Profiler.NetworkMessages").image, expand: open => expanded = open);
+                icon: () => AssetDatabase.LoadAssetAtPath<Texture>("Packages/com.riseon.analytics.adjust/Editor/Adjust.png"), expand: open => expanded = open);
             AnalyticsEditor.ConfigureService(AdjustSink.SinkId, eventCodes: new AnalyticsEventCodeRule(AdjustSettings.EventCodeProblem, AnalyticsStandardEvent.Purchase), enabled: target => {
                 var settings = SettingsAssetUtility.Find<AdjustSettings>(AdjustSettings.ResourceName);
                 return settings && settings.AppToken(target is BuildTarget.iOS).Length > 0;
@@ -36,8 +36,6 @@ namespace RiseOn.Analytics.Adjust.Editor {
 
         internal static IEnumerable<SettingsIssue> Issues() {
             var settings = SettingsAssetUtility.Find<AdjustSettings>(AdjustSettings.ResourceName);
-            if (settings && (settings.AppToken(false).Length > 0 || settings.AppToken(true).Length > 0)) yield return SettingsIssue.Info("Consent currently supplies storage consent, not separate DMA advertising choices. In GDPR regions Adjust keeps third-party sharing, ad_user_data and ad_personalization denied.")
-                .WithIdentity("adjust.consent.dma", "adjust", "Granular DMA advertising choices are unavailable from Consent; Adjust keeps advertising sharing denied in GDPR regions.");
             foreach (var ios in new[] { false, true }) {
                 var target = ios ? BuildTarget.iOS : BuildTarget.Android;
                 var token = settings ? settings.AppToken(ios) : "";

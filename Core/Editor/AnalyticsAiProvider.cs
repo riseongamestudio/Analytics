@@ -9,6 +9,7 @@ namespace RiseOn.Analytics.Editor {
     internal static class AnalyticsIssueProviderRegistration {
         static AnalyticsIssueProviderRegistration() {
             var actions = new List<ICoreAction>();
+            ProviderRegistry.Register<EmptyActionInput>(new AnalyticsSwiftPackagesAction(), actions);
             ProviderRegistry.Register<EmptyActionInput>(new AnalyticsSetupAction(AnalyticsSetupAction.Create), actions);
             ProviderRegistry.Register<EmptyActionInput>(new AnalyticsSetupAction(AnalyticsSetupAction.PreviewCatalog), actions);
             ProviderRegistry.Register<EmptyActionInput>(new AnalyticsSetupAction(AnalyticsSetupAction.ApplyCatalog), actions);
@@ -29,7 +30,11 @@ namespace RiseOn.Analytics.Editor {
                 // Validate once per request, without target loops, UI, actions or a persistent asset cache.
                 // Third-party service issues opt in explicitly; never export their authoring text by default.
                 return SettingsIssueProjection.Merge(collect().Where(issue => issue.Identity != null)
-                    .Select(issue => SettingsIssueProjection.Describe("analytics", issue))
+                    .Select(issue => {
+                        var descriptor = SettingsIssueProjection.Describe("analytics", issue);
+                        if (descriptor.ruleId == "analytics.ios.spm.disabled") descriptor.fixes.Add(new IssueFix(AnalyticsIosDependencies.EnableAction, IssueFixKind.Mutation, "{}"));
+                        return descriptor;
+                    })
                     .Where(issue => context.Target == BuildTarget.NoTarget || issue.Concerns(context.Target)));
             } catch (Exception) {
                 // Core reports provider failures. Do not allow callback exception/profile data into that report.

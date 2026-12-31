@@ -22,6 +22,15 @@ namespace RiseOn.Analytics.Tests {
             } finally { AnalyticsEditor.services.Clear(); AnalyticsEditor.services.AddRange(held); }
         }
 
+        [Test] public void DisabledSwiftPackagesOfferTheHeadlessProjectFix() {
+            var source = new SettingsIssue(BuildTarget.iOS, true, "SPM disabled")
+                .WithIdentity("ios.spm.disabled", "adjust", "Enable Swift Package Manager.");
+            var issue = AnalyticsIssueProvider.CollectFrom(() => new[] { source }, new IssueCollectContext(BuildTarget.iOS)).Single();
+            Assert.That(issue.fixes.Single().actionId, Is.EqualTo(AnalyticsIosDependencies.EnableAction));
+            Assert.That(issue.fixes.Single().kind, Is.EqualTo(IssueFixKind.Mutation));
+            Assert.That(issue.fixes.Single().inputJson, Is.EqualTo("{}"));
+        }
+
         [Test] public void OneOwnerHasStableIdentity() {
             IIssueProvider provider = new AnalyticsIssueProvider();
             Assert.AreEqual("analytics", provider.Id);

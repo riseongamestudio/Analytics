@@ -57,24 +57,23 @@ namespace RiseOn.Analytics.Adjust.Tests {
             var settings = ScriptableObject.CreateInstance<AdjustSettings>();
             try {
                 settings.androidAppToken = " abcdef123456 "; settings.iosAppToken = "654321fedcba";
-                var config = AdjustSink.Configuration(settings, false, debug, false);
+                var config = AdjustSink.Configuration(settings, false, debug);
                 Assert.That(config.AppToken, Is.EqualTo("abcdef123456"));
                 Assert.That(config.Environment, Is.EqualTo(environment));
                 Assert.That(config.LogLevel, Is.EqualTo(log));
-                Assert.That(config.IsAppTrackingTransparencyUsageEnabled, Is.False);
+                Assert.That(config.IsAppTrackingTransparencyUsageEnabled, Is.Null, "Adjust must read the ATT answer without requesting it.");
                 settings.environment = AdjustSettings.EnvironmentMode.Production;
                 settings.logLevel = AdjustSettings.LogMode.Error;
-                config = AdjustSink.Configuration(settings, true, true, true);
+                config = AdjustSink.Configuration(settings, true, true);
                 Assert.That(config.AppToken, Is.EqualTo("654321fedcba"));
                 Assert.That(config.Environment, Is.EqualTo(AdjustEnvironment.Production));
                 Assert.That(config.LogLevel, Is.EqualTo(AdjustLogLevel.Error));
-                Assert.That(config.IsCoppaComplianceEnabled, Is.True);
-                Assert.That(config.IsPlayStoreKidsComplianceEnabled, Is.False);
-                Assert.That(AdjustSink.Configuration(settings, false, true, true).IsPlayStoreKidsComplianceEnabled, Is.True);
+                Assert.That(config.IsAppTrackingTransparencyUsageEnabled, Is.Null, "The iOS SDK must keep ATT status reading enabled.");
             } finally { UnityEngine.Object.DestroyImmediate(settings); }
         }
         [TestCase("admob", "admob_sdk")]
         [TestCase("max", "applovin_max_sdk")]
+        [TestCase("other", "publisher_sdk")]
         public void ImpressionRevenuePreservesSourceAndDimensions(string mediation, string source) {
             var data = AdjustSink.AdData(new AdRevenue(mediation, "network", "rewarded", "unit", 0.125, "EUR", "placement"));
             Assert.That(data.Source, Is.EqualTo(source)); Assert.That(data.Revenue, Is.EqualTo(0.125)); Assert.That(data.Currency, Is.EqualTo("EUR"));
@@ -91,11 +90,11 @@ namespace RiseOn.Analytics.Adjust.Tests {
         public void PurchaseWithoutOrderIdCannotPretendToBeDeduplicated(string order) {
             Assert.Throws<ArgumentException>(() => AdjustSink.PurchaseData("abc123", new PurchaseRevenue("product", 1m, "USD", order)));
         }
-        [Test] public void TrackingDenialRevokesSharingWithoutInventingAMeasurementDenial() {
-            var consent = (ConsentState)Activator.CreateInstance(typeof(ConsentState), BindingFlags.Instance | BindingFlags.NonPublic, null,
-                new object[] { false, true, true, TrackingStatus.Denied, false, false, false }, null);
+        [TestCase(TrackingStatus.Denied)] [TestCase(TrackingStatus.Authorized)]
+        public void TrackingStatusDoesNotOverrideAnAdvertisingGrant(TrackingStatus tracking) {
+            var consent = State(true, true, true, true, false, false, tracking);
             Assert.That(AdjustSink.MeasurementAllowed(consent), Is.True);
-            Assert.That(AdjustSink.Sharing(consent).IsEnabled, Is.False);
+            Assert.That(AdjustSink.Sharing(consent).IsEnabled, Is.True);
         }
         [Test] public void MissingDashboardCodeDoesNotRejectTheSharedEvent() {
             Assert.That(new AdjustSink().Check("unmapped_event", System.Array.Empty<AnalyticsParameter>()), Is.Empty);
@@ -104,18 +103,22 @@ namespace RiseOn.Analytics.Adjust.Tests {
         public void CodesFollowTheVendorFormat(string code, bool valid) {
             Assert.That(AdjustSettings.EventCodeProblem(code) == null, Is.EqualTo(valid));
         }
-        [TestCase(true, true, false, false, true, "0")]
-        [TestCase(true, false, false, false, false, "0")]
-        [TestCase(true, true, true, false, true, "0")]
-        [TestCase(false, false, false, false, true, "1")]
-        [TestCase(false, true, false, true, false, "0")]
-        public void PrivacyMapsGrantWithdrawalSaleOptOutAndChildren(bool gdpr, bool consent, bool doNotSell, bool child, bool measurement, string sharingValue) {
-            var state = (ConsentState)Activator.CreateInstance(typeof(ConsentState), BindingFlags.Instance | BindingFlags.NonPublic, null,
-                new object[] { gdpr, true, consent, TrackingStatus.Authorized, doNotSell, child, false }, null);
+        [TestCase(true, true, true, true, false, false, true, true)]
+        [TestCase(true, true, false, true, false, false, true, false)]
+        [TestCase(true, false, false, false, false, false, false, false)]
+        [TestCase(true, true, true, false, true, false, true, false)]
+        [TestCase(false, true, true, true, false, false, true, true)]
+        [TestCase(false, true, true, true, false, true, false, false)]
+        public void PrivacyMapsIndependentDmaGrantsAndSharing(bool gdpr, bool storage, bool userData, bool personalization, bool doNotSell, bool child, bool measurement, bool sharing) {
+            var state = State(gdpr, storage, userData, personalization, doNotSell, child, TrackingStatus.Denied);
             Assert.That(AdjustSink.MeasurementAllowed(state), Is.EqualTo(measurement));
             var data = AdjustSink.Sharing(state);
-            Assert.That(data.IsEnabled, Is.EqualTo(sharingValue == "1"));
-            Assert.That(data.GranularOptions, Is.EqualTo(new[] { "google_dma", "eea", gdpr ? "1" : "0", "google_dma", "ad_user_data", sharingValue, "google_dma", "ad_personalization", sharingValue }));
+            Assert.That(data.IsEnabled, Is.EqualTo(sharing));
+            Assert.That(data.GranularOptions, Is.EqualTo(new[] { "google_dma", "eea", gdpr ? "1" : "0", "google_dma", "ad_user_data", userData && !child ? "1" : "0", "google_dma", "ad_personalization", personalization && !child ? "1" : "0" }));
+        }
+        private static ConsentState State(bool gdpr, bool storage, bool userData, bool personalization, bool doNotSell, bool child, TrackingStatus tracking) {
+            return (ConsentState)Activator.CreateInstance(typeof(ConsentState), BindingFlags.Instance | BindingFlags.NonPublic, null,
+                new object[] { gdpr, true, storage, tracking, doNotSell, child, false, userData, personalization }, null);
         }
     }
 }
