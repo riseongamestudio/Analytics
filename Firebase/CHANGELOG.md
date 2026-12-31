@@ -1,5 +1,10 @@
 # Change log
 
+## [8.0.2] - 2026-12-31
+
+- Disable native collection by default until Consent on new installs when Firebase Analytics boot is enabled; preserve the SDK's remembered runtime choice on later launches.
+- Show the collection status in settings and CLI, and warn when disabled or missing boot steps leave collection to the project.
+
 ## [8.0.1] - 2026-12-25
 
 - The popup for a failed start, when chosen in the step's settings, has its own words instead of a general message.

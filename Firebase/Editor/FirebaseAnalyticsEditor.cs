@@ -36,6 +36,13 @@ namespace RiseOn.Analytics.Firebase.Editor {
             }
 
             static IEnumerable<SettingsIssue> Issues() {
+                if (FirebaseAnalyticsBuild.ManagesCollection) {
+                    yield return SettingsIssue.Info(FirebaseAnalyticsBuild.CollectionStatus)
+                        .WithIdentity("firebase.collection.consent", "firebase", FirebaseAnalyticsBuild.CollectionStatus);
+                } else {
+                    yield return new SettingsIssue(BuildTarget.NoTarget, false, FirebaseAnalyticsBuild.UnmanagedStatus)
+                        .WithIdentity("firebase.collection.unmanaged", "firebase", FirebaseAnalyticsBuild.UnmanagedStatus);
+                }
                 if (SettingsAssetUtility.OutsideResources<FirebaseAnalyticsSettings>(FirebaseAnalyticsSettings.ResourceName) is { } path) {
                     yield return new SettingsIssue(BuildTarget.NoTarget, true, $"{path} is outside a Resources folder, so the game cannot load Firebase Analytics' settings.", "Move it",
                                                     () => AnalyticsSettingsAssets.Move<FirebaseAnalyticsSettings>("Analytics.Firebase", FirebaseAnalyticsSettings.ResourceName))

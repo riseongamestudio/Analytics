@@ -6,7 +6,8 @@
     "RiseOn.Bootstrap",
     "RiseOn.Consent",
     "UniTask",
-    "RiseOn.Firebase"
+    "RiseOn.Firebase",
+    "RiseOn.Analytics.Firebase.Editor"
   ],
   "includePlatforms": [
     "Editor"
@@ -15,9 +16,9 @@
     "TestAssemblies"
   ],
   "defineConstraints": [
-  "ODIN_INSPECTOR_4_1",
-  "UNITY_INCLUDE_TESTS"
-],
+    "ODIN_INSPECTOR_4_1",
+    "UNITY_INCLUDE_TESTS"
+  ],
   "autoReferenced": false,
   "rootNamespace": "RiseOn.Analytics.Firebase.Tests"
 }

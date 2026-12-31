@@ -44,7 +44,7 @@ Install Odin Inspector first. Then add this to `Packages/manifest.json`. Keep th
     { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.google", "com.cysharp", "com.annulusgames"] }
   ],
   "dependencies": {
-    "com.riseon.analytics.firebase": "8.0.1"
+    "com.riseon.analytics.firebase": "8.0.2"
   }
 }
 ```
@@ -91,6 +91,10 @@ User properties require 1-24 characters starting with a letter, avoiding those p
 ## Consent
 
 Enable consent mode in AdMob before running. If Firebase must be ready before the first UMP request, configure Consent after Firebase in Bootstrap. The adapter runs only after all three prerequisites; use Bootstrap recovery rather than PopResultAsync or runtime gates.
+
+Builds set the native collection default off on Android and iOS when the Firebase Analytics boot step and its prerequisites are enabled. Collection follows Consent and is off until the player answers. The settings page and `analytics.validation.check` report this status. If the steps are disabled or missing, the adapter leaves collection defaults to the project and reports a warning. If another pack or the project sets collection off, it stays off until your code enables it. Turning off individual event ticks does not stop Firebase's automatic events.
+
+Start Bootstrap with a profile that enables Analytics Firebase. Without that startup, a new install stays off. A later launch keeps Firebase's remembered runtime choice; startup never resets it to off. See [Google's collection controls](https://firebase.google.com/docs/analytics/configure-data-collection).
 
 UMP owns consent mode when enabled in AdMob. After Consent, Android/iOS collection follows the data-collection choice. In GDPR regions enable only when storage/read consent is granted; other regions default to allowed. Child-directed games disable collection. Reapply policy when choices change. ATT controls tracking independently of policy-compliant Analytics collection.
 
