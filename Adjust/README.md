@@ -22,7 +22,7 @@ iOS uses Swift Package Manager with External Dependency Manager 1.2.187 or later
 
 ## Installation
 
-Keep existing registries and dependencies; include `com.adjust` in the OpenUPM scopes, where Adjust publishes its SDK:
+Keep existing registries and dependencies; include `com.adjust` in the OpenUPM scopes. OpenUPM builds that package from the release tags of Adjust's own repository; the package of the same name on npmjs.org is the Cordova plugin:
 
 <!-- riseon:self-install -->
 ```json
