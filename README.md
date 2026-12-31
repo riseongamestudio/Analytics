@@ -19,12 +19,12 @@ UPM installs the dependencies listed in each `package.json`. Registry scopes:
 
 | Registry | URL | Scopes |
 |---|---|---|
-| RiseOn | https://upm.riseongamestudio.com | com.riseon, com.google.firebase, appsflyer-unity-plugin, com.adjust |
-| OpenUPM | https://package.openupm.com | com.cysharp, com.google |
+| RiseOn | https://upm.riseongamestudio.com | com.riseon, com.google.firebase, appsflyer-unity-plugin |
+| OpenUPM | https://package.openupm.com | com.adjust, com.cysharp, com.google |
 
 ## Publishing
 
-Use package-prefixed tags: `<package-id>/<version>`. Approve and serve the Adjust SDK mirror before publishing its adapter.
+Use package-prefixed tags: `<package-id>/<version>`.
 
 ## License
 

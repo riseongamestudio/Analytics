@@ -22,14 +22,14 @@ iOS uses Swift Package Manager with External Dependency Manager 1.2.187 or later
 
 ## Installation
 
-Keep existing registries and dependencies; include `com.adjust` in the RiseOn registry scopes:
+Keep existing registries and dependencies; include `com.adjust` in the OpenUPM scopes, where Adjust publishes its SDK:
 
 <!-- riseon:self-install -->
 ```json
 {
   "scopedRegistries": [
-    { "name": "RiseOn", "url": "https://upm.riseongamestudio.com", "scopes": ["com.riseon", "com.adjust"] },
-    { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.google", "com.cysharp", "com.annulusgames"] }
+    { "name": "RiseOn", "url": "https://upm.riseongamestudio.com", "scopes": ["com.riseon"] },
+    { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.adjust", "com.google", "com.cysharp", "com.annulusgames"] }
   ],
   "dependencies": {
     "com.riseon.analytics.adjust": "1.0.0"
