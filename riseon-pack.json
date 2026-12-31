@@ -16,7 +16,12 @@
       "name": "com.riseon.analytics.firebase",
       "path": "Firebase",
       "namespace": "RiseOn.Analytics.Firebase"
+    },
+    {
+      "name": "com.riseon.analytics.adjust",
+      "path": "Adjust",
+      "namespace": "RiseOn.Analytics.Adjust"
     }
   ],
-  "description": "Unity analytics packages for events, purchases, ad revenue, Firebase, and AppsFlyer."
+  "description": "Unity analytics packages for events, purchases, ad revenue, Firebase Analytics, AppsFlyer and Adjust."
 }

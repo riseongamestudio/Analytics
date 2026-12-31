@@ -1,0 +1,27 @@
+{
+  "name": "RiseOn.Analytics.Adjust.Tests",
+  "references": [
+    "AdjustSdk.Scripts",
+    "RiseOn.Analytics",
+    "RiseOn.Analytics.Adjust",
+    "RiseOn.Bootstrap",
+    "RiseOn.Consent",
+    "UniTask",
+    "RiseOn.Analytics.Editor",
+    "RiseOn.Analytics.Adjust.Editor",
+    "RiseOn.Core.Editor"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "defineConstraints": [
+    "ODIN_INSPECTOR_4_1",
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "autoReferenced": false,
+  "rootNamespace": "RiseOn.Analytics.Adjust.Tests",
+  "versionDefines": []
+}

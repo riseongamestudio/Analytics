@@ -13,6 +13,8 @@ namespace RiseOn.Analytics.Editor {
     /// </summary>
     public static class AnalyticsEditor {
         internal sealed class Service {
+            public Func<UnityEditor.BuildTarget, bool> Enabled;
+            public AnalyticsEventCodeRule EventCodes;
             public readonly string                             Id;
             public readonly string                             Title;
             public readonly string                             Tooltip;
@@ -49,6 +51,13 @@ namespace RiseOn.Analytics.Editor {
         }
 
         internal static readonly List<Service> services = new();
+
+        /// <summary>Declares a registered service's event-code and platform-enablement capabilities.</summary>
+        public static void ConfigureService(string id, AnalyticsEventCodeRule eventCodes = null, Func<UnityEditor.BuildTarget, bool> enabled = null) {
+            var service = services.Find(service => service.Id == id) ?? throw new ArgumentException("Register the analytics service before configuring its capabilities.", nameof(id));
+            service.EventCodes = eventCodes;
+            service.Enabled = enabled;
+        }
 
         /// <param name="id">The service's <see cref="IAnalyticsSink.Id"/>.</param>
         /// <param name="tooltip">What the section's header explains on hover; null for nothing.</param>

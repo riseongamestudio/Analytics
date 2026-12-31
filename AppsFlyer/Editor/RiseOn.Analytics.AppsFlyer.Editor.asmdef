@@ -16,14 +16,8 @@
   "precompiledReferences": [],
   "autoReferenced": true,
   "defineConstraints": [
-  "ODIN_INSPECTOR_4_1"
-],
-  "versionDefines": [
-    {
-      "name": "com.google.external-dependency-manager",
-      "expression": "1.2.187",
-      "define": "ANALYTICS_APPSFLYER_SUPPORT_EDM_SPM"
-    }
+    "ODIN_INSPECTOR_4_1"
   ],
+  "versionDefines": [],
   "noEngineReferences": false
 }

@@ -38,6 +38,9 @@ namespace RiseOn.Analytics {
         [SerializeField]
         internal List<AnalyticsEventEntry> events = new();
 
+        [SerializeField]
+        internal List<AnalyticsStandardEventCode> standardEventCodes = new();
+
 
         /// <summary>Whether the ad revenue com.riseon.ads reports goes to the services with no call from the game.</summary>
         public bool AdRevenueFromAds => adRevenueFromAds;

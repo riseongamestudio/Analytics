@@ -8,7 +8,7 @@ namespace RiseOn.Analytics {
     /// Its package registers it before the first scene and starts it through its BootStep; calls made before it started are sent to it then.
     /// </summary>
     public interface IAnalyticsSink {
-        /// <summary>The name the project settings know it by, e.g. firebase.</summary>
+        /// <summary>The name the project settings know it by, e.g. firebase, appsflyer or adjust.</summary>
         string Id { get; }
 
         /// <summary>What this service would refuse or cut in the event; an event is not sent, and one error names it, when any receiving service reports a problem.</summary>

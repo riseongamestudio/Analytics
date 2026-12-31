@@ -21,6 +21,9 @@ namespace RiseOn.Analytics {
         [SerializeField]
         private List<string> off = new();
 
+        [SerializeField]
+        internal List<AnalyticsPlatformEventCode> codes = new();
+
         public int Id { get => id; internal set => id = value; }
         public string Name { get => name; set => name = value; }
         public string Description { get => description; set => description = value; }

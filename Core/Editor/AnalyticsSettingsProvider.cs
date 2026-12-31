@@ -36,7 +36,8 @@ namespace RiseOn.Analytics.Editor {
         // The pack's services, each listed whether its package is in the project or not, with its folder in the Analytics repo, beside Core.
         private static readonly PackAdapters services = new(typeof(AnalyticsSettings)
                                                           , new PackAdapter("AppsFlyer", "com.riseon.analytics.appsflyer", "AppsFlyer")
-                                                          , new PackAdapter("Firebase Analytics", "com.riseon.analytics.firebase", "Firebase"));
+                                                          , new PackAdapter("Firebase Analytics", "com.riseon.analytics.firebase", "Firebase")
+                                                          , new PackAdapter("Adjust", "com.riseon.analytics.adjust", "Adjust"));
 
         [MenuItem("RiseOn/Analytics", priority = 1000)]
         internal static void Open() {
@@ -66,7 +67,7 @@ namespace RiseOn.Analytics.Editor {
                     restored = false;
                     tree.Dispose();
                 }
-              , keywords = new[] { "analytics", "event", "firebase", "appsflyer", "revenue" }
+              , keywords = new[] { "analytics", "event", "firebase", "appsflyer", "adjust", "revenue" }
             };
 
             // Discard needs what the file last matched; without it the choice is to apply now or leave the file waiting, with builds stopped.
@@ -239,6 +240,7 @@ namespace RiseOn.Analytics.Editor {
             // A row for each standard event: the services, a tick sending the row to the service through its standard call, then whether the
             // studio's pack that reports it sends it.
             static void DrawStandardEvents(AnalyticsSettings settings, InspectorProperty root) {
+                if (SettingsFocus.Asset == settings) SessionState.SetBool(StandardEventsKey, true);
                 using var section = Section.Foldout(StandardEventsKey, "Standard Events", "The events each service has a standard call of its own for, which feed its built-in reports; unticked, the service gets none of it, and the game may log the service's own event by that name as one of its events.");
                 if (!section.Open) return;
 
@@ -257,6 +259,14 @@ namespace RiseOn.Analytics.Editor {
                     }
 
                     DrawFromPack(Rect.MinMaxRect(table.End, row.y, row.xMax, row.yMax), standard, root);
+                    foreach (var service in AnalyticsEditor.services.Where(service => service.EventCodes?.Standards.Contains(standard) == true)) {
+                        var entry = settings.standardEventCodes.FirstOrDefault(entry => entry.standardEvent == standard);
+                        DrawCodes(settings, service, entry?.codes, () => {
+                            entry = new AnalyticsStandardEventCode { standardEvent = standard };
+                            settings.standardEventCodes.Add(entry);
+                            return entry.codes;
+                        }, $"{nameof(AnalyticsSettings.standardEventCodes)}.Array.data[{settings.standardEventCodes.IndexOf(entry)}].codes");
+                    }
                 }
 
                 // After the row's ticks, whether the studio's pack that reports the standard event sends it, its tick after its label, each row's
@@ -296,6 +306,7 @@ namespace RiseOn.Analytics.Editor {
                     restored = true;
                 }
 
+                if (SettingsFocus.Asset == settings) Section.SetExpandedRecursively(events, true);
                 var columns  = Columns();
                 var resolver = (IOrderedCollectionResolver) events.ChildResolver;
                 using var section = Section.Foldout(events, "Events", "What the game logs with AnalyticsSdk.Log, as AnalyticsEvent members once applied, and the services each goes to; user data goes to every service.", buttons: 1, padded: false, showArrow: events.Children.Count > 0);
@@ -350,6 +361,8 @@ namespace RiseOn.Analytics.Editor {
                         EditorUtility.SetDirty(settings);
                     }
 
+                    foreach (var service in AnalyticsEditor.services.Where(service => service.EventCodes != null)) DrawCodes(settings, service, entry.codes, () => entry.codes, property.UnityPropertyPath + ".codes");
+
                     var descriptionField = Rect.MinMaxRect(table.End, value.y, value.xMax, value.yMax);
                     if (descriptionField.width <= 0) return;
 
@@ -364,6 +377,35 @@ namespace RiseOn.Analytics.Editor {
                         if (settings.Events.All(entry => entry.Name != name)) return name;
                     }
                 }
+            }
+        }
+
+        private static void DrawCodes(AnalyticsSettings settings, AnalyticsEditor.Service service, List<AnalyticsPlatformEventCode> codes, System.Func<List<AnalyticsPlatformEventCode>> create, string path) {
+            var line = EditorGUILayout.GetControlRect();
+            var value = SectionRows.MarkFirstRow(line, out var prefix);
+            GUI.Label(prefix, new GUIContent(service.Title + " code", "Blank codes skip only this service."), Section.CutLabel);
+            var half = Mathf.Max(0, (value.width - Section.Inset) / 2);
+            for (var i = 0; i < 2; i++) {
+                var ios = i == 1;
+                var rect = new Rect(value.x + i * (half + Section.Inset), value.y, half, value.height);
+                var icon = EditorGUIUtility.IconContent(ios ? "BuildSettings.iPhone.Small" : "BuildSettings.Android.Small");
+                var iconRect = new Rect(rect.x, rect.y, Mathf.Min(18, rect.width), rect.height);
+                GUI.Label(iconRect, new GUIContent(icon.image, ios ? "iOS event code" : "Android event code"));
+                rect.xMin = Mathf.Min(rect.xMax, iconRect.xMax + 2);
+                var old = AnalyticsEventCodes.Get(codes, service.Id, ios);
+                EditorGUI.BeginChangeCheck();
+                var control = "AnalyticsEventCode:" + service.Id + ":" + path + ":" + (ios ? "ios" : "android");
+                GUI.SetNextControlName(control);
+                var next = EditorGUI.DelayedTextField(rect, old);
+                if (EditorGUI.EndChangeCheck()) {
+                    Undo.RecordObject(settings, "Change Analytics Event Code");
+                    codes ??= create();
+                    AnalyticsEventCodes.Set(codes, service.Id, ios, next);
+                    EditorUtility.SetDirty(settings);
+                }
+                if (old.Length == 0 && GUI.GetNameOfFocusedControl() != control) GUI.Label(rect, new GUIContent("Not sent", "Paste the dashboard event token to enable this event on this platform."), EditorStyles.centeredGreyMiniLabel);
+                var codeIndex = codes?.FindIndex(code => code.service == service.Id) ?? -1;
+                if (codeIndex >= 0) SettingsFocus.Drawn(settings, path + $".Array.data[{codeIndex}]." + (ios ? nameof(AnalyticsPlatformEventCode.ios) : nameof(AnalyticsPlatformEventCode.android)), rect);
             }
         }
 
@@ -533,6 +575,7 @@ namespace RiseOn.Analytics.Editor {
 
             if (Find() is { } settings) {
                 foreach (var issue in AnalyticsEventRules.Issues(settings)) yield return issue;
+                foreach (var issue in AnalyticsEventCodeRule.Issues(settings)) yield return issue;
             }
 
             foreach (var service in AnalyticsEditor.services) {

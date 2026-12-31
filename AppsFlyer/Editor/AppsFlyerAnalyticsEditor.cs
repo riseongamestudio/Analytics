@@ -20,6 +20,10 @@ namespace RiseOn.Analytics.AppsFlyer.Editor {
                                             standardEvents: new Dictionary<AnalyticsStandardEvent, string> { { AnalyticsStandardEvent.Purchase, "af_purchase" } },
                                             // AppsFlyer's logo, from its site.
                                             icon: () => AssetDatabase.LoadAssetAtPath<UnityEngine.Texture>("Packages/com.riseon.analytics.appsflyer/Editor/AppsFlyer.png"), expand: open => expanded = open);
+            AnalyticsEditor.ConfigureService("appsflyer", enabled: target => {
+                var settings = SettingsAssetUtility.Find<AppsFlyerSettings>(AppsFlyerSettings.ResourceName);
+                return settings && settings.DisabledReason(target is BuildTarget.iOS) == null;
+            });
 
             static void DrawSettings() {
                 var settings = SettingsAssetUtility.Find<AppsFlyerSettings>(AppsFlyerSettings.ResourceName);
@@ -63,15 +67,6 @@ namespace RiseOn.Analytics.AppsFlyer.Editor {
                                                     fieldAsset: settings, fieldPath: nameof(AppsFlyerSettings.appleAppId))
                         .WithIdentity("appsflyer.ios.app-id", "appsflyer", "AppsFlyer App Store ID must contain only digits.");
                 }
-
-#if ANALYTICS_APPSFLYER_SUPPORT_EDM_SPM
-                // Through Swift Package Manager, AppsFlyer 7's framework is linked dynamically but not embedded.
-                if (Google.IOSResolver.SwiftPackageManagerEnabled) {
-                    yield return new SettingsIssue(BuildTarget.iOS, true, "External Dependency Manager resolves the iOS libraries through Swift Package Manager, which links AppsFlyer's framework without embedding it, so the game crashes at launch; resolve them through CocoaPods.",
-                                                    "Use CocoaPods", () => Google.IOSResolver.SwiftPackageManagerEnabled = false)
-                        .WithIdentity("appsflyer.ios.embedding", "appsflyer", "AppsFlyer iOS framework is not embedded when resolved through Swift Package Manager; use CocoaPods.");
-                }
-#endif
             }
         }
     }

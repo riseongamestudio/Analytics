@@ -45,7 +45,7 @@ Install Odin Inspector first. Then add this to `Packages/manifest.json`. Keep th
     { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.google", "com.cysharp", "com.annulusgames"] }
   ],
   "dependencies": {
-    "com.riseon.analytics": "8.0.2"
+    "com.riseon.analytics": "8.1.0"
   }
 }
 ```
@@ -216,3 +216,11 @@ Plans guard the project revision, unsaved settings, service declarations, local 
 The output allowlist contains only the authored Resources settings when saved, `Assets/RiseOn/Analytics/Generated/Events.RiseOnAnalyticsGenerator.additionalfile`, `Library/RiseOn/AnalyticsEventsApplied.json` and Unity metadata for written Assets paths. Generated input is written only through the official catalog writer. Existing event IDs/names are preserved. Rename/removal or malformed existing catalog input is refused before caller scanning; complete the production refactor workflow in Project Settings first. The headless CLI does not edit caller scripts or discard authoring.
 
 EditMode filters: `RiseOn.Analytics.Tests.AnalyticsSetupActionTests;RiseOn.Analytics.Tests.AnalyticsSetupBackendTests;RiseOn.Analytics.Tests.AiProviderTests;RiseOn.Analytics.Tests.CatalogEditsTests`. Backend/readback and JsonUtility tests need actual Unity; offline lint/generator checks do not establish their execution.
+
+## Dashboard event codes
+
+Installed services that identify events by dashboard codes add Android and iOS fields under each event, and under the standard events they need codes for. Logical names, enum IDs, existing routing and services that use names stay unchanged. Blank codes skip only that service and platform; malformed and duplicate codes are issues. The standard purchase participates in duplicate checking. Adjust is available in the Services install list.
+
+CLI/AI: preview and apply `analytics.event-code.set` with `service`, a stable `eventId`, `platform` (`Android` or `IOS`) and `code`. For a standard purchase pass `standard:true` and `standardEvent:"Purchase"`. An empty code clears it. Use `analytics.validation.check` or the `analytics` issue provider for the same diagnostics as the page. Settings remain inspectable and editable through `core.settings.set`.
+
+Adapter authors call `AnalyticsEditor.ConfigureService` after `RegisterService` to declare an `AnalyticsEventCodeRule` and optional per-target enablement. Read codes through `AnalyticsEventCodes.ForEvent` / `ForStandardEvent`. Missing codes must not be returned as event-name validation failures: that would stop delivery to other services. Callbacks are still service-owned; Core stores no provider-specific token rules.

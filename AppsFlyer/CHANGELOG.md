@@ -1,5 +1,10 @@
 # Change log
 
+## [8.0.2] - 2026-12-31
+
+- Remove the outdated SPM build blocker: the pinned SDK already embeds its dynamic frameworks during iOS export.
+- Expose platform enablement to Analytics so Adjust can warn when both attribution services are enabled.
+
 ## [8.0.1] - 2026-12-25
 
 - The popup for a failed start, when chosen in the step's settings, has its own words instead of a general message.

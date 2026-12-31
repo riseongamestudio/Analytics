@@ -41,7 +41,7 @@ Install Odin Inspector first. Then add this to `Packages/manifest.json`. Keep th
     { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.google", "com.cysharp", "com.annulusgames"] }
   ],
   "dependencies": {
-    "com.riseon.analytics.appsflyer": "8.0.1"
+    "com.riseon.analytics.appsflyer": "8.0.2"
   }
 }
 ```
@@ -76,7 +76,7 @@ Services > AppsFlyer saves Assets/RiseOn/Analytics.AppsFlyer/Resources/RiseOnApp
 | App Store ID | Numeric App Store link component without id; empty/whitespace disables iOS. With a Dev Key, non-digits block iOS build |
 | SDK Log | Vendor logs in Development Builds only |
 
-Enabled iOS builds reject External Dependency Manager 1.2.187+ Swift Package Manager integration: AppsFlyer 7 frameworks link dynamically without embedding, causing launch crashes. Use CocoaPods disables SPM and saves ProjectSettings/GvhProjectSettings.xml. Dev keys are included in all AppsFlyer apps and are not secrets.
+The pinned SDK embeds its dynamic frameworks during iOS export, including builds resolved through Swift Package Manager. If Adjust is installed, enable SPM as required by its SDK. When both providers have credentials for a platform, Analytics warns that ad networks may count installs twice; the warning does not stop a build. Dev keys are included in all AppsFlyer apps and are not secrets.
 
 ## Startup
 

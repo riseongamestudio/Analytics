@@ -1,0 +1,23 @@
+{
+  "name": "RiseOn.Analytics.Adjust.Editor",
+  "rootNamespace": "RiseOn.Analytics.Adjust.Editor",
+  "references": [
+    "RiseOn.Analytics",
+    "RiseOn.Analytics.Editor",
+    "RiseOn.Analytics.Adjust",
+    "RiseOn.Core.Editor"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [
+    "ODIN_INSPECTOR_4_1"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

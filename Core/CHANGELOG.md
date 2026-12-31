@@ -1,5 +1,12 @@
 # Change log
 
+## [8.1.0] - 2026-12-31
+
+- Add optional per-service, per-platform dashboard event codes to custom events and standard purchases without changing logical event names or existing routing.
+- Show code fields only for installed services that declare them; show blank codes as skipped and report malformed or duplicate codes as issues.
+- Add the typed `analytics.event-code.set` action, reusable provider settings creation and the Adjust install row.
+- Add shared iOS Swift Package Manager validation for providers that require it.
+
 ## [8.0.2] - 2026-12-25
 
 - A checkout that changes line endings, which Git does on Windows, no longer makes the generated events look edited or out of date.

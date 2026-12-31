@@ -13,6 +13,7 @@ namespace RiseOn.Analytics.Editor {
             ProviderRegistry.Register<EmptyActionInput>(new AnalyticsSetupAction(AnalyticsSetupAction.PreviewCatalog), actions);
             ProviderRegistry.Register<EmptyActionInput>(new AnalyticsSetupAction(AnalyticsSetupAction.ApplyCatalog), actions);
             ProviderRegistry.Register<EmptyActionInput>(new AnalyticsSetupAction(AnalyticsSetupAction.Validate), actions);
+            ProviderRegistry.Register<AnalyticsEventCodeInput>(new AnalyticsEventCodeAction(), actions);
             ProviderRegistry.Register(new AnalyticsIssueProvider(), actions.ToArray());
         }
     }
