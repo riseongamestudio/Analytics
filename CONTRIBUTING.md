@@ -1,6 +1,6 @@
 # Contributing to Analytics
 
-Authors and reviewers follow the [RiseOn revision 1 rules](https://github.com/riseongamestudio/upm/blob/0bb59af83ff78f7284e2f0ea0a51b81b841ad64b/CONTRIBUTING.md). Launcher, lint, and release use the same immutable tooling SHA `3e7b6ad00d5cec42a6cc8aeae0413d229fa3d0d1`; update SHA and digest only after reviewing the tooling diff.
+Authors and reviewers follow the [RiseOn revision 1 rules](https://github.com/riseongamestudio/upm/blob/67bda9ab38144b7851c192e7945ab7d1e391fafb/CONTRIBUTING.md). Launcher, lint, and release use the same immutable tooling SHA `3e7b6ad00d5cec42a6cc8aeae0413d229fa3d0d1`; update SHA and digest only after reviewing the tooling diff.
 
 Use Python 3.11+, run `python tools/riseon.py bootstrap`, and install requirements from the returned path. The launcher verifies SHA/digest; an exact UPM clone can be supplied with `--tooling-root <clone-upm>`. Verify bootstrap in a fresh copy without cache and confirm the pin is public before accepting CI.
 
@@ -9,9 +9,9 @@ python tools/riseon.py check --root . --worktree --repository riseongamestudio/A
 python tools/riseon.py check --root . --ref HEAD --repository riseongamestudio/Analytics
 ```
 
-Record behavior and migration in `[Unreleased]`; check links, dependencies, C# BOM/CRLF/no final newline, and preserve existing GUIDs. Review Odin/no-Odin Editor/Android/iOS logs from a [fresh sandbox](https://github.com/riseongamestudio/upm/blob/0bb59af83ff78f7284e2f0ea0a51b81b841ad64b/docs/sandbox.md); UI/native changes also need relevant images, interaction, build, or device evidence. Lint does not replace those checks.
+Record behavior and migration in `[Unreleased]`; check links, dependencies, C# BOM/CRLF/no final newline, and preserve existing GUIDs. Review Odin/no-Odin Editor/Android/iOS logs from a [fresh sandbox](https://github.com/riseongamestudio/upm/blob/67bda9ab38144b7851c192e7945ab7d1e391fafb/docs/sandbox.md); UI/native changes also need relevant images, interaction, build, or device evidence. Lint does not replace those checks.
 
-Publishers follow the [release process](https://github.com/riseongamestudio/upm/blob/0bb59af83ff78f7284e2f0ea0a51b81b841ad64b/docs/standards/release.md), commit code first, verify dependency closure, and dry-run before authorized remote actions. Lint reads the repository without secrets. Export-ignore excludes launcher, workflows, and tooling configuration from package archives.
+Publishers follow the [release process](https://github.com/riseongamestudio/upm/blob/67bda9ab38144b7851c192e7945ab7d1e391fafb/docs/standards/release.md), commit code first, verify dependency closure, and dry-run before authorized remote actions. Lint reads the repository without secrets. Export-ignore excludes launcher, workflows, and tooling configuration from package archives.
 
 ## Current wave contract
 
